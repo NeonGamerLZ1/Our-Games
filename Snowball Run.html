@@ -44,30 +44,32 @@
     background: rgba(255,255,255,0.85); z-index: 10;
   }
 
-  /* ===== Language switch ===== */
-  #taalSwitch {
-    position: fixed; top: 70px; right: 10px; z-index: 20;
-    display: flex; width: 96px; height: 40px; padding: 4px; box-sizing: border-box;
-    border-radius: 999px; background: rgba(255,255,255,0.35);
-    cursor: pointer; user-select: none;
+  #langSwitch {
+    position: fixed; top: 68px; right: 10px; z-index: 12; margin: 0; padding: 5px;
+    min-width: 94px; border: 1px solid rgba(255,255,255,.8); border-radius: 999px;
+    background: rgba(16, 43, 75, .82); color: #fff; font: 700 14px/1 Arial, sans-serif;
+    display: flex; gap: 2px; align-items: center; justify-content: center; cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.22);
   }
-  #taalSwitch .schuif {
-    position: absolute; top: 4px; left: 4px; width: 44px; height: 32px;
-    border-radius: 999px; background: #fff;
-    transition: transform 0.25s ease;
+  #langSwitch span { padding: 6px 8px; border-radius: 999px; opacity: .72; }
+  #langSwitch span.active { color: #102b4b; background: #ffd23f; opacity: 1; }
+  #mobileToggle {
+    position: fixed; top: 120px; right: 10px; z-index: 12; margin: 0; padding: 10px 13px;
+    border: 1px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(16,43,75,.82);
+    color: #fff; font: 700 13px/1.2 Arial,sans-serif; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.22);
   }
-  #taalSwitch.nl .schuif { transform: translateX(40px); }
-  #taalSwitch span.optie {
-    position: relative; z-index: 1; flex: 1; text-align: center;
-    line-height: 32px; font-size: 16px; font-weight: normal; color: #fff;
-  }
-  #taalSwitch span.actief { font-weight: bold; color: #1a3a6b; }
-
-  #touch { position: fixed; bottom: 20px; width: 100%; display: none;
-    justify-content: space-between; padding: 0 20px; box-sizing: border-box; }
-  #touch div { width: 90px; height: 90px; background: rgba(255,255,255,0.5);
-    border-radius: 50%; font-size: 50px; text-align: center; line-height: 90px;
-    user-select: none; color: #000; }
+  #mobileToggle[aria-pressed="true"] { background: #ffd23f; color: #102b4b; }
+  #touch { position: fixed; inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0; display: none;
+    justify-content: space-between; align-items: end; padding: 0 22px; box-sizing: border-box;
+    z-index: 11; pointer-events: none; }
+  #touch.enabled { display: flex; }
+  #touch button { pointer-events: auto; width: clamp(76px, 21vw, 104px); height: clamp(76px, 21vw, 104px);
+    margin: 0; padding: 0; border: 2px solid rgba(255,255,255,.85); border-radius: 50%;
+    background: rgba(18,48,79,.58); color: #fff; font: 700 clamp(34px, 10vw, 48px)/1 Arial,sans-serif;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
+    box-shadow: 0 5px 18px rgba(0,0,0,.24); }
+  #touch button:active { background: rgba(255,210,63,.9); color: #102b4b; transform: scale(.96); }
+  #touch #boostKnop { align-self: end; width: 62px; height: 62px; font-size: 28px; }
 </style>
 </head>
 <body>
@@ -80,38 +82,34 @@
 </div>
 
 <button id="geluidKnop" title="Sound on/off (M)">🔊</button>
-
-<div id="taalSwitch" role="switch" aria-checked="false" aria-label="Language" tabindex="0">
-  <div class="schuif"></div>
-  <span class="optie" data-l="en">EN</span>
-  <span class="optie" data-l="nl">NL</span>
-</div>
+<button id="langSwitch" type="button" aria-label="Switch language"><span data-lang="en" class="active">EN</span><span aria-hidden="true">|</span><span data-lang="nl">NL</span></button>
+<button id="mobileToggle" type="button" aria-pressed="false">📱 Mobile controls</button>
 
 <div id="startscherm" class="scherm">
-  <h1 id="tTitel">⛄ Snowball Run</h1>
-  <p id="tUitleg">Roll down the mountain and collect as many points as you can!</p>
-  <p id="tPunten">⭐ gold star = +10 &nbsp;|&nbsp; 💎 diamond = +25 &nbsp;|&nbsp; 🔴 red star = +50</p>
-  <p id="tStraf">🌲 tree / 🪨 rock = -20 points and you slow down</p>
-  <p id="tBoostUitleg">⚡ Press ↑ once for a 70-second boost!</p>
-  <p id="tBesturing">Controls: arrow keys ← → or A / D &nbsp;|&nbsp; M = sound on/off</p>
-  <p id="tTijd">You have 60 seconds.</p>
+  <h1 id="gameTitle">⛄ Snowball Run</h1>
+  <p id="introText">Roll down the mountain and collect as many points as you can!</p>
+  <p id="collectText">⭐ gold star = +10 | 💎 diamond = +25 | 🔴 red star = +50</p>
+  <p id="obstacleText">🌲 tree / 🪨 rock = -20 points and you slow down</p>
+  <p id="boostHelp">⚡ Press ↑ once for a 70-second boost!</p>
+  <p id="controlsHelp">Controls: arrow keys ← → or A / D | M = sound on/off</p>
+  <p id="timeHelp">You have 60 seconds.</p>
   <p class="highscoreTekst" id="hsStart">🏆 Highscore: 0</p>
   <button id="startKnop">Start</button>
 </div>
 
 <div id="eindscherm" class="scherm">
-  <h1 id="tTijdOp">Time's up!</h1>
-  <p id="tEindScoreLabel">Your final score:</p>
+  <h1 id="gameOverTitle">Time's up!</h1>
+  <p id="finalScoreLabel">Your final score:</p>
   <p id="eindScore" style="font-size:72px; color:#ffd23f; font-weight:bold;">0</p>
   <p class="highscoreTekst" id="hsEind">🏆 Highscore: 0</p>
   <p id="nieuwRecord" style="font-size:28px; color:#7dff7d; font-weight:bold;"></p>
   <button id="opnieuwKnop">Play again</button>
 </div>
 
-<div id="touch">
-  <div id="linksKnop">◀</div>
-  <div id="boostKnop">⚡</div>
-  <div id="rechtsKnop">▶</div>
+<div id="touch" aria-label="On-screen game controls">
+  <button id="linksKnop" type="button" aria-label="Steer left">◀</button>
+  <button id="boostKnop" type="button" aria-label="Boost">⚡</button>
+  <button id="rechtsKnop" type="button" aria-label="Steer right">▶</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -129,7 +127,7 @@ const GROEI_PER_SECONDE = 0.012;
 const GROEI_PER_PUNT = 0.03;
 const KRIMP_BIJ_BOTSING = 0.05;
 
-const AANTAL_VLOKKEN = 1200;
+const AANTAL_VLOKKEN = 1400;
 
 const STRAF_PUNTEN = 20;
 const TRAAG_DUUR = 2.5;
@@ -148,58 +146,6 @@ try {
 function slaHighscoreOp() {
   try { localStorage.setItem("sneeuwbalHighscore", highscore); } catch (e) {}
 }
-
-// ================== LANGUAGE ==================
-let taal = "en";
-try {
-  const opgeslagen = localStorage.getItem("gameLang");
-  if (opgeslagen === "nl" || opgeslagen === "en") taal = opgeslagen;
-} catch (e) {}
-
-const TEKST = {
-  en: {
-    tTitel: "⛄ Snowball Run",
-    tUitleg: "Roll down the mountain and collect as many points as you can!",
-    tPunten: "⭐ gold star = +10 \u00a0|\u00a0 💎 diamond = +25 \u00a0|\u00a0 🔴 red star = +50",
-    tStraf: "🌲 tree / 🪨 rock = -20 points and you slow down",
-    tBoostUitleg: "⚡ Press ↑ once for a 70-second boost!",
-    tBesturing: "Controls: arrow keys ← → or A / D \u00a0|\u00a0 M = sound on/off",
-    tTijd: "You have 60 seconds.",
-    startKnop: "Start",
-    tTijdOp: "Time's up!",
-    tEindScoreLabel: "Your final score:",
-    opnieuwKnop: "Play again",
-    tijd: "Time: ",
-    score: "Score: ",
-    highscore: "Highscore: ",
-    boostKlaar: "⚡ Boost: ready",
-    boostGebruikt: "⚡ Boost: used",
-    boostActief: "⚡ BOOST! ",
-    record: "🎉 New record!"
-  },
-  nl: {
-    tTitel: "⛄ Sneeuwbal Run",
-    tUitleg: "Rol van de berg af en verzamel zoveel mogelijk punten!",
-    tPunten: "⭐ gouden ster = +10 \u00a0|\u00a0 💎 diamant = +25 \u00a0|\u00a0 🔴 rode ster = +50",
-    tStraf: "🌲 boom / 🪨 rots = -20 punten en je gaat langzamer",
-    tBoostUitleg: "⚡ Druk één keer op ↑ voor een boost van 70 seconden!",
-    tBesturing: "Besturing: pijltjestoetsen ← → of A / D \u00a0|\u00a0 M = geluid aan/uit",
-    tTijd: "Je hebt 60 seconden.",
-    startKnop: "Start",
-    tTijdOp: "Tijd is om!",
-    tEindScoreLabel: "Je eindscore:",
-    opnieuwKnop: "Opnieuw spelen",
-    tijd: "Tijd: ",
-    score: "Score: ",
-    highscore: "Highscore: ",
-    boostKlaar: "⚡ Boost: klaar",
-    boostGebruikt: "⚡ Boost: gebruikt",
-    boostActief: "⚡ BOOST! ",
-    record: "🎉 Nieuw record!"
-  }
-};
-
-function T(sleutel) { return TEKST[taal][sleutel]; }
 
 // ================== SOUND ==================
 let audioCtx = null;
@@ -298,8 +244,6 @@ const MELODIE = [
 ];
 const BASLIJN = [131, 131, 196, 196, 175, 175, 196, 196];
 const NOOT_DUUR = 0.22;
-const MUZIEK_VOLUME_MELODIE = 0.16;
-const MUZIEK_VOLUME_BAS = 0.22;
 let muziekAan = false;
 let muziekTimer = null;
 let muziekPositie = 0;
@@ -309,10 +253,10 @@ function plaatsMuziekNoten() {
   while (volgendeNootTijd < audioCtx.currentTime + 0.5) {
     const start = volgendeNootTijd - audioCtx.currentTime;
     const noot = MELODIE[muziekPositie % MELODIE.length];
-    if (noot > 0) speelToon(noot, Math.max(0, start), NOOT_DUUR * 0.9, "triangle", MUZIEK_VOLUME_MELODIE);
+    if (noot > 0) speelToon(noot, Math.max(0, start), NOOT_DUUR * 0.9, "triangle", 0.16);
     if (muziekPositie % 2 === 0) {
       const bas = BASLIJN[(muziekPositie / 2) % BASLIJN.length | 0];
-      speelToon(bas, Math.max(0, start), NOOT_DUUR * 1.8, "sine", MUZIEK_VOLUME_BAS);
+      speelToon(bas, Math.max(0, start), NOOT_DUUR * 1.8, "sine", 0.22);
     }
     muziekPositie++;
     volgendeNootTijd += NOOT_DUUR;
@@ -441,23 +385,26 @@ const vlokGeo = new THREE.BufferGeometry();
 vlokGeo.setAttribute("position", new THREE.BufferAttribute(vlokPosities, 3));
 const sneeuw = new THREE.Points(
   vlokGeo,
-  new THREE.PointsMaterial({ color: 0xffffff, size: 0.6, transparent: true, opacity: 1, fog: false, depthWrite: false })
+  new THREE.PointsMaterial({ color: 0xffffff, size: 0.62, transparent: true, opacity: 0.95, fog: false })
 );
 sneeuw.frustumCulled = false;
 scene.add(sneeuw);
 
+let sneeuwMiddenX = 0, sneeuwMiddenZ = 0;
 function updateSneeuw(dt, cx, cz) {
+  const dxMidden = cx - sneeuwMiddenX, dzMidden = cz - sneeuwMiddenZ;
+  sneeuwMiddenX = cx; sneeuwMiddenZ = cz;
   for (let i = 0; i < AANTAL_VLOKKEN; i++) {
+    vlokPosities[i * 3] += dxMidden;
+    vlokPosities[i * 3 + 2] += dzMidden;
     vlokPosities[i * 3 + 1] -= vlokSnelheid[i] * dt;
     vlokPosities[i * 3] += Math.sin(Date.now() * 0.001 + i) * 0.4 * dt;
 
     const dz = vlokPosities[i * 3 + 2] - cz;
     const dx = vlokPosities[i * 3] - cx;
-    // flakes that fall behind the camera or too far away are recycled in FRONT of the ball
-    if (vlokPosities[i * 3 + 1] < 0 || dz > 15 || dz < -SNEEUW_DIEPTE || Math.abs(dx) > SNEEUW_BREEDTE / 2) {
+    if (vlokPosities[i * 3 + 1] < 0 || dz > 15 || Math.abs(dx) > SNEEUW_BREEDTE / 2) {
       zetVlok(i, cx, cz);
-      vlokPosities[i * 3 + 1] = SNEEUW_HOOGTE * (0.6 + Math.random() * 0.4);
-      vlokPosities[i * 3 + 2] = cz - Math.random() * SNEEUW_DIEPTE + 10;
+      vlokPosities[i * 3 + 1] = SNEEUW_HOOGTE;
     }
   }
   vlokGeo.attributes.position.needsUpdate = true;
@@ -621,6 +568,49 @@ function resetDecoratie() {
 }
 resetDecoratie();
 
+// ================== UI LANGUAGE ==================
+const UI_TEXT = {
+  en: { title:"⛄ Snowball Run", intro:"Roll down the mountain and collect as many points as you can!", collectibles:"⭐ gold star = +10 | 💎 diamond = +25 | 🔴 red star = +50", obstacles:"🌲 tree / 🪨 rock = -20 points and you slow down", boostHelp:"⚡ Press ↑ once for a 70-second boost!", controls:"Controls: arrow keys ← → or A / D | M = sound on/off", timeHelp:"You have 60 seconds.", highscore:"Highscore: ", score:"Score: ", time:"Time: ", boostReady:"⚡ Boost: ready", boostUsed:"⚡ Boost: used", gameOver:"Time's up!", finalScore:"Your final score:", newRecord:"🎉 New record!", start:"Start", again:"Play again", mobileOn:"📱 Mobile controls: ON", mobileOff:"📱 Mobile controls: OFF" },
+  nl: { title:"⛄ Sneeuwbal Run", intro:"Rol de berg af en verzamel zoveel mogelijk punten!", collectibles:"⭐ gouden ster = +10 | 💎 diamant = +25 | 🔴 rode ster = +50", obstacles:"🌲 boom / 🪨 rots = -20 punten en je vertraagt", boostHelp:"⚡ Druk één keer op ↑ voor 70 seconden boost!", controls:"Besturing: pijltjes ← → of A / D | M = geluid aan/uit", timeHelp:"Je hebt 60 seconden.", highscore:"Highscore: ", score:"Score: ", time:"Tijd: ", boostReady:"⚡ Boost: klaar", boostUsed:"⚡ Boost: gebruikt", gameOver:"Tijd is om!", finalScore:"Je eindscore:", newRecord:"🎉 Nieuw record!", start:"Start", again:"Opnieuw spelen", mobileOn:"📱 Mobiele besturing: AAN", mobileOff:"📱 Mobiele besturing: UIT" }
+};
+let taal = "en", mobieleBesturing = false;
+try { if (localStorage.getItem("sneeuwbalTaal") === "nl") taal = "nl"; mobieleBesturing = localStorage.getItem("sneeuwbalMobiel") === "true"; } catch(e) {}
+function t(key) { return UI_TEXT[taal][key]; }
+function pasTaalToe() {
+  document.documentElement.lang = taal;
+  document.title = UI_TEXT[taal].title.replace(/^⛄ /, "");
+  document.getElementById("gameTitle").textContent = t("title");
+  document.getElementById("introText").textContent = t("intro");
+  document.getElementById("collectText").textContent = t("collectibles");
+  document.getElementById("obstacleText").textContent = t("obstacles");
+  document.getElementById("boostHelp").textContent = t("boostHelp");
+  document.getElementById("controlsHelp").textContent = t("controls");
+  document.getElementById("timeHelp").textContent = t("timeHelp");
+  document.getElementById("gameOverTitle").textContent = t("gameOver");
+  document.getElementById("finalScoreLabel").textContent = t("finalScore");
+  document.getElementById("startKnop").textContent = t("start");
+  document.getElementById("opnieuwKnop").textContent = t("again");
+  const langSwitch = document.getElementById("langSwitch");
+  langSwitch.querySelector('[data-lang="en"]').classList.toggle("active", taal === "en");
+  langSwitch.querySelector('[data-lang="nl"]').classList.toggle("active", taal === "nl");
+  document.getElementById("mobileToggle").textContent = mobieleBesturing ? t("mobileOn") : t("mobileOff");
+  document.getElementById("mobileToggle").setAttribute("aria-pressed", String(mobieleBesturing));
+  toonHighscore(); updateBoostTekst();
+  if (bezig) { scoreTekst.textContent = t("score") + score; tijdTekst.textContent = t("time") + Math.ceil(tijdOver); }
+}
+document.getElementById("langSwitch").addEventListener("click", () => {
+  taal = taal === "en" ? "nl" : "en";
+  try { localStorage.setItem("sneeuwbalTaal", taal); } catch(e) {}
+  pasTaalToe();
+});
+function zetMobieleBesturing(aan) {
+  mobieleBesturing = aan;
+  touch.classList.toggle("enabled", aan);
+  document.getElementById("mobileToggle").textContent = aan ? t("mobileOn") : t("mobileOff");
+  document.getElementById("mobileToggle").setAttribute("aria-pressed", String(aan));
+  try { localStorage.setItem("sneeuwbalMobiel", String(aan)); } catch(e) {}
+}
+
 // ================== GAME STATE ==================
 let bezig = false;
 let score = 0;
@@ -631,7 +621,6 @@ let vertraging = 0;
 let boostGebruikt = false;
 let boostTijd = 0;
 let boostFactor = 1;
-let eindMetRecord = false;
 
 const toetsen = { links: false, rechts: false };
 
@@ -649,18 +638,19 @@ const eindScore = document.getElementById("eindScore");
 const touch = document.getElementById("touch");
 
 function toonHighscore() {
-  hsHud.textContent = T("highscore") + highscore;
-  hsStart.textContent = "🏆 " + T("highscore") + highscore;
-  hsEind.textContent = "🏆 " + T("highscore") + highscore;
+  hsHud.textContent = t("highscore") + highscore;
+  hsStart.textContent = "🏆 " + t("highscore") + highscore;
+  hsEind.textContent = "🏆 " + t("highscore") + highscore;
 }
+toonHighscore();
 
 function updateBoostTekst() {
   if (boostTijd > 0) {
-    boostTekst.textContent = T("boostActief") + Math.round(boostFactor * 100) + "%";
+    boostTekst.textContent = "⚡ BOOST! " + Math.round(boostFactor * 100) + "%";
   } else if (boostGebruikt) {
-    boostTekst.textContent = T("boostGebruikt");
+    boostTekst.textContent = t("boostUsed");
   } else {
-    boostTekst.textContent = T("boostKlaar");
+    boostTekst.textContent = t("boostReady");
   }
 }
 
@@ -673,51 +663,6 @@ function startBoost() {
   geluidBoost();
   updateBoostTekst();
 }
-
-// ================== LANGUAGE SWITCH LOGIC ==================
-const taalSwitch = document.getElementById("taalSwitch");
-
-function pasTaalToe() {
-  ["tTitel", "tUitleg", "tPunten", "tStraf", "tBoostUitleg", "tBesturing", "tTijd",
-   "tTijdOp", "tEindScoreLabel"].forEach((id) => {
-    document.getElementById(id).textContent = T(id);
-  });
-  document.getElementById("startKnop").textContent = T("startKnop");
-  document.getElementById("opnieuwKnop").textContent = T("opnieuwKnop");
-  document.documentElement.lang = taal;
-
-  tijdTekst.textContent = T("tijd") + Math.ceil(tijdOver);
-  scoreTekst.textContent = T("score") + score;
-  nieuwRecord.textContent = eindMetRecord ? T("record") : "";
-  toonHighscore();
-  updateBoostTekst();
-
-  taalSwitch.classList.toggle("nl", taal === "nl");
-  taalSwitch.setAttribute("aria-checked", taal === "nl" ? "true" : "false");
-  taalSwitch.querySelectorAll(".optie").forEach((el) => {
-    el.classList.toggle("actief", el.dataset.l === taal);
-  });
-}
-
-function wisselTaal() {
-  taal = taal === "en" ? "nl" : "en";
-  try { localStorage.setItem("gameLang", taal); } catch (e) {}
-  pasTaalToe();
-}
-
-taalSwitch.addEventListener("click", (e) => {
-  e.stopPropagation();
-  wisselTaal();
-  taalSwitch.blur();
-});
-taalSwitch.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    e.stopPropagation();
-    wisselTaal();
-  }
-});
-taalSwitch.addEventListener("touchstart", (e) => e.stopPropagation());
 
 // ================== CONTROLS ==================
 window.addEventListener("keydown", (e) => {
@@ -736,16 +681,22 @@ window.addEventListener("keyup", (e) => {
 
 function koppelKnop(id, richting) {
   const el = document.getElementById(id);
-  el.addEventListener("touchstart", (e) => { e.preventDefault(); toetsen[richting] = true; });
-  el.addEventListener("touchend", () => { toetsen[richting] = false; });
+  const down = (e) => { if (e.cancelable) e.preventDefault(); toetsen[richting] = true; };
+  const up = (e) => { if (e && e.cancelable) e.preventDefault(); toetsen[richting] = false; };
+  el.addEventListener("pointerdown", down);
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => el.addEventListener(type, up));
+  el.addEventListener("touchstart", down, { passive: false });
+  ["touchend", "touchcancel"].forEach(type => el.addEventListener(type, up, { passive: false }));
 }
 koppelKnop("linksKnop", "links");
 koppelKnop("rechtsKnop", "rechts");
-document.getElementById("boostKnop").addEventListener("touchstart", (e) => {
-  e.preventDefault();
-  startBoost();
-});
-if ("ontouchstart" in window) touch.style.display = "flex";
+const boostButton = document.getElementById("boostKnop");
+boostButton.addEventListener("pointerdown", (e) => { if (e.cancelable) e.preventDefault(); startBoost(); });
+boostButton.addEventListener("touchstart", (e) => { if (e.cancelable) e.preventDefault(); startBoost(); }, { passive: false });
+document.getElementById("mobileToggle").addEventListener("click", () => zetMobieleBesturing(!mobieleBesturing));
+document.getElementById("langSwitch").addEventListener("pointerdown", e => e.stopPropagation());
+zetMobieleBesturing(mobieleBesturing);
+pasTaalToe();
 
 document.getElementById("geluidKnop").addEventListener("click", (e) => {
   startAudio();
@@ -769,17 +720,17 @@ function startSpel() {
   boostGebruikt = false;
   boostTijd = 0;
   boostFactor = 1;
-  eindMetRecord = false;
   balGrootte = START_GROOTTE;
   bal.scale.setScalar(balGrootte);
   bal.position.set(0, balGrootte, 0);
   bal.rotation.set(0, 0, 0);
 
-  for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, 0, 0);
+  sneeuwMiddenX = bal.position.x; sneeuwMiddenZ = bal.position.z;
+  for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, bal.position.x, bal.position.z);
   for (let z = -20; z > -150; z -= 8) spawnObject(z);
 
-  scoreTekst.textContent = T("score") + "0";
-  tijdTekst.textContent = T("tijd") + SPEELTIJD;
+  scoreTekst.textContent = t("score") + 0;
+  tijdTekst.textContent = t("time") + SPEELTIJD;
   updateBoostTekst();
   toonHighscore();
   startscherm.style.display = "none";
@@ -800,11 +751,9 @@ function eindSpel() {
   if (score > highscore) {
     highscore = score;
     slaHighscoreOp();
-    eindMetRecord = true;
-    nieuwRecord.textContent = T("record");
+    nieuwRecord.textContent = t("newRecord");
     geluidRecord();
   } else {
-    eindMetRecord = false;
     nieuwRecord.textContent = "";
   }
   toonHighscore();
@@ -839,14 +788,14 @@ const klok = new THREE.Clock();
 function animeer() {
   requestAnimationFrame(animeer);
   const dt = Math.min(klok.getDelta(), 0.05);
-  const t = Date.now() * 0.001;
+  const tijdNu = Date.now() * 0.001;
 
   // twinkle lights per tree, each light at its own rhythm
   const alleBomen = objecten.concat(decoratie);
   alleBomen.forEach((b) => {
     if (!b.userData.lampjes) return;
     b.userData.lampjes.forEach((lamp) => {
-      const aan = Math.sin(t * 3 + lamp.userData.faseOffset) > -0.2;
+      const aan = Math.sin(tijdNu * 3 + lamp.userData.faseOffset) > -0.2;
       lamp.material.emissiveIntensity = aan ? 1.2 : 0.05;
     });
   });
@@ -857,7 +806,7 @@ function animeer() {
       tijdOver = 0;
       eindSpel();
     }
-    tijdTekst.textContent = T("tijd") + Math.ceil(tijdOver);
+    tijdTekst.textContent = t("time") + Math.ceil(tijdOver);
 
     balGrootte = Math.min(MAX_GROOTTE, balGrootte + GROEI_PER_SECONDE * dt);
     bal.scale.setScalar(balGrootte);
@@ -927,7 +876,7 @@ function animeer() {
         } else {
           raakObstakel();
         }
-        scoreTekst.textContent = T("score") + score;
+        scoreTekst.textContent = t("score") + score;
         scene.remove(o);
         objecten.splice(i, 1);
       } else if (o.position.z > bal.position.z + 15) {
@@ -954,9 +903,6 @@ function animeer() {
 
   renderer.render(scene, camera);
 }
-
-// apply saved language (default English) before the first frame
-pasTaalToe();
 animeer();
 
 window.addEventListener("resize", () => {
@@ -965,5 +911,6 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
