@@ -1,4 +1,9 @@
 {
   "funny": [],
-  "normal": []
+  "normal": [
+    {
+      "name": "Snowball Run",
+      "file": "normal/Snowball Run.html"
+    }
+  ]
 }
