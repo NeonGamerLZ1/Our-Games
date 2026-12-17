@@ -44,7 +44,6 @@
       border-radius: 999px;
       cursor: pointer;
       font-size: 0.95rem;
-      transition: background 0.2s;
     }
 
     .lang-switch button.active {
@@ -55,73 +54,72 @@
 
     .hero {
       text-align: center;
-      padding: 60px 20px 40px;
+      padding: 40px 20px 20px;
     }
 
     .hero h1 {
-      font-size: 3rem;
-      margin-bottom: 12px;
+      font-size: 2.6rem;
+      margin-bottom: 10px;
     }
 
     .hero p {
       opacity: 0.85;
-      font-size: 1.1rem;
     }
 
     main {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 20px 24px 80px;
+      padding: 20px;
     }
 
-    section { margin-bottom: 60px; }
+    section { margin-bottom: 50px; }
 
-    section h2 {
-      font-size: 1.8rem;
+    h2 {
+      font-size: 1.6rem;
       margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid rgba(255,255,255,0.2);
+      padding-left: 12px;
+      border-left: 5px solid #f472b6;
     }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       gap: 20px;
     }
 
     .card {
-      display: block;
-      padding: 40px 20px;
-      background: rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      padding: 20px;
       border-radius: 16px;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.15);
       color: #fff;
       text-decoration: none;
-      text-align: center;
-      font-size: 1.2rem;
       font-weight: 600;
-      transition: background 0.2s, transform 0.2s;
+      text-align: center;
+      transition: transform 0.2s, background 0.2s;
     }
 
     .card:hover {
-      background: rgba(255,255,255,0.2);
-      transform: translateY(-4px);
+      transform: translateY(-5px);
+      background: rgba(244,114,182,0.25);
     }
 
     .empty {
       grid-column: 1 / -1;
-      background: rgba(255,255,255,0.08);
-      border: 2px dashed rgba(255,255,255,0.25);
-      border-radius: 16px;
-      padding: 40px;
+      opacity: 0.7;
+      padding: 20px;
       text-align: center;
-      opacity: 0.75;
     }
 
     footer {
       text-align: center;
       padding: 30px;
-      opacity: 0.6;
-      font-size: 0.9rem;
+      opacity: 0.7;
     }
   </style>
 </head>
@@ -143,16 +141,15 @@
   <main>
     <section>
       <h2 data-en="Funny games" data-nl="Grappige games">Funny games</h2>
-      <div class="grid">
+      <div class="grid" id="funny">
         <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
       </div>
     </section>
 
     <section>
       <h2 data-en="Normal games" data-nl="Normale games">Normal games</h2>
-      <div class="grid">
-        <a class="card" href="Snowball Run.html" data-en="Snowball Run" data-nl="Sneeuwbal Run">Snowball Run</a>
-        <a class="card" href="Square Sprint.html">Square Sprint</a>
+      <div class="grid" id="normal">
+        <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
       </div>
     </section>
   </main>
@@ -170,7 +167,28 @@
       localStorage.setItem('lang', lang);
     }
 
-    // Onthoud de gekozen taal bij een herlaad
+    function renderGames(category, games) {
+      const grid = document.getElementById(category);
+      if (!games || games.length === 0) return;
+      grid.innerHTML = "";
+      games.forEach(game => {
+        const a = document.createElement('a');
+        a.className = 'card';
+        a.href = game.file;
+        a.textContent = game.name;
+        grid.appendChild(a);
+      });
+    }
+
+    // Laad de automatisch gegenereerde lijst
+    fetch('games.json', { cache: 'no-store' })
+      .then(r => r.json())
+      .then(data => {
+        renderGames('funny', data.funny);
+        renderGames('normal', data.normal);
+      })
+      .catch(() => {});
+
     setLang(localStorage.getItem('lang') || 'en');
   </script>
 
