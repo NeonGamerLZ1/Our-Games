@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>Snowball Run</title>
+<style>
+  :root { color-scheme: light only; }
+  body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
+  canvas { display: block; }
+
+  #hud {
+    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
+    display: none; gap: 30px; justify-content: center;
+    padding: 8px 24px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.75);
+    font-size: 28px; font-weight: bold;
+    color: #000000 !important;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #hud span { color: #000000 !important; }
+
+  .scherm {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: rgba(20, 50, 90, 0.8); color: #ffffff; text-align: center;
+  }
+  .scherm h1 { font-size: 56px; margin: 0 0 10px; }
+  .scherm p { font-size: 22px; margin: 6px 0; }
+  .highscoreTekst { color: #ffd23f; font-weight: bold; }
+  button {
+    margin-top: 20px; padding: 14px 40px; font-size: 24px;
+    border: none; border-radius: 10px; background: #ffd23f; color: #000;
+    cursor: pointer; font-weight: bold;
+  }
+  button:hover { background: #ffe680; }
+  #eindscherm { display: none; }
+
+  #geluidKnop {
+    position: fixed; top: 10px; right: 10px; width: 50px; height: 50px;
+    margin: 0; padding: 0; font-size: 26px; border-radius: 50%;
+    background: rgba(255,255,255,0.85); z-index: 10;
+  }
+
+  #touch { position: fixed; bottom: 20px; width: 100%; display: none;
+    justify-content: space-between; padding: 0 20px; box-sizing: border-box; }
+  #touch div { width: 90px; height: 90px; background: rgba(255,255,255,0.5);
+    border-radius: 50%; font-size: 50px; text-align: center; line-height: 90px;
+    user-select: none; color: #000; }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <span id="tijdTekst">Time: 60</span>
+  <span id="scoreTekst">Score: 0</span>
+  <span id="hsHud">Highscore: 0</span>
+  <span id="boostTekst">⚡ Boost: ready</span>
+</div>
+
+<button id="geluidKnop" title="Sound on/off (M)">🔊</button>
+
+<div id="startscherm" class="scherm">
+  <h1>⛄ Snowball Run</h1>
+  <p>Roll down the mountain and collect as many points as you can!</p>
+  <p>⭐ gold star = +10 &nbsp;|&nbsp; 💎 diamond = +25 &nbsp;|&nbsp; 🔴 red star = +50</p>
+  <p>🌲 tree / 🪨 rock = -20 points and you slow down</p>
+  <p>⚡ Press ↑ once for a 5-second boost!</p>
+  <p>Controls: arrow keys ← → or A / D &nbsp;|&nbsp; M = sound on/off</p>
+  <p>You have 60 seconds.</p>
+  <p class="highscoreTekst" id="hsStart">🏆 Highscore: 0</p>
+  <button id="startKnop">Start</button>
+</div>
+
+<div id="eindscherm" class="scherm">
+  <h1>Time's up!</h1>
+  <p>Your final score:</p>
+  <p id="eindScore" style="font-size:72px; color:#ffd23f; font-weight:bold;">0</p>
+  <p class="highscoreTekst" id="hsEind">🏆 Highscore: 0</p>
+  <p id="nieuwRecord" style="font-size:28px; color:#7dff7d; font-weight:bold;"></p>
+  <button id="opnieuwKnop">Play again</button>
+</div>
+
+<div id="touch">
+  <div id="linksKnop">◀</div>
+  <div id="boostKnop">⚡</div>
+  <div id="rechtsKnop">▶</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ================== SETTINGS ==================
+const SPEELTIJD = 60;
+const BAAN_BREEDTE = 12;
+const START_SNELHEID = 18;
+const MAX_SNELHEID = 40;
+const STUUR_SNELHEID = 12;
+
+const START_GROOTTE = 1;
+const MAX_GROOTTE = 2.2;
+const GROEI_PER_SECONDE = 0.012;
+const GROEI_PER_PUNT = 0.03;
+const KRIMP_BIJ_BOTSING = 0.05;
+
+const AANTAL_VLOKKEN = 600;
+
+const STRAF_PUNTEN = 20;
+const TRAAG_DUUR = 2.5;
+const TRAAG_FACTOR = 0.4;
+
+const BOOST_DUUR = 5;
+const BOOST_START_FACTOR = 2.0;
+const BOOST_NA_BOTS_FACTOR = 1.5;
+
+// ================== HIGHSCORE ==================
+let highscore = 0;
+try {
+  highscore = parseInt(localStorage.getItem("sneeuwbalHighscore")) || 0;
+} catch (e) { highscore = 0; }
+
+function slaHighscoreOp() {
+  try { localStorage.setItem("sneeuwbalHighscore", highscore); } catch (e) {}
+}
+
+// ================== SOUND ==================
+let audioCtx = null;
+let geluidAan = true;
+let hoofdVolume = null;
+
+function startAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    hoofdVolume = audioCtx.createGain();
+    hoofdVolume.gain.value = geluidAan ? 1 : 0;
+    hoofdVolume.connect(audioCtx.destination);
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function zetGeluid(aan) {
+  geluidAan = aan;
+  document.getElementById("geluidKnop").textContent = aan ? "🔊" : "🔇";
+  if (hoofdVolume) hoofdVolume.gain.value = aan ? 1 : 0;
+}
+
+function speelToon(frequentie, start, duur, type, volume) {
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequentie, audioCtx.currentTime + start);
+  gain.gain.setValueAtTime(volume, audioCtx.currentTime + start);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + duur);
+  osc.connect(gain);
+  gain.connect(hoofdVolume);
+  osc.start(audioCtx.currentTime + start);
+  osc.stop(audioCtx.currentTime + start + duur);
+}
+
+function geluidMunt(hoogte) {
+  if (!audioCtx) return;
+  const basis = 988 * hoogte;
+  speelToon(basis, 0, 0.08, "square", 0.12);
+  speelToon(basis * 1.34, 0.08, 0.35, "square", 0.12);
+}
+
+function geluidBots() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.25);
+  gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+  osc.connect(gain);
+  gain.connect(hoofdVolume);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.25);
+
+  const lengte = Math.floor(audioCtx.sampleRate * 0.15);
+  const buffer = audioCtx.createBuffer(1, lengte, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < lengte; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / lengte);
+  const ruis = audioCtx.createBufferSource();
+  const ruisGain = audioCtx.createGain();
+  ruis.buffer = buffer;
+  ruisGain.gain.value = 0.3;
+  ruis.connect(ruisGain);
+  ruisGain.connect(hoofdVolume);
+  ruis.start();
+}
+
+function geluidBoost() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+  osc.connect(gain);
+  gain.connect(hoofdVolume);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.35);
+}
+
+function geluidRecord() {
+  if (!audioCtx) return;
+  [523, 659, 784, 1047].forEach((f, i) => speelToon(f, i * 0.12, 0.25, "square", 0.12));
+}
+
+// ================== BACKGROUND MUSIC ==================
+const MELODIE = [
+  523, 659, 784, 659,  523, 659, 784, 1047,
+  880, 784, 659, 784,  698, 659, 587, 0,
+  523, 659, 784, 659,  523, 659, 784, 1047,
+  880, 784, 698, 659,  587, 659, 523, 0
+];
+const BASLIJN = [131, 131, 196, 196, 175, 175, 196, 196];
+const NOOT_DUUR = 0.22;
+let muziekAan = false;
+let muziekTimer = null;
+let muziekPositie = 0;
+let volgendeNootTijd = 0;
+
+function plaatsMuziekNoten() {
+  while (volgendeNootTijd < audioCtx.currentTime + 0.5) {
+    const start = volgendeNootTijd - audioCtx.currentTime;
+    const noot = MELODIE[muziekPositie % MELODIE.length];
+    if (noot > 0) speelToon(noot, Math.max(0, start), NOOT_DUUR * 0.9, "triangle", 0.07);
+    if (muziekPositie % 2 === 0) {
+      const bas = BASLIJN[(muziekPositie / 2) % BASLIJN.length | 0];
+      speelToon(bas, Math.max(0, start), NOOT_DUUR * 1.8, "sine", 0.1);
+    }
+    muziekPositie++;
+    volgendeNootTijd += NOOT_DUUR;
+  }
+}
+
+function startMuziek() {
+  if (!audioCtx || muziekAan) return;
+  muziekAan = true;
+  muziekPositie = 0;
+  volgendeNootTijd = audioCtx.currentTime + 0.1;
+  plaatsMuziekNoten();
+  muziekTimer = setInterval(plaatsMuziekNoten, 100);
+}
+
+function stopMuziek() {
+  muziekAan = false;
+  clearInterval(muziekTimer);
+}
+
+// ================== SCENE, CAMERA, RENDERER ==================
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fd8ff);
+scene.fog = new THREE.Fog(0x9fd8ff, 40, 120);
+
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+const zon = new THREE.DirectionalLight(0xffffff, 0.8);
+zon.position.set(10, 30, 10);
+zon.castShadow = true;
+scene.add(zon);
+
+// ================== THE SNOWBALL ==================
+const bal = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 24, 24),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
+);
+bal.castShadow = true;
+scene.add(bal);
+let balGrootte = START_GROOTTE;
+
+// ================== THE SLOPE WITH SNOW PATTERN ==================
+function maakSneeuwTextuur() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#f5faff";
+  ctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 300; i++) {
+    ctx.fillStyle = "rgba(180,210,235," + (Math.random() * 0.25) + ")";
+    ctx.beginPath();
+    ctx.arc(Math.random() * 256, Math.random() * 256, Math.random() * 3 + 0.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(4, 6);
+  return tex;
+}
+const sneeuwTex = maakSneeuwTextuur();
+
+const GROND_LENGTE = 60;
+const grondStukken = [];
+for (let i = 0; i < 4; i++) {
+  const grond = new THREE.Mesh(
+    new THREE.PlaneGeometry(40, GROND_LENGTE),
+    new THREE.MeshStandardMaterial({ map: sneeuwTex, roughness: 0.95 })
+  );
+  grond.rotation.x = -Math.PI / 2;
+  grond.receiveShadow = true;
+  scene.add(grond);
+  grondStukken.push(grond);
+}
+
+function resetGrond() {
+  grondStukken.forEach((g, i) => { g.position.set(0, 0, -i * GROND_LENGTE); });
+}
+resetGrond();
+
+// ================== ROLL TRACK (INDENTATION) ==================
+const rolSpoorMat = new THREE.MeshBasicMaterial({ color: 0xaecde6, transparent: true, opacity: 0.55 });
+const rolSpoorGeo = new THREE.PlaneGeometry(1, 1);
+const rolSporen = [];
+
+function voegRolSpoorToe() {
+  const s = new THREE.Mesh(rolSpoorGeo, rolSpoorMat);
+  s.rotation.x = -Math.PI / 2;
+  s.position.y = 0.02;
+  scene.add(s);
+  rolSporen.push(s);
+}
+for (let i = 0; i < 80; i++) voegRolSpoorToe();
+
+function updateRolSporen() {
+  const z = bal.position.z;
+  const oud = rolSporen.shift();
+  rolSporen.push(oud);
+  oud.userData.z = z;
+  const breedte = balGrootte * 2;
+  oud.scale.set(breedte, 2, 1);
+  oud.position.set(bal.position.x, 0.02, z);
+}
+
+// ================== SNOW EFFECT ==================
+const SNEEUW_BREEDTE = 50;
+const SNEEUW_HOOGTE = 25;
+const SNEEUW_DIEPTE = 60;
+const vlokPosities = new Float32Array(AANTAL_VLOKKEN * 3);
+const vlokSnelheid = new Float32Array(AANTAL_VLOKKEN);
+
+function zetVlok(i, cx, cz) {
+  vlokPosities[i * 3]     = cx + (Math.random() - 0.5) * SNEEUW_BREEDTE;
+  vlokPosities[i * 3 + 1] = Math.random() * SNEEUW_HOOGTE;
+  vlokPosities[i * 3 + 2] = cz + (Math.random() - 0.7) * SNEEUW_DIEPTE;
+  vlokSnelheid[i] = 2 + Math.random() * 3;
+}
+for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, 0, 0);
+
+const vlokGeo = new THREE.BufferGeometry();
+vlokGeo.setAttribute("position", new THREE.BufferAttribute(vlokPosities, 3));
+const sneeuw = new THREE.Points(
+  vlokGeo,
+  new THREE.PointsMaterial({ color: 0xffffff, size: 0.35, transparent: true, opacity: 0.9, fog: false })
+);
+sneeuw.frustumCulled = false;
+scene.add(sneeuw);
+
+function updateSneeuw(dt, cx, cz) {
+  for (let i = 0; i < AANTAL_VLOKKEN; i++) {
+    vlokPosities[i * 3 + 1] -= vlokSnelheid[i] * dt;
+    vlokPosities[i * 3] += Math.sin(Date.now() * 0.001 + i) * 0.4 * dt;
+
+    const dz = vlokPosities[i * 3 + 2] - cz;
+    const dx = vlokPosities[i * 3] - cx;
+    if (vlokPosities[i * 3 + 1] < 0 || dz > 15 || Math.abs(dx) > SNEEUW_BREEDTE / 2) {
+      zetVlok(i, cx, cz);
+      vlokPosities[i * 3 + 1] = SNEEUW_HOOGTE;
+    }
+  }
+  vlokGeo.attributes.position.needsUpdate = true;
+}
+
+// ================== OBJECTS ==================
+const objecten = [];
+
+function maakSter() {
+  const o = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.7),
+    new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xaa8800 })
+  );
+  o.userData = { type: "punt", punten: 10, geluidHoogte: 1.0, draait: true };
+  o.position.y = 1;
+  return o;
+}
+
+function maakDiamant() {
+  const o = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.6),
+    new THREE.MeshStandardMaterial({ color: 0x33ccff, emissive: 0x0077aa, metalness: 0.5, roughness: 0.2 })
+  );
+  o.scale.y = 1.5;
+  o.userData = { type: "punt", punten: 25, geluidHoogte: 1.25, draait: true };
+  o.position.y = 1.1;
+  return o;
+}
+
+function maakRodeSter() {
+  const o = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.8),
+    new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000 })
+  );
+  o.userData = { type: "punt", punten: 50, geluidHoogte: 1.5, draait: true };
+  o.position.y = 1.1;
+  return o;
+}
+
+// ================== REALISTIC CHRISTMAS TREE ==================
+const lampjesKleuren = [0xff3344, 0xffdd33, 0x33ff66, 0x33aaff, 0xff66ff];
+const kerstBalKleuren = [0xd81e2b, 0xf2c230, 0x2a6fdb, 0xe6e6e6];
+
+function maakKerstboom() {
+  const boom = new THREE.Group();
+
+  // trunk
+  const stam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.3, 1.2, 8),
+    new THREE.MeshStandardMaterial({ color: 0x6b4423 })
+  );
+  stam.position.y = 0.6;
+  boom.add(stam);
+
+  // three tiered green crown layers
+  const lagen = [
+    { y: 1.8, r: 1.2, h: 1.4 },
+    { y: 2.9, r: 0.95, h: 1.3 },
+    { y: 3.9, r: 0.65, h: 1.1 },
+  ];
+  lagen.forEach((l) => {
+    const kroon = new THREE.Mesh(
+      new THREE.ConeGeometry(l.r, l.h, 10),
+      new THREE.MeshStandardMaterial({ color: 0x1d6b33, roughness: 0.8 })
+    );
+    kroon.position.y = l.y;
+    boom.add(kroon);
+  });
+
+  // garland: spiral around the tree
+  const slingerMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.6, roughness: 0.3 });
+  const punten = [];
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60;
+    const y = 1.3 + t * 3.1;
+    const r = 1.1 * (1 - t) + 0.2;
+    punten.push(new THREE.Vector3(Math.cos(t * 10) * r, y, Math.sin(t * 10) * r));
+  }
+  const slinger = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punten), 80, 0.03, 6, false),
+    slingerMat
+  );
+  boom.add(slinger);
+
+  // christmas baubles
+  for (let i = 0; i < 14; i++) {
+    const hoek = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
+    const y = 1.6 + Math.random() * 2.6;
+    const r = (1 - (y - 1.6) / 3) * 0.9 + 0.1;
+    const bol = new THREE.Mesh(
+      new THREE.SphereGeometry(0.1, 10, 10),
+      new THREE.MeshStandardMaterial({
+        color: kerstBalKleuren[i % kerstBalKleuren.length],
+        metalness: 0.7, roughness: 0.2
+      })
+    );
+    bol.position.set(Math.cos(hoek) * r, y, Math.sin(hoek) * r);
+    boom.add(bol);
+  }
+
+  // twinkling fairy lights in different colors
+  const lampjes = [];
+  for (let i = 0; i < 26; i++) {
+    const hoek = Math.random() * Math.PI * 2;
+    const y = 1.5 + Math.random() * 3;
+    const r = (1 - (y - 1.5) / 3.2) * 0.95 + 0.1;
+    const kleur = lampjesKleuren[i % lampjesKleuren.length];
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 6, 6),
+      new THREE.MeshStandardMaterial({ color: kleur, emissive: kleur, emissiveIntensity: 1 })
+    );
+    lamp.position.set(Math.cos(hoek) * r, y, Math.sin(hoek) * r);
+    lamp.userData = { faseOffset: Math.random() * 6.28, basisKleur: kleur };
+    boom.add(lamp);
+    lampjes.push(lamp);
+  }
+  boom.userData = { type: "obstakel", lampjes };
+  return boom;
+}
+
+// ================== ROCK ==================
+function maakRots() {
+  const rots = new THREE.Mesh(
+    new THREE.DodecahedronGeometry(0.9),
+    new THREE.MeshStandardMaterial({ color: 0x777777, flatShading: true })
+  );
+  rots.position.y = 0.6;
+  rots.userData = { type: "obstakel" };
+  return rots;
+}
+
+function spawnObject(zPositie) {
+  const kans = Math.random();
+  let obj;
+  if (kans < 0.25) obj = maakSter();
+  else if (kans < 0.35) obj = maakDiamant();
+  else if (kans < 0.40) obj = maakRodeSter();
+  else if (kans < 0.70) obj = maakKerstboom();
+  else obj = maakRots();
+
+  obj.position.x = (Math.random() - 0.5) * (BAAN_BREEDTE - 1);
+  obj.position.z = zPositie;
+  scene.add(obj);
+  objecten.push(obj);
+}
+
+const decoratie = [];
+for (let i = 0; i < 40; i++) {
+  const boom = maakKerstboom();
+  boom.userData.type = "decor";
+  scene.add(boom);
+  decoratie.push(boom);
+}
+
+function resetDecoratie() {
+  decoratie.forEach((boom) => {
+    const kant = Math.random() < 0.5 ? -1 : 1;
+    boom.position.x = kant * (BAAN_BREEDTE / 2 + 2 + Math.random() * 8);
+    boom.position.z = 10 - Math.random() * 240;
+  });
+}
+resetDecoratie();
+
+// ================== GAME STATE ==================
+let bezig = false;
+let score = 0;
+let tijdOver = SPEELTIJD;
+let snelheid = START_SNELHEID;
+let vertraging = 0;
+
+let boostGebruikt = false;
+let boostTijd = 0;
+let boostFactor = 1;
+
+const toetsen = { links: false, rechts: false };
+
+const hud = document.getElementById("hud");
+const tijdTekst = document.getElementById("tijdTekst");
+const scoreTekst = document.getElementById("scoreTekst");
+const hsHud = document.getElementById("hsHud");
+const boostTekst = document.getElementById("boostTekst");
+const hsStart = document.getElementById("hsStart");
+const hsEind = document.getElementById("hsEind");
+const nieuwRecord = document.getElementById("nieuwRecord");
+const startscherm = document.getElementById("startscherm");
+const eindscherm = document.getElementById("eindscherm");
+const eindScore = document.getElementById("eindScore");
+const touch = document.getElementById("touch");
+
+function toonHighscore() {
+  hsHud.textContent = "Highscore: " + highscore;
+  hsStart.textContent = "🏆 Highscore: " + highscore;
+  hsEind.textContent = "🏆 Highscore: " + highscore;
+}
+toonHighscore();
+
+function updateBoostTekst() {
+  if (boostTijd > 0) {
+    boostTekst.textContent = "⚡ BOOST! " + Math.round(boostFactor * 100) + "%";
+  } else if (boostGebruikt) {
+    boostTekst.textContent = "⚡ Boost: used";
+  } else {
+    boostTekst.textContent = "⚡ Boost: ready";
+  }
+}
+
+function startBoost() {
+  if (!bezig || boostGebruikt) return;
+  boostGebruikt = true;
+  boostTijd = BOOST_DUUR;
+  boostFactor = BOOST_START_FACTOR;
+  vertraging = 0;
+  geluidBoost();
+  updateBoostTekst();
+}
+
+// ================== CONTROLS ==================
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") toetsen.links = true;
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") toetsen.rechts = true;
+  if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
+    e.preventDefault();
+    startBoost();
+  }
+  if (e.key.toLowerCase() === "m") zetGeluid(!geluidAan);
+});
+window.addEventListener("keyup", (e) => {
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") toetsen.links = false;
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") toetsen.rechts = false;
+});
+
+function koppelKnop(id, richting) {
+  const el = document.getElementById(id);
+  el.addEventListener("touchstart", (e) => { e.preventDefault(); toetsen[richting] = true; });
+  el.addEventListener("touchend", () => { toetsen[richting] = false; });
+}
+koppelKnop("linksKnop", "links");
+koppelKnop("rechtsKnop", "rechts");
+document.getElementById("boostKnop").addEventListener("touchstart", (e) => {
+  e.preventDefault();
+  startBoost();
+});
+if ("ontouchstart" in window) touch.style.display = "flex";
+
+document.getElementById("geluidKnop").addEventListener("click", (e) => {
+  startAudio();
+  zetGeluid(!geluidAan);
+  e.target.blur();
+});
+
+// ================== START / END GAME ==================
+function startSpel() {
+  startAudio();
+
+  objecten.forEach((o) => scene.remove(o));
+  objecten.length = 0;
+  resetGrond();
+  resetDecoratie();
+
+  score = 0;
+  tijdOver = SPEELTIJD;
+  snelheid = START_SNELHEID;
+  vertraging = 0;
+  boostGebruikt = false;
+  boostTijd = 0;
+  boostFactor = 1;
+  balGrootte = START_GROOTTE;
+  bal.scale.setScalar(balGrootte);
+  bal.position.set(0, balGrootte, 0);
+  bal.rotation.set(0, 0, 0);
+
+  for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, 0, 0);
+  for (let z = -20; z > -150; z -= 8) spawnObject(z);
+
+  scoreTekst.textContent = "Score: 0";
+  tijdTekst.textContent = "Time: " + SPEELTIJD;
+  updateBoostTekst();
+  toonHighscore();
+  startscherm.style.display = "none";
+  eindscherm.style.display = "none";
+  hud.style.display = "flex";
+  bezig = true;
+
+  stopMuziek();
+  startMuziek();
+}
+
+function eindSpel() {
+  bezig = false;
+  stopMuziek();
+  hud.style.display = "none";
+  eindScore.textContent = score;
+
+  if (score > highscore) {
+    highscore = score;
+    slaHighscoreOp();
+    nieuwRecord.textContent = "🎉 New record!";
+    geluidRecord();
+  } else {
+    nieuwRecord.textContent = "";
+  }
+  toonHighscore();
+  eindscherm.style.display = "flex";
+}
+
+document.getElementById("startKnop").addEventListener("click", startSpel);
+document.getElementById("opnieuwKnop").addEventListener("click", startSpel);
+
+// ================== COLLISION WITH TREE OR ROCK ==================
+function raakObstakel() {
+  score = Math.max(0, score - STRAF_PUNTEN);
+  balGrootte = Math.max(START_GROOTTE, balGrootte - KRIMP_BIJ_BOTSING);
+  geluidBots();
+
+  if (boostTijd > 0) {
+    if (boostFactor >= BOOST_START_FACTOR) {
+      boostFactor = BOOST_NA_BOTS_FACTOR;
+    } else if (boostFactor >= BOOST_NA_BOTS_FACTOR) {
+      boostFactor = 1;
+      boostTijd = 0;
+    }
+  } else {
+    vertraging = TRAAG_DUUR;
+  }
+  updateBoostTekst();
+}
+
+// ================== GAME LOOP ==================
+const klok = new THREE.Clock();
+
+function animeer() {
+  requestAnimationFrame(animeer);
+  const dt = Math.min(klok.getDelta(), 0.05);
+  const t = Date.now() * 0.001;
+
+  // twinkle lights per tree, each light at its own rhythm
+  const alleBomen = objecten.concat(decoratie);
+  alleBomen.forEach((b) => {
+    if (!b.userData.lampjes) return;
+    b.userData.lampjes.forEach((lamp) => {
+      const aan = Math.sin(t * 3 + lamp.userData.faseOffset) > -0.2;
+      lamp.material.emissiveIntensity = aan ? 1.2 : 0.05;
+    });
+  });
+
+  if (bezig) {
+    tijdOver -= dt;
+    if (tijdOver <= 0) {
+      tijdOver = 0;
+      eindSpel();
+    }
+    tijdTekst.textContent = "Time: " + Math.ceil(tijdOver);
+
+    balGrootte = Math.min(MAX_GROOTTE, balGrootte + GROEI_PER_SECONDE * dt);
+    bal.scale.setScalar(balGrootte);
+    bal.position.y = balGrootte;
+
+    snelheid = Math.min(MAX_SNELHEID, snelheid + dt * 0.4);
+
+    if (boostTijd > 0) {
+      boostTijd -= dt;
+      if (boostTijd <= 0) {
+        boostTijd = 0;
+        boostFactor = 1;
+        updateBoostTekst();
+      }
+    }
+
+    if (vertraging > 0) vertraging -= dt;
+
+    let huidigeSnelheid = snelheid;
+    if (boostTijd > 0) huidigeSnelheid = snelheid * boostFactor;
+    else if (vertraging > 0) huidigeSnelheid = snelheid * TRAAG_FACTOR;
+
+    if (toetsen.links) bal.position.x -= STUUR_SNELHEID * dt;
+    if (toetsen.rechts) bal.position.x += STUUR_SNELHEID * dt;
+    const rand = BAAN_BREEDTE / 2;
+    bal.position.x = Math.max(-rand, Math.min(rand, bal.position.x));
+
+    const afstand = huidigeSnelheid * dt;
+    bal.position.z -= afstand;
+    bal.rotation.x -= afstand / balGrootte;
+
+    // roll track behind the ball
+    updateRolSporen();
+
+    const extra = boostTijd > 0 ? 2 : 0;
+    const camAfstand = 9 + balGrootte * 2 + extra;
+    const camHoogte = 5 + balGrootte * 1.2;
+    camera.position.set(bal.position.x * 0.6, camHoogte, bal.position.z + camAfstand);
+    camera.lookAt(bal.position.x * 0.6, 1, bal.position.z - 8);
+
+    grondStukken.forEach((g) => {
+      if (g.position.z - GROND_LENGTE / 2 > bal.position.z + 20) {
+        g.position.z -= GROND_LENGTE * grondStukken.length;
+      }
+    });
+
+    const verste = objecten.length ? Math.min(...objecten.map((o) => o.position.z)) : bal.position.z;
+    if (verste > bal.position.z - 140) {
+      spawnObject(bal.position.z - 150 - Math.random() * 10);
+      spawnObject(bal.position.z - 150 - Math.random() * 20);
+    }
+
+    for (let i = objecten.length - 1; i >= 0; i--) {
+      const o = objecten[i];
+      if (o.userData.draait) o.rotation.y += dt * 3;
+
+      const dx = o.position.x - bal.position.x;
+      const dz = o.position.z - bal.position.z;
+      const afstandTotObject = Math.sqrt(dx * dx + dz * dz);
+      const raakAfstand = 0.5 + balGrootte * 0.9;
+
+      if (afstandTotObject < raakAfstand) {
+        if (o.userData.type === "punt") {
+          score += o.userData.punten;
+          balGrootte = Math.min(MAX_GROOTTE, balGrootte + GROEI_PER_PUNT);
+          geluidMunt(o.userData.geluidHoogte);
+        } else {
+          raakObstakel();
+        }
+        scoreTekst.textContent = "Score: " + score;
+        scene.remove(o);
+        objecten.splice(i, 1);
+      } else if (o.position.z > bal.position.z + 15) {
+        scene.remove(o);
+        objecten.splice(i, 1);
+      }
+    }
+
+    decoratie.forEach((d) => {
+      if (d.position.z > bal.position.z + 20) d.position.z -= 240;
+    });
+
+    updateSneeuw(dt, bal.position.x, bal.position.z);
+  } else {
+    const kijk = Date.now() * 0.0003;
+    camera.position.set(
+      bal.position.x + Math.sin(kijk) * 10,
+      bal.position.y + 4,
+      bal.position.z + 9
+    );
+    camera.lookAt(bal.position.x, 1, bal.position.z - 5);
+    updateSneeuw(dt, bal.position.x, bal.position.z);
+  }
+
+  renderer.render(scene, camera);
+}
+animeer();
+
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

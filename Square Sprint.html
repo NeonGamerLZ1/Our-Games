@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Square Sprint</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color: #fff;
+  }
+  #wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+  }
+  #hud {
+    position: absolute;
+    top: 52px;
+    left: 14px;
+    font-size: 26px;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+    line-height: 1.4;
+    pointer-events: none;
+  }
+  #hud span { color: #ffe600; }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(20,0,60,0.75);
+    text-align: center;
+  }
+  #overlay h1 {
+    margin: 0 0 10px;
+    font-size: 58px;
+    color: #fff;
+    text-shadow: 4px 4px 0 #000;
+  }
+  #overlay p { font-size: 20px; margin: 6px; }
+  button {
+    margin-top: 18px;
+    padding: 14px 34px;
+    font-size: 22px;
+    cursor: pointer;
+    border: 3px solid #000;
+    border-radius: 8px;
+    background: #ffe600;
+    color: #000;
+    font-weight: bold;
+    box-shadow: 4px 4px 0 #000;
+  }
+</style>
+</head>
+<body>
+<div id="wrapper">
+  <canvas id="game"></canvas>
+  <div id="hud"></div>
+  <div id="overlay">
+    <h1>Square Sprint</h1>
+    <p>Jump with <b>SPACE</b> or <b>click</b>.</p>
+    <p>Collect yellow coins (+10 points) and avoid obstacles.</p>
+    <p>Survive for 60 seconds!</p>
+    <button id="startBtn">Start</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const hud = document.getElementById("hud");
+const overlay = document.getElementById("overlay");
+const startBtn = document.getElementById("startBtn");
+
+// Logical resolution of the level (everything is drawn at this size and scaled)
+const LOGIC_W = 900;
+const LOGIC_H = 500;
+let scale = 1;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  scale = Math.min(w / LOGIC_W, h / LOGIC_H);
+  canvas.style.width = (LOGIC_W * scale) + "px";
+  canvas.style.height = (LOGIC_H * scale) + "px";
+  canvas.width = LOGIC_W * scale * dpr;
+  canvas.height = LOGIC_H * scale * dpr;
+  canvas.style.left = ((w - LOGIC_W * scale) / 2) + "px";
+  canvas.style.top = ((h - LOGIC_H * scale) / 2) + "px";
+  ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+  // Scale the HUD too
+  hud.style.transform = `scale(${scale})`;
+  hud.style.transformOrigin = "top left";
+  hud.style.left = ((w - LOGIC_W * scale) / 2 + 14 * scale) + "px";
+  hud.style.top = ((h - LOGIC_H * scale) / 2 + 52 * scale) + "px";
+  if (typeof draw === "function") draw();
+}
+window.addEventListener("resize", resize);
+
+const W = LOGIC_W, H = LOGIC_H;
+const GROUND_H = 90;
+const groundY = H - GROUND_H;
+
+// ---- Physics (blocks, blocks/s, blocks/s²) ----
+const BLOCK = 60;
+const GRAVITY = 94.0408;
+const JUMP_VEL = 20.3755;
+const MAX_FALL = -30;
+const SPEED_X = 10.38;
+const TPS = 240;
+const DT_TICK = 1 / TPS;
+
+const PLAYER_SIZE = BLOCK;
+const LEVEL_TIME = 60;
+
+// Player hitbox: slightly smaller than the square (invisible)
+const PLAYER_HIT_MARGIN = 10;
+// Spike hitbox: only the narrow center (invisible)
+const SPIKE_HIT_MARGIN = 14;
+
+let player, obstacles, coins, score, timeLeft, lastTime, running, gameOver,
+    spawnTimer, coinTimer, accumulator, worldX, bgOffset;
+
+// Background block pattern
+const bgTiles = [];
+for (let i = 0; i < 40; i++) {
+  bgTiles.push({
+    x: Math.random() * 3000,
+    y: Math.random() * (groundY - 40),
+    w: 90 + Math.random() * 120,
+    h: 60 + Math.random() * 90
+  });
+}
+
+function reset() {
+  player = {
+    x: 120,
+    y: groundY - PLAYER_SIZE,
+    vy: 0,
+    onGround: true,
+    rot: 0
+  };
+  obstacles = [];
+  coins = [];
+  score = 0;
+  timeLeft = LEVEL_TIME;
+  spawnTimer = 1;
+  coinTimer = 1.5;
+  accumulator = 0;
+  worldX = 0;
+  bgOffset = 0;
+  gameOver = false;
+  running = true;
+}
+
+function jump() {
+  if (!running) return;
+  if (player.onGround) {
+    player.vy = JUMP_VEL;
+    player.onGround = false;
+  }
+}
+
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); jump(); }
+});
+canvas.addEventListener("mousedown", jump);
+
+startBtn.addEventListener("click", () => {
+  overlay.style.display = "none";
+  reset();
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+});
+
+function spawnObstacle() {
+  const r = Math.random();
+  if (r < 0.4) {
+    obstacles.push({ x: W, y: groundY - BLOCK, w: BLOCK, h: BLOCK, type: "spike" });
+  } else if (r < 0.6) {
+    obstacles.push({ x: W, y: groundY - BLOCK, w: BLOCK * 3, h: BLOCK, type: "triple" });
+  } else if (r < 0.8) {
+    obstacles.push({ x: W, y: groundY - BLOCK, w: BLOCK, h: BLOCK, type: "block" });
+  } else {
+    obstacles.push({ x: W, y: groundY - BLOCK * 2, w: BLOCK, h: BLOCK * 2, type: "stack" });
+  }
+}
+
+function spawnCoin() {
+  const y = groundY - BLOCK * (1.5 + Math.random() * 2.5);
+  coins.push({ x: W, y, r: 12, taken: false });
+}
+
+function rectHit(a, b, margin) {
+  return a.x + margin < b.x + b.w - margin &&
+         a.x + a.w - margin > b.x + margin &&
+         a.y + margin < b.y + b.h - margin &&
+         a.y + a.h - margin > b.y + margin;
+}
+
+// Finds the highest block under the player (where they can stand)
+function getSupportTop() {
+  let best = groundY - PLAYER_SIZE;
+  for (const o of obstacles) {
+    if (o.type === "spike" || o.type === "triple") continue;
+    const overlapX = player.x + PLAYER_SIZE > o.x + 4 && player.x < o.x + o.w - 4;
+    if (!overlapX) continue;
+    const top = o.y - PLAYER_SIZE;
+    if (top >= player.y - 1 && top <= best) best = top;
+  }
+  return best;
+}
+
+function tick(dt) {
+  // Gravity
+  if (!player.onGround || player.vy > 0) {
+    player.vy -= GRAVITY * dt;
+    if (player.vy < MAX_FALL) player.vy = MAX_FALL;
+    player.y -= player.vy * dt * BLOCK;
+  }
+
+  // Land on ground or block
+  const support = getSupportTop();
+  if (player.vy <= 0 && player.y >= support - 2) {
+    player.y = support;
+    player.vy = 0;
+    player.onGround = true;
+  } else if (player.onGround && player.y < support - 2) {
+    // support gone (block disappeared): start falling
+    player.onGround = false;
+  }
+
+  if (!player.onGround) {
+    player.rot += 360 * 1.5 * dt;
+  } else {
+    player.rot = Math.round(player.rot / 90) * 90;
+  }
+
+  const move = SPEED_X * dt * BLOCK;
+  worldX += move;
+  bgOffset += move * 0.3;
+  obstacles.forEach(o => o.x -= move);
+  coins.forEach(c => c.x -= move);
+}
+
+function update(dt) {
+  accumulator += dt;
+  while (accumulator >= DT_TICK) {
+    tick(DT_TICK);
+    accumulator -= DT_TICK;
+    if (checkCollisions()) return;
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnObstacle();
+    spawnTimer = 1.2 + Math.random() * 1.2;
+  }
+  coinTimer -= dt;
+  if (coinTimer <= 0) {
+    spawnCoin();
+    coinTimer = 1.2 + Math.random() * 2;
+  }
+
+  obstacles = obstacles.filter(o => o.x + o.w > -10);
+  coins = coins.filter(c => c.x > -20 && !c.taken);
+
+  timeLeft -= dt;
+  if (timeLeft <= 0) {
+    timeLeft = 0;
+    endGame("Level Complete!");
+  }
+}
+
+function checkCollisions() {
+  const pb = { x: player.x, y: player.y, w: PLAYER_SIZE, h: PLAYER_SIZE };
+
+  for (const o of obstacles) {
+    if (o.type === "spike" || o.type === "triple") {
+      if (rectHit(pb, o, SPIKE_HIT_MARGIN)) {
+        endGame("Game Over!");
+        return true;
+      }
+    } else {
+      // Blocks: full hitbox. Standing on them is handled in tick().
+      const onTop = Math.abs((player.y + PLAYER_SIZE) - o.y) < 3 && player.vy <= 0;
+      if (onTop) continue;
+      if (rectHit(pb, o, 0)) {
+        endGame("Game Over!");
+        return true;
+      }
+    }
+  }
+
+  for (const c of coins) {
+    if (c.taken) continue;
+    if (c.x > pb.x - c.r && c.x < pb.x + pb.w + c.r &&
+        c.y > pb.y - c.r && c.y < pb.y + pb.h + c.r) {
+      c.taken = true;
+      score += 10;
+    }
+  }
+  return false;
+}
+
+function endGame(msg) {
+  running = false;
+  gameOver = true;
+  overlay.style.display = "flex";
+  overlay.querySelector("h1").textContent = msg;
+  overlay.querySelector("p").textContent = "Points: " + score;
+  startBtn.textContent = "Play Again";
+}
+
+function drawBackground() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, "#5a1ef0");
+  g.addColorStop(1, "#2a0a8a");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(120,60,255,0.45)";
+  ctx.lineWidth = 3;
+  for (const t of bgTiles) {
+    let x = ((t.x - bgOffset) % 3000 + 3000) % 3000 - 200;
+    ctx.strokeRect(x, t.y, t.w, t.h);
+  }
+}
+
+function drawGround() {
+  ctx.fillStyle = "#2a0f9c";
+  ctx.fillRect(0, groundY, W, GROUND_H);
+  ctx.fillStyle = "#3d1bd0";
+  for (let x = -((worldX) % 120); x < W; x += 120) {
+    ctx.fillRect(x, groundY + 20, 100, 8);
+  }
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, groundY);
+  ctx.lineTo(W, groundY);
+  ctx.stroke();
+}
+
+function drawSpike(x, y, s) {
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.moveTo(x, y + s);
+  ctx.lineTo(x + s / 2, y);
+  ctx.lineTo(x + s, y + s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#0a0a0a";
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + s - 6);
+  ctx.lineTo(x + s / 2, y + 12);
+  ctx.lineTo(x + s - 8, y + s - 6);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawBlock(x, y, w, h) {
+  const g = ctx.createLinearGradient(0, y, 0, y + h);
+  g.addColorStop(0, "#222");
+  g.addColorStop(1, "#000");
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = "rgba(255,255,255,0.25)";
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 4; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x, y + h * i / 4);
+    ctx.lineTo(x + w, y + h * i / 4);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(x, y, w, h);
+}
+
+function draw() {
+  drawBackground();
+  drawGround();
+
+  for (const o of obstacles) {
+    if (o.type === "spike") {
+      drawSpike(o.x, o.y, BLOCK);
+    } else if (o.type === "triple") {
+      for (let i = 0; i < 3; i++) drawSpike(o.x + i * BLOCK, o.y, BLOCK);
+    } else if (o.type === "block") {
+      drawBlock(o.x, o.y, o.w, o.h);
+    } else {
+      drawBlock(o.x, o.y, o.w, o.h / 2);
+      drawBlock(o.x, o.y + o.h / 2, o.w, o.h / 2);
+    }
+  }
+
+  for (const c of coins) {
+    ctx.fillStyle = "#ffe600";
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#000";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  // Player (no visible hitbox)
+  ctx.save();
+  ctx.translate(player.x + PLAYER_SIZE / 2, player.y + PLAYER_SIZE / 2);
+  ctx.rotate(player.rot * Math.PI / 180);
+  ctx.fillStyle = "#00e5ff";
+  ctx.fillRect(-PLAYER_SIZE / 2, -PLAYER_SIZE / 2, PLAYER_SIZE, PLAYER_SIZE);
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(-PLAYER_SIZE / 2, -PLAYER_SIZE / 2, PLAYER_SIZE, PLAYER_SIZE);
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(-PLAYER_SIZE / 2 + 6, -PLAYER_SIZE / 2 + 6, PLAYER_SIZE - 12, PLAYER_SIZE - 12);
+  ctx.restore();
+
+  hud.innerHTML = `Points: <span>${score}</span><br>Time: <span>${Math.ceil(timeLeft)}</span>`;
+}
+
+function loop(now) {
+  if (!running && gameOver) {
+    draw();
+    return;
+  }
+  const dt = Math.min((now - lastTime) / 1000, 0.1);
+  lastTime = now;
+  update(dt);
+  draw();
+  if (running) requestAnimationFrame(loop);
+}
+
+resize();
+reset();
+draw();
+</script>
+</body>
+</html>
