@@ -5,122 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Our Games</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #1e1b4b, #4c1d95, #be185d);
-      background-attachment: fixed;
-      min-height: 100vh;
-      color: #fff;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 20px 40px;
-    }
-
-    .logo {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-
-    .lang-switch {
-      display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.12);
-      padding: 4px;
-      border-radius: 999px;
-    }
-
-    .lang-switch button {
-      background: transparent;
-      border: none;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 0.95rem;
-      transition: background 0.2s;
-    }
-
-    .lang-switch button.active {
-      background: #fff;
-      color: #4c1d95;
-      font-weight: 600;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 60px 20px 40px;
-    }
-
-    .hero h1 {
-      font-size: 3rem;
-      margin-bottom: 12px;
-    }
-
-    .hero p {
-      opacity: 0.85;
-      font-size: 1.1rem;
-    }
-
-    main {
-      max-width: 1100px;
-      margin: 0 auto;
-      padding: 20px 24px 80px;
-    }
-
-    section { margin-bottom: 60px; }
-
-    section h2 {
-      font-size: 1.8rem;
-      margin-bottom: 20px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid rgba(255,255,255,0.2);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 20px;
-    }
-
-    .empty {
-      grid-column: 1 / -1;
-      background: rgba(255,255,255,0.08);
-      border: 2px dashed rgba(255,255,255,0.25);
-      border-radius: 16px;
-      padding: 40px;
-      text-align: center;
-      opacity: 0.75;
-    }
-
-    footer {
-      text-align: center;
-      padding: 30px;
-      opacity: 0.6;
-      font-size: 0.9rem;
-    }
+    body { font-family: system-ui, sans-serif; margin: 0; background: #1a1a2e; color: #eee; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: #16213e; }
+    .logo { font-weight: bold; font-size: 18px; }
+    .lang button { background: none; border: 1px solid #555; color: #eee; padding: 4px 10px; cursor: pointer; border-radius: 4px; }
+    .lang button.active { background: #e94560; border-color: #e94560; }
+    main { max-width: 700px; margin: 20px auto; padding: 0 16px; }
+    h2 { border-bottom: 2px solid #e94560; padding-bottom: 4px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .card { display: block; padding: 16px 20px; background: #16213e; border-radius: 8px; color: #fff; text-decoration: none; min-width: 180px; }
+    .card:hover { background: #e94560; }
+    .empty { opacity: 0.6; font-style: italic; }
+    footer { text-align: center; padding: 16px; opacity: 0.6; font-size: 14px; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="logo">🎮 Our Games</div>
-    <div class="lang-switch">
+    <div class="lang">
       <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
       <button id="btn-nl" onclick="setLang('nl')">NL</button>
     </div>
   </header>
-
-  <div class="hero">
-    <h1 data-en="Welcome to our games!" data-nl="Welkom bij onze games!">Welcome to our games!</h1>
-    <p data-en="Pick a category and start playing." data-nl="Kies een categorie en begin met spelen.">Pick a category and start playing.</p>
-  </div>
 
   <main>
     <section>
@@ -133,12 +39,13 @@
     <section>
       <h2 data-en="Normal games" data-nl="Normale games">Normal games</h2>
       <div class="grid">
-        <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
+        <a class="card" href="Sneeuwbal%20Run.html">Sneeuwbal Run</a>
+        <a class="card" href="Square%20Sprint.html">Square Sprint</a>
       </div>
     </section>
   </main>
 
-  <footer data-en="Totally not vibecoded 🤖" data-nl="Totaal niet gevibecoded 🤖">Totally not vibecoded 🤖</footer>
+  <footer data-en="Totally not vibecoded 🤖" data-nl="Absoluut niet gevibecoded 🤖">Totally not vibecoded 🤖</footer>
 
   <script>
     function setLang(lang) {
@@ -150,10 +57,7 @@
       document.getElementById('btn-nl').classList.toggle('active', lang === 'nl');
       localStorage.setItem('lang', lang);
     }
-
-    // Onthoud de gekozen taal bij een herlaad
     setLang(localStorage.getItem('lang') || 'en');
   </script>
-
 </body>
 </html>
