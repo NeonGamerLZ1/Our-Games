@@ -4,6 +4,10 @@
     {
       "name": "Snowball Run",
       "file": "normal/Snowball Run.html"
+    },
+    {
+      "name": "Square Sprint",
+      "file": "normal/Square Sprint.html"
     }
   ]
 }
