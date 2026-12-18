@@ -1,5 +1,14 @@
 {
-  "funny": [],
+  "funny": [
+    {
+      "name": "Kip Surfers",
+      "file": "funny/Kip Surfers.html"
+    },
+    {
+      "name": "Kip in Ohio",
+      "file": "funny/Kip in Ohio.html"
+    }
+  ],
   "normal": [
     {
       "name": "Snowball Run",
