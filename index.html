@@ -9,7 +9,7 @@
 
     body {
       font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #1e1b4b, #4c1d95, #be185d);
+      background: linear-gradient(135deg, #7c2d12, #ea580c, #ef4444);
       background-attachment: fixed;
       min-height: 100vh;
       color: #fff;
@@ -48,7 +48,7 @@
 
     .lang-switch button.active {
       background: #fff;
-      color: #4c1d95;
+      color: #9a3412;
       font-weight: 600;
     }
 
@@ -80,6 +80,14 @@
       padding-left: 12px;
       border-left: 5px solid #f472b6;
     }
+
+    h3 {
+      font-size: 1.15rem;
+      margin: 10px 0 14px;
+      opacity: 0.9;
+    }
+
+    .subcategory { margin-bottom: 28px; }
 
     .grid {
       display: grid;
@@ -141,6 +149,14 @@
   <main>
     <section>
       <h2 data-en="Funny games" data-nl="Grappige games">Funny games</h2>
+
+      <div class="subcategory">
+        <h3 data-en="Game remakes" data-nl="Game remakes">Game remakes</h3>
+        <div class="grid" id="remakes">
+          <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
+        </div>
+      </div>
+
       <div class="grid" id="funny">
         <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
       </div>
@@ -174,7 +190,7 @@
       games.forEach(game => {
         const a = document.createElement('a');
         a.className = 'card';
-        a.href = game.file;
+        a.href = encodeURI(game.file);
         a.textContent = game.name;
         grid.appendChild(a);
       });
@@ -184,6 +200,7 @@
     fetch('games.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
+        renderGames('remakes', data.remakes);
         renderGames('funny', data.funny);
         renderGames('normal', data.normal);
       })
