@@ -20,17 +20,25 @@ jobs:
         run: |
           python3 - <<'EOF'
           import os, json
-          result = {}
-          for cat in ["funny", "normal"]:
+
+          def scan(folder):
               games = []
-              if os.path.isdir(cat):
-                  for f in sorted(os.listdir(cat)):
-                      if f.lower().endswith(".html"):
+              if os.path.isdir(folder):
+                  for f in sorted(os.listdir(folder)):
+                      path = os.path.join(folder, f)
+                      if os.path.isfile(path) and f.lower().endswith(".html"):
                           games.append({
                               "name": f[:-5],
-                              "file": f"{cat}/{f}"
+                              "file": path.replace(os.sep, "/")
                           })
-              result[cat] = games
+              return games
+
+          result = {
+              "remakes": scan("funny/remakes"),
+              "funny": scan("funny"),
+              "normal": scan("normal")
+          }
+
           with open("games.json", "w", encoding="utf-8") as out:
               json.dump(result, out, ensure_ascii=False, indent=2)
           EOF
