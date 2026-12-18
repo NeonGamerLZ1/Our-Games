@@ -11,6 +11,10 @@
   ],
   "funny": [
     {
+      "name": "1",
+      "file": "funny/1.html"
+    },
+    {
       "name": "Pigeon Boss",
       "file": "funny/Pigeon Boss.html"
     }
