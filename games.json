@@ -9,7 +9,12 @@
       "file": "funny/remakes/Chicken in Ohio.html"
     }
   ],
-  "funny": [],
+  "funny": [
+    {
+      "name": "vogelbaas (2)",
+      "file": "funny/vogelbaas (2).html"
+    }
+  ],
   "normal": [
     {
       "name": "Snowball Run",
