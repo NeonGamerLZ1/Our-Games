@@ -1,15 +1,15 @@
 {
-  "remakes": [],
-  "funny": [
+  "remakes": [
     {
       "name": "Chicken Surfers",
-      "file": "funny/Chicken Surfers.html"
+      "file": "funny/remakes/Chicken Surfers.html"
     },
     {
       "name": "Chicken in Ohio",
-      "file": "funny/Chicken in Ohio.html"
+      "file": "funny/remakes/Chicken in Ohio.html"
     }
   ],
+  "funny": [],
   "normal": [
     {
       "name": "Snowball Run",
