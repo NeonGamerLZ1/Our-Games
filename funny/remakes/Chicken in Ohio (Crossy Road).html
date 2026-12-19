@@ -1506,6 +1506,56 @@
       }
     }
   </style>
+
+  <!-- Additive mobile touch controls -->
+  <style id="mobile-touch-controls-style">
+    #mobileTouchToggle {
+      position: fixed; z-index: 10001; top: 82px; right: 12px;
+      min-height: 42px; padding: 6px 12px; border: 3px solid #22202e;
+      border-radius: 14px; background: #ffc928; color: #22202e;
+      box-shadow: 0 4px 0 #22202e; font: 900 15px/1 Arial, sans-serif;
+      touch-action: manipulation;
+    }
+    #mobileTouchControls[hidden] { display: none !important; }
+    #mobileTouchControls {
+      position: fixed; z-index: 10000; inset: auto 0 16px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      padding: 0 18px; pointer-events: none; box-sizing: border-box;
+      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    }
+    #mobileTouchControls, #mobileTouchControls * { touch-action: none; }
+    #mobileTouchControls .mt-pad {
+      display: grid; grid-template: repeat(3,54px) / repeat(3,54px);
+      gap: 4px; pointer-events: auto;
+    }
+    #mobileTouchControls .mt-actions {
+      display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: auto;
+    }
+    #mobileTouchControls button {
+      min-width: 54px; min-height: 54px; padding: 4px;
+      border: 3px solid #22202e; border-radius: 18px;
+      background: #fff9; color: #22202e; box-shadow: 0 4px 0 #22202e;
+      font: 900 22px/1 Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #mobileTouchControls button:active, #mobileTouchControls button.mt-down {
+      background: #ffc928; transform: translateY(3px); box-shadow: 0 1px 0 #22202e;
+    }
+    #mobileTouchControls .mt-empty { visibility: hidden; pointer-events: none; }
+    #mobileTouchControls .mt-actions button {
+      width: 108px; min-width: 108px; min-height: 64px; box-sizing: border-box;
+      padding: 6px; font-size: 15px; line-height: 1.1;
+    }
+    @media (max-height: 430px) {
+      #mobileTouchControls { bottom: 8px; padding: 0 12px; }
+      #mobileTouchControls .mt-pad { grid-template: repeat(3,44px) / repeat(3,44px); gap: 2px; }
+      #mobileTouchControls button { min-width: 44px; min-height: 44px; border-radius: 14px; }
+      #mobileTouchControls .mt-actions button {
+        width: 100px; min-width: 100px; min-height: 50px; font-size: 14px;
+      }
+    }
+    /* The game rewrites body.className when entering/leaving play; JS positions #btns from live geometry. */
+  </style>
 </head>
 <body class="menu">
   <div id="koorts"></div>
@@ -5641,5 +5691,137 @@
       }
     })();
   </script>
+
+  <!-- Additive mobile touch controls -->
+  <button id="mobileTouchToggle" type="button" aria-controls="mobileTouchControls" aria-expanded="false">🎮 Mobiel</button>
+  <div id="mobileTouchControls" hidden aria-label="Mobiele spelbesturing">
+    <div class="mt-pad" role="group" aria-label="Bewegen">
+      <span class="mt-empty" aria-hidden="true"></span>
+      <button type="button" data-touch-key="ArrowUp" aria-label="Omhoog">↑</button>
+      <span class="mt-empty" aria-hidden="true"></span>
+      <button type="button" data-touch-key="ArrowLeft" aria-label="Links">←</button>
+      <span class="mt-empty" aria-hidden="true"></span>
+      <button type="button" data-touch-key="ArrowRight" aria-label="Rechts">→</button>
+      <span class="mt-empty" aria-hidden="true"></span>
+      <button type="button" data-touch-key="ArrowDown" aria-label="Omlaag">↓</button>
+      <span class="mt-empty" aria-hidden="true"></span>
+    </div>
+    <div class="mt-actions" role="group" aria-label="Acties">
+      <button type="button" data-touch-key=" " aria-label="Vooruit">Forward</button>
+      <button type="button" data-touch-key="e" aria-label="Dubbele sprong">Double jump</button>
+    </div>
+  </div>
+  <script id="mobile-touch-controls-script">
+    (() => {
+      const toggle = document.getElementById('mobileTouchToggle');
+      const controls = document.getElementById('mobileTouchControls');
+      const storageKey = 'kipMobileControls';
+      const rail = document.getElementById('btns');
+      const actionButtons = controls.querySelector('.mt-actions');
+      const clearRailLift = () => {
+        for (const property of ['bottom', 'top', 'transform', 'transform-origin']) rail.style.removeProperty(property);
+      };
+      const syncRail = () => {
+        const active = !controls.hidden;
+        document.body.classList.toggle('mobile-controls-on', active);
+        if (!active || document.body.classList.contains('menu')) {
+          clearRailLift();
+          return;
+        }
+        // Measure the actual touch-action stack and rail so tiny viewports scale the rail only as much as needed.
+        clearRailLift();
+        const viewportHeight = window.innerHeight;
+        const actionTop = actionButtons.getBoundingClientRect().top;
+        const railHeight = rail.getBoundingClientRect().height;
+        const targetBottom = Math.max(8, actionTop - 10);
+        const availableHeight = Math.max(1, targetBottom - 8);
+        const scale = Math.min(1, availableHeight / Math.max(1, railHeight));
+        rail.style.setProperty('top', 'auto', 'important');
+        rail.style.setProperty('bottom', `${Math.max(0, viewportHeight - targetBottom)}px`, 'important');
+        rail.style.setProperty('transform', `scale(${scale})`, 'important');
+        rail.style.setProperty('transform-origin', 'right bottom', 'important');
+      };
+      let shown = false;
+      try { shown = localStorage.getItem(storageKey) === '1'; } catch {}
+      const show = value => {
+        shown = !!value;
+        controls.hidden = !shown;
+        document.body.classList.toggle('mobile-controls-on', shown);
+        toggle.setAttribute('aria-expanded', String(shown));
+        syncRail();
+        try { localStorage.setItem(storageKey, shown ? '1' : '0'); } catch {}
+      };
+      show(shown);
+      // Game transitions assign body.className directly, which otherwise drops our control-state class.
+      new MutationObserver(syncRail).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', syncRail);
+      window.addEventListener('orientationchange', syncRail);
+      toggle.addEventListener('click', () => show(!shown));
+
+      const info = {
+        ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40],
+        ArrowLeft: ['ArrowLeft', 37], ArrowRight: ['ArrowRight', 39],
+        ' ': ['Space', 32], e: ['KeyE', 69]
+      };
+      const dispatch = (key, type) => {
+        const [code, keyCode] = info[key];
+        const event = new KeyboardEvent(type, {
+          key, code, keyCode, which: keyCode, bubbles: true, cancelable: true
+        });
+        // Preserve legacy keyCode/which values consistently where browsers expose readonly defaults.
+        for (const field of ['keyCode', 'which']) {
+          try { if (event[field] !== keyCode) Object.defineProperty(event, field, { get: () => keyCode }); } catch {}
+        }
+        window.dispatchEvent(event);
+      };
+      const down = new Map();
+      const release = id => {
+        const button = down.get(id);
+        if (!button) return;
+        down.delete(id);
+        button.classList.remove('mt-down');
+        dispatch(button.dataset.touchKey, 'keyup');
+      };
+      const buttons = controls.querySelectorAll('[data-touch-key]');
+      if ('PointerEvent' in window) {
+        buttons.forEach(button => {
+          button.addEventListener('pointerdown', event => {
+            event.preventDefault();
+            if (down.has(event.pointerId)) return;
+            down.set(event.pointerId, button);
+            button.classList.add('mt-down');
+            try { button.setPointerCapture(event.pointerId); } catch {}
+            dispatch(button.dataset.touchKey, 'keydown');
+          });
+          for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+            button.addEventListener(type, event => { event.preventDefault(); release(event.pointerId); });
+          button.addEventListener('contextmenu', event => event.preventDefault());
+        });
+      } else {
+        buttons.forEach(button => {
+          button.addEventListener('touchstart', event => {
+            event.preventDefault();
+            for (const touch of event.changedTouches) {
+              if (down.has(touch.identifier)) continue;
+              down.set(touch.identifier, button);
+              button.classList.add('mt-down');
+              dispatch(button.dataset.touchKey, 'keydown');
+            }
+          }, { passive: false });
+          for (const type of ['touchend', 'touchcancel']) button.addEventListener(type, event => {
+            event.preventDefault();
+            for (const touch of event.changedTouches) release(touch.identifier);
+          }, { passive: false });
+          button.addEventListener('contextmenu', event => event.preventDefault());
+        });
+      }
+      toggle.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && shown) {
+          show(false); toggle.blur();
+        }
+      });
+    })();
+  </script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
