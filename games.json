@@ -1,12 +1,20 @@
 {
   "remakes": [
     {
+      "name": "Boba Jump (Doodle Jump)",
+      "file": "funny/remakes/Boba Jump (Doodle Jump).html"
+    },
+    {
       "name": "Chicken Surfers (Subway Surfers)",
       "file": "funny/remakes/Chicken Surfers (Subway Surfers).html"
     },
     {
       "name": "Chicken in Ohio (Crossy Road)",
       "file": "funny/remakes/Chicken in Ohio (Crossy Road).html"
+    },
+    {
+      "name": "Flappy Toilet (Flappy Bird)",
+      "file": "funny/remakes/Flappy Toilet (Flappy Bird).html"
     },
     {
       "name": "Gnome Run (Temple Run)",
