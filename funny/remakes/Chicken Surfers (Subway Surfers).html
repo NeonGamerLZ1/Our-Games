@@ -972,6 +972,31 @@
       font-size: 15px;
       padding: 3px 10px;
     }
+    #opm {
+      position: fixed;
+      z-index: 1;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) rotate(-.6deg);
+      width: max-content;
+      max-width: calc(100% - 180px);
+      background: #fff;
+      border: 3px solid #22202e;
+      border-radius: 14px;
+      padding: 5px 14px;
+      font-size: 15px;
+      text-align: center;
+      pointer-events: none;
+    }
+    #opm:empty, .menu #opm {
+      display: none;
+    }
+    body:has(#ban:not([hidden])) #opm {
+      bottom: 60px;
+    }
+    body.mobile-controls-on #opm {
+      bottom: 216px;
+    }
     #ban {
       position: fixed;
       z-index: 1;
@@ -1660,6 +1685,7 @@
   </div>
   <div id="tv" hidden></div>
   <div id="fx"></div>
+  <div id="opm" aria-live="off"></div>
   <div id="ban" hidden><span id="bant"></span></div>
   <div id="hud">
     <div id="sc"><b id="s">0</b>aura</div>
@@ -2769,6 +2795,290 @@
           '↑↓ scrollen, → leuk, ← terug': '↑↓ scroll, → like, ← back',
           'Loop met de pijltjes naar het goede plaatje': 'Use the arrows to walk to the right picture',
           '↑↓ kiezen, → drukken, ← terug': '↑↓ choose, → press, ← back' };
+
+      // Extra reclames, filmpjes en opmerkingen.
+      Object.assign(EN, { 'Stoel zonder poten': 'Chair without legs',
+          'Je zit dichter bij de grond. Heel dichtbij.': 'You sit closer to the ground. Very close.',
+          'Ga zitten': 'Sit down',
+          'Dat is de vloer. Graag gedaan.': 'That is the floor. You are welcome.',
+          'Onzichtbare fatbike': 'Invisible fatbike',
+          'Hij staat al voor je deur.': 'It is already outside your door.',
+          'Waar dan': 'Where then',
+          'Je loopt er nu tegenaan.': 'You are walking into it right now.',
+          'Kaas die je aankijkt': 'Cheese that looks at you',
+          'Hij oordeelt niet. Hij kijkt alleen.': 'It does not judge. It only looks.',
+          'Kijk terug': 'Look back',
+          'De kaas won.': 'The cheese won.',
+          'Huiswerk laten opeten': 'Get your homework eaten',
+          'Onze hond heeft nog plek.': 'Our dog still has room.',
+          'Voer de hond': 'Feed the dog',
+          'De hond heeft nu een 4 voor wiskunde.': 'The dog now has an F in maths.',
+          'Wc met uitzicht': 'Toilet with a view',
+          'Iedereen heeft uitzicht. Op jou.': 'Everyone has a view. Of you.',
+          'Boek nu': 'Book now',
+          'Er staat een rij. Ze hebben popcorn.': 'There is a queue. They brought popcorn.',
+          'Kabouter per post': 'Gnome by mail',
+          'Er zitten geen gaten in de doos.': 'There are no holes in the box.',
+          'Maak open': 'Open it',
+          'Hij is boos en hij weet waar je woont.': 'He is angry and he knows where you live.',
+          'Bubbelthee zonder thee': 'Bubble tea without tea',
+          'Alleen bubbels. Een halve kilo.': 'Just bubbles. Half a kilo.',
+          'Slik maar': 'Swallow',
+          'Je rammelt nu als je loopt.': 'You rattle when you walk now.',
+          'Extra lange pauze': 'Extra long break',
+          'Duurt 4 minuten langer. Kost een heel jaar.': 'Lasts 4 minutes longer. Costs a whole year.',
+          'Koop pauze': 'Buy a break',
+          'De bel ging net.': 'The bell just rang.',
+          'Cursus nee zeggen': 'Saying no course',
+          'Wil je meedoen?': 'Would you like to join?',
+          'Nee': 'No',
+          'Je bent geslaagd. Dat is dan € 400.': 'You passed. That will be € 400.',
+          'Tweedehands lucht': 'Second-hand air',
+          'Eén keer gebruikt door een directeur.': 'Used once by a headteacher.',
+          'Ademen': 'Breathe',
+          'Het smaakt naar koffie en teleurstelling.': 'It tastes of coffee and disappointment.',
+          'Pizza met ananas en spijt': 'Pizza with pineapple and regret',
+          'De spijt is gratis.': 'The regret is free.',
+          'Eén punt': 'One slice',
+          'Italië heeft je gebeld.': 'Italy just called you.',
+          'Wekker die terugpraat': 'Alarm clock that talks back',
+          'Hij zegt: nog vijf minuutjes.': 'It says: five more minutes.',
+          'Zet aan': 'Switch on',
+          'Jullie zijn nu allebei te laat.': 'You are both late now.',
+          'Eén linkerschoen': 'One left shoe',
+          'De rechter is een ander bedrijf.': 'The right one is another company.',
+          'Passen': 'Try it on',
+          'Je loopt nu alleen nog rondjes.': 'You can only walk in circles now.',
+          'Broccoli met wifi': 'Broccoli with wifi',
+          'Vijf streepjes. Nul smaak.': 'Five bars. Zero taste.',
+          'Verbind': 'Connect',
+          'Het wachtwoord is soep.': 'The password is soup.',
+          'Vriend te huur': 'Friend for rent',
+          'Lacht om alles. Ook om de rekening.': 'Laughs at everything. Even at the bill.',
+          'Huur Kevin': 'Rent Kevin',
+          'Kevin heeft het al druk.': 'Kevin is busy already.',
+          'Gratis niks': 'Free nothing',
+          'Nu twee voor de prijs van één.': 'Now two for the price of one.',
+          'Pak niks': 'Take nothing',
+          'Je had er al zoveel van.': 'You already had so much of it.',
+          'Paraplu voor binnen': 'Indoor umbrella',
+          'Je weet maar nooit.': 'You never know.',
+          'Klap uit': 'Open it',
+          'Zeven jaar pech. Plus verzendkosten.': 'Seven years of bad luck. Plus shipping.',
+          'Kluisje met zwembad': 'Locker with a pool',
+          'Er past één teen in.': 'One toe fits in.',
+          'Duik erin': 'Dive in',
+          'Je teen heeft een bandje om.': 'Your toe is wearing floaties.',
+          'Frikandel, ongeopend': 'Hot dog, unopened',
+          'Uit 1998. Originele verpakking.': 'From 1998. Original packaging.',
+          'Bied € 80': 'Bid € 80',
+          'Iemand bood € 81. Het was je vader.': 'Someone bid € 81. It was your dad.',
+          'Leer vliegen in 1 les': 'Learn to fly in 1 lesson',
+          'Daarna zagen we dat je geen vleugels hebt.': 'Then we noticed you have no wings.',
+          'Wacht wat': 'Wait what',
+          'Blijf gewoon op de grond. Dat is ook leuk.': 'Just stay on the ground. That is fun too.',
+          'Reclame voor deze reclame': 'Ad for this ad',
+          'Je kijkt er nu naar.': 'You are looking at it now.',
+          'Kijk nog meer': 'Look some more',
+          'Je hebt gekeken. Het werkte.': 'You looked. It worked.',
+          'Sok-abonnement': 'Sock subscription',
+          'Elke maand één sok. Altijd een andere.': 'One sock every month. Never a match.',
+          'Links graag': 'Left please',
+          'De volgende sok komt uit België.': 'The next sock is coming from Belgium.',
+          'Opgevoerde rolstoel voor je cavia': 'Tuned race cart for your guinea pig',
+          'Van 0 naar sla in 2 seconden.': 'From 0 to lettuce in 2 seconds.',
+          'Voor Henk': 'For Henk',
+          'Henk is al in Duitsland.': 'Henk is in Germany already.',
+          'Directeur-knuffel': 'Cuddly headteacher',
+          'Zegt bij elke knuffel: kom even mee.': 'Says with every hug: come with me.',
+          'Knuffelen': 'Cuddle',
+          'Je moet je na het achtste uur melden.': 'Report to the office after last period.',
+          'Kapsalon met kapper': 'Loaded fries with barber',
+          'Je haar zit in het bakje.': 'Your hair is in the box.',
+          'Knippen': 'Cut it',
+          'Wil je er knoflooksaus bij?': 'Would you like garlic sauce with that?',
+          'Verdachte boon zoekt kamer': 'Suspicious bean seeks room',
+          'Rookt niet. Was de hele avond bij elektra.': 'Non-smoker. Was in electrical all night.',
+          'Geef sleutel': 'Give key',
+          'Je huisgenoten zijn nu met één minder.': 'You have one housemate less now.',
+          'Maandag, licht gebruikt': 'Monday, lightly used',
+          'Weg wegens omstandigheden.': 'Selling due to circumstances.',
+          'Nee bedankt': 'No thanks',
+          'Te laat. Hij komt over zes dagen.': 'Too late. It arrives in six days.',
+          'Zelfrijdende pizza': 'Self-driving pizza',
+          'Rijdt vooral van jou weg.': 'Mostly drives away from you.',
+          'Erachteraan': 'Chase it',
+          'Hij is nu in de tunnel bij Utrecht.': 'It is in a tunnel now. It likes it there.',
+          'Gouden ei, dit keer echt': 'Golden egg, real this time',
+          'Nee.': 'No.',
+          'Toch proberen': 'Try anyway',
+          'Wij zeiden nee.': 'We said no.',
+          'Twee voor één, allebei kwijt': 'Two for one, both missing',
+          'De beste deal die je nooit terugvindt.': 'The best deal you will never find.',
+          'Zoek mee': 'Help search',
+          'Heb je onder de bank gekeken?': 'Have you looked under the sofa?',
+          'broer.van.tim': 'tims.brother',
+          'Ik heb ook een tas. Daar praat niemand over.': 'I have a bag too. Nobody talks about that.',
+          'Ik ben vandaag 40 keer doorgetrokken. Eén keer sorry.': 'I got flushed 40 times today. One person said sorry.',
+          'Deed een dutje op de heuvel. Nu ben ik in een ander land.': 'Took a nap on the hill. Now I am in another country.',
+          'Mijn bel doet het niet. Mijn rem ook niet. Mijn muziek wel.': 'My bell is broken. So are my brakes. My music works.',
+          'meneer.de.directeur': 'mister.headteacher',
+          'Wie heeft DIRECTEUR van mijn deur gehaald en er TEUR van gemaakt?': 'Who took the letters off my door and left only HEAD?',
+          'Je gordijn staat op een kier. Dank je.': 'Your curtain is slightly open. Thank you.',
+          'Grappig verhaal: er was niemand bij elektra. Nu helemaal niet meer.': 'Funny story: nobody was in electrical. Now even less so.',
+          'Wie klopt er steeds van buiten?': 'Who keeps knocking from the outside?',
+          'Mijn rietje is dikker dan mijn cijfers.': 'My straw is thicker than my report card.',
+          'Ik wilde een salade. De salade wilde mij niet.': 'I wanted a salad. The salad did not want me.',
+          'Mijn kapper heet nu groenteboer.': 'My barber is called a greengrocer now.',
+          'pizza.boot': 'pizza.boat',
+          'Ik drijf al drie dagen. Niemand heeft betaald.': 'I have been floating for three days. Nobody paid.',
+          'Je hebt me 214 keer gepakt om te kijken hoe laat het is. Hoe laat is het?': 'You picked me up 214 times to check the time. What time is it?',
+          'Wij zijn met z’n tweeën één goede bestuurder. Bijna.': 'Together we make one good driver. Almost.',
+          'Ik ben 4 graden. Van buiten. Van binnen ben ik de zon.': 'I am 4 degrees. On the outside. Inside I am the sun.',
+          'Ik ben gelegd door een kip met een spaarrekening.': 'I was laid by a chicken with a savings account.',
+          'Ik steek over. Niemand heeft gevraagd waarom. Eindelijk.': 'I cross the road. Nobody asked why. Finally.',
+          'ohio.weer': 'ohio.weather',
+          'Het regent omhoog. Neem je laarzen mee naar het dak.': 'It is raining upwards. Take your boots to the roof.',
+          'de.vloer': 'the.floor',
+          'Je laat al je spullen op mij vallen en ik zeg nooit wat.': 'You drop everything on me and I never say a word.',
+          'dinsdag.officieel': 'tuesday.official',
+          'Ik kom deze week twee keer. Ik had zin.': 'I am coming twice this week. I felt like it.',
+          'groep.app': 'group.chat',
+          '217 ongelezen berichten. 216 keer “wie heeft het huiswerk”. 1 keer een geit.': '217 unread messages. 216 times “who has the homework”. 1 goat.',
+          'frikandel.filosoof': 'hot.dog.philosopher',
+          'Als je een broodje opeet, wie is dan de lunch?': 'If you eat a sandwich, who is the lunch?',
+          'kabouter.henk': 'gnome.henk',
+          'Vandaag 14 centimeter gelopen. Morgen rustdag.': 'Walked 14 centimetres today. Tomorrow is a rest day.',
+          'stoel.van.de.baas': 'boss.chair',
+          'Ik draai rondjes als hij weg is. Vertel het niet.': 'I spin when he is gone. Do not tell him.',
+          'sus.oma': 'sus.granny',
+          'Mijn kleinzoon zegt dat ik sus ben. Ik heb een taart gebakken. Vraag niet waarvan.': 'My grandson says I am sus. I baked a cake. Do not ask with what.',
+          'Update: het schrift is ook kwijt.': 'Update: the notebook is missing too.',
+          'wifi.van.de.buren': 'neighbours.wifi',
+          'Ik zie jullie wel hoor.': 'I can see you, you know.',
+          'kaas.advocaat': 'cheese.lawyer',
+          'Mijn cliënt heeft gaten in zijn verhaal. Dat hoort.': 'My client has holes in his story. That is normal.',
+          'brian.zijn.haar': 'brians.hair',
+          'Ik ben het haar. Brian is weg. Ik neem het over.': 'I am the hair. Brian is gone. I am taking over.',
+          'omongus.lerares': 'omongus.teacher',
+          'Wie dit filmpje kijkt heeft een toets. Nu.': 'Whoever is watching this has a test. Now.',
+          'thee.bolletje.9': 'bubble.number.9',
+          'Wij zaten met z’n twintigen in de beker. Nu ben ik alleen.': 'There were twenty of us in the cup. Now it is just me.',
+          'ei.zonder.kip': 'egg.without.chicken',
+          'Ik was eerst. Einde discussie.': 'I was first. End of discussion.',
+          'fatbike.rechter': 'fatbike.court',
+          'De rechter vroeg hoe hard ik reed. Ik zei: ja.': 'The judge asked how fast I was going. I said: yes.',
+          'pizza.punt.8': 'pizza.slice.8',
+          'Ik ben de laatste punt. Iedereen kijkt. Niemand durft.': 'I am the last slice. Everyone looks. Nobody dares.',
+          'sigma.kaas': 'sigma.cheese',
+          'Ik rijp alleen. Ik heb niemand nodig.': 'I mature alone. I need nobody.',
+          'kluis.213': 'locker.213',
+          'Mijn buurman praat in zijn slaap. Mijn buurman is een boterham.': 'My neighbour talks in his sleep. My neighbour is a sandwich.',
+          'kees.kookt': 'cooking.kees',
+          'Koken met Kees: water': 'Cooking with Kees: water',
+          'Stap 1: water.': 'Step 1: water.',
+          'Stap 2: het brandt.': 'Step 2: it is on fire.',
+          'Stap 3: bel iemand.': 'Step 3: call someone.',
+          'spreekuur': 'office.hours',
+          'De directeur reageert op jullie briefjes': 'The headteacher reacts to your notes',
+          'Deze is getekend.': 'This one is a drawing.',
+          'Dat ben ik niet.': 'That is not me.',
+          'Dat heeft mijn neus niet.': 'My nose does not do that.',
+          'kaas.sport': 'cheese.sports',
+          'WK Rollen, de finale': 'World Rolling Final',
+          'Niemand heeft geoefend.': 'Nobody practised.',
+          'Niemand kent de regels.': 'Nobody knows the rules.',
+          'België wint toch.': 'Belgium wins anyway.',
+          'Hoger dan gisteren': 'Higher than yesterday',
+          'Gisteren ging het mis.': 'Yesterday went wrong.',
+          'Vandaag ook, denk ik.': 'So will today, I think.',
+          'Ja. Vandaag ook.': 'Yes. Today too.',
+          'Dansles voor mensen zonder nek': 'Dance class for people without necks',
+          'Schud je hoofd.': 'Shake your head.',
+          'O nee. Dat heb je niet.': 'Oh no. You do not have one.',
+          'Draai dan maar.': 'Just spin then.',
+          'tuin.camera': 'garden.camera',
+          'Wat doet de kabouter als jij slaapt?': 'What does the gnome do when you sleep?',
+          '02:14. Hij staat stil.': '02:14. Not moving.',
+          '02:15. Hij staat stil.': '02:15. Not moving.',
+          '02:16. Waar is hij?': '02:16. Where is he?',
+          'Rijles, dag 1': 'Driving lesson, day 1',
+          'Kijk in je spiegel.': 'Check your mirror.',
+          'Je haar zit goed.': 'Your hair looks great.',
+          'Dat was een boom.': 'That was a tree.',
+          'broodje.weg': 'lunch.gone',
+          'Wie heeft mijn lunch gezien?': 'Who has seen my lunch?',
+          'Hij is warm.': 'It is warm.',
+          'Hij is snel.': 'It is fast.',
+          'Hij rijdt fatbike.': 'It rides a fatbike.',
+          'natuur.ohio': 'nature.ohio',
+          'Natuurfilm: de wc in het wild': 'Nature film: the toilet in the wild',
+          'Zie hoe hij jaagt.': 'See how it hunts.',
+          'Hij is alleen.': 'It is lonely.',
+          'Iemand had moeten doortrekken.': 'Someone should have flushed.',
+          'klas.3b': 'class.3b',
+          'Zoek de vervanger': 'Spot the substitute',
+          'De juf is ziek.': 'The teacher is ill.',
+          'Dit is de vervanger.': 'This is the substitute.',
+          'Hij heeft geen handen voor het bord.': 'He has no hands for the board.',
+          'kluis.vlog': 'locker.vlog',
+          '24 uur in een kluisje': '24 hours in a locker',
+          'Uur 1: gezellig.': 'Hour 1: cosy.',
+          'Uur 2: er is nog iemand.': 'Hour 2: someone else is here.',
+          'Uur 3: hij snurkt.': 'Hour 3: he snores.',
+          'taart.tutorial': 'cake.tutorial',
+          'Bak een taart met wat je in je tas hebt': 'Bake a cake with what is in your bag',
+          'Eén tas.': 'One bag.',
+          'Eén thee.': 'One tea.',
+          'Eén kip. Sorry kip.': 'One chicken. Sorry chicken.',
+          'Je moeder vindt dat je het goed doet.': 'Your mum thinks you are doing great.',
+          'Dit spel heeft 0 sterren van een kabouter gekregen.': 'This game got 0 stars from a gnome.',
+          'Tip: win gewoon.': 'Tip: just win.',
+          'Er staat iemand achter je. Grapje. Of toch niet.': 'Someone is behind you. Just kidding. Or not.',
+          'Knipper eens. Dat was je vergeten.': 'Blink. You forgot to.',
+          'Je zit krom. Ja, jij.': 'You are slouching. Yes, you.',
+          'De maker van dit spel heeft dit niet getest.': 'The maker of this game did not test this.',
+          'Laadt grappige opmerking… mislukt.': 'Loading funny remark… failed.',
+          'Dit stukje tekst wilde ook eens meedoen.': 'This bit of text wanted to join in too.',
+          'Je huiswerk kijkt naar je.': 'Your homework is watching you.',
+          'Nog 67 keer en dan ben je er.': '67 more times and you are there.',
+          'Je tong heeft nu ineens geen goede plek in je mond.': 'Your tongue suddenly has no good place in your mouth.',
+          'Niet naar beneden kijken. Hier staat niks.': 'Do not look down here. There is nothing here.',
+          'Een omongus keurt dit goed.': 'An omongus approves of this.',
+          'Dat deed je expres, toch?': 'You did that on purpose, right?',
+          'Wij hebben je gezien. Groetjes, de bank.': 'We saw that. Greetings, the sofa.',
+          'Alles onder controle. Van wie is niet bekend.': 'Everything is under control. Whose is unknown.',
+          'Heb je al gegeten? Het is bijna kapsalon-tijd.': 'Have you eaten yet? It is almost fries o’clock.',
+          'De wc beneden is vrij. Voor als je het wilde weten.': 'The toilet downstairs is free. In case you wondered.',
+          'In België is dit een sport.': 'In Belgium this is a sport.',
+          'Je batterij zegt sorry.': 'Your battery says sorry.',
+          'Ergens eet nu iemand jouw laatste koekje.': 'Somewhere someone is eating your last cookie right now.',
+          'Dit was vroeger beter, zegt opa. Opa heeft dit nooit gespeeld.': 'This used to be better, says grandpa. Grandpa never played this.',
+          'Psst. De kaas luistert mee.': 'Psst. The cheese is listening.',
+          'Professionele speler gezien. Het was iemand anders.': 'Professional player spotted. It was someone else.',
+          'Je kat kan dit beter. Je hebt geen kat.': 'Your cat is better at this. You do not have a cat.',
+          'Deze opmerking is gesponsord door dinsdag.': 'This remark is sponsored by Tuesday.',
+          'Waarschuwing: kan sporen van Ohio bevatten.': 'Warning: may contain traces of Ohio.',
+          'De directeur wil je spreken. Na dit potje.': 'The headteacher wants a word. After this round.',
+          'Niet stoppen nu. De kabouter kijkt net.': 'Do not stop now. The gnome just started watching.',
+          'Er was een geheim level. Je bent er net langs gekomen.': 'There was a secret level. You just passed it.',
+          'Grappig weetje: dit is geen weetje.': 'Fun fact: this is not a fact.',
+          'Je score is hoger dan je sokken.': 'Your score is higher than your socks.',
+          'Iemand in Ohio heeft net geklapt voor jou.': 'Someone in Ohio just clapped for you.',
+          'Adem in. Adem uit. Dat ging goed.': 'Breathe in. Breathe out. That went well.',
+          'Als je dit kunt lezen, let je niet op.': 'If you can read this, you are not paying attention.',
+          'Zo speelde Napoleon dit ook. Hij verloor.': 'Napoleon played it like this too. He lost.',
+          'De volgende opmerking wordt beter. Beloofd.': 'The next remark will be better. Promise.',
+          'Dat vorige was gelogen.': 'The previous one was a lie.',
+          'Je stoel piept. Dat was jij niet. Toch?': 'Your chair squeaked. That was not you. Right?',
+          'Vandaag zijn er 0 frikandellen gewond geraakt.': '0 hot dogs were harmed today.',
+          'Gefeliciteerd, je bent nu ouder dan toen je begon.': 'Congratulations, you are older now than when you started.',
+          'Geheime code: ↑↑↓↓ doet hier niks.': 'Secret code: ↑↑↓↓ does nothing here.',
+          'Het boontje was het niet. Het boontje was het wel.': 'It was not the bean. It was the bean.',
+          'Deze tekst gaat over drie seconden stuk.': 'This text will self-destruct in three seconds.',
+          'Sla dit moment op in je hoofd. Je hoofd is vol.': 'Save this moment in your head. Your head is full.',
+          'Je bent speler nummer 4 vandaag. Nummer 1 tot 3 huilen.': 'You are player number 4 today. Numbers 1 to 3 are crying.',
+          'Tip: gebruik je handen.': 'Tip: use your hands.' });
       let taal = 'en';
       try {
         if (localStorage.getItem('kiptaal') === 'nl') taal = 'nl'
@@ -3404,13 +3714,34 @@
           o.start();
           o.stop(t + .5)
         };
-        const LIED = [131, 131, 196, 131, 156, 156, 233, 156, 175, 175, 262, 175, 196, 247, 294, 196];
-        let maatT = 0, maat = 0;
+        // De muziek verzint zichzelf: elk stuk van 8 maten krijgt nieuwe akkoorden en een nieuw wijsje,
+        // en na drie stukken komt het refrein terug. Zo hoor je niet steeds hetzelfde rondje.
+        const TOONLADDER = [0, 2, 4, 5, 7, 9, 11], AKKOORDEN = [[0, 4, 5, 3], [5, 3, 0, 4], [0, 5, 3, 4], [0, 3, 0, 4],
+            [1, 4, 0, 5], [3, 4, 2, 5], [0, 2, 3, 4], [5, 4, 3, 4]];
+        const wijsje = () => {
+          let h = pick([0, 2, 4]);
+          return Array.from({ length: 16 }, (_, i) => {
+            if (i % 4 && R(5) < 2) return null;
+            h = Math.max(-2, Math.min(9, h + pick([-2, -1, -1, 0, 1, 1, 2, 3, -3])));
+            return h
+          })
+        }, nieuwStuk = () => ({ akk: pick(AKKOORDEN), a: wijsje(), b: wijsje(), hoger: pick([0, 0, 2, 5, -3]), soort: R(4) });
+        let maatT = 0, maat = 0, liedje = null, refrein = null;
         const muziek = d => {
           if (!ac || (maatT -= d) > 0) return;
-          maatT = .17;
-          toon(LIED[maat % 16], .15, 'triangle', .09);
-          if (maat % 4 === 2) toon(LIED[maat % 16] * 4, .05, 'square', .012);
+          maatT = Math.max(0, maatT + .17);
+          const i = maat % 64, m = i >> 3, n = i % 8;
+          if (!i) {
+            const deel = maat / 64;
+            refrein = refrein || nieuwStuk();
+            liedje = deel % 4 === 3 ? refrein : nieuwStuk()
+          }
+          const L = liedje, akk = L.akk[m % 4], f = g => 262 * 2 ** ((TOONLADDER[(g % 7 + 7) % 7] + 12 * Math.floor(g / 7)
+              + L.hoger) / 12), w = (m >> 1) % 4 === 2 ? L.b : L.a, t = w[i % 16];
+          if (n % 2 === 0) toon(f(akk + (n === 4 ? 4 : 0)) / 2, .17 * 1.5, 'triangle', .09);
+          if (L.soort !== 1 && t !== null) toon(f(t + (i % 16 < 2 ? akk % 3 : 0)) * 2, .17 * 1.3, L.soort === 2 ? 'sine' : 'triangle', L.soort === 2 ? .05 : .035);
+          if (L.soort && n % 2) toon(f(akk + [0, 2, 4, 7][(n >> 1) % 4]) * 2, .17 * .7, 'square', .009);
+          if (n === 4) toon(1900, .03, 'square', .006);
           maat++
         };
 
@@ -3439,7 +3770,43 @@
             'dir'], ['sigma.kabouter', 'Ik sta om 4 uur op. Niemand vroeg erom.', 'kab'],
             ['ohio.wc', 'Alleen in Ohio heeft de wc een rijbewijs.', 'wc'],
             ['goud.ei', 'Raap me op. Dan krijg je superkrachten.', 'ei'],
-            ['niet.sus', 'Ik doe gewoon mijn taken. Welke? Dat is geheim.', 'sus']];
+            ['niet.sus', 'Ik doe gewoon mijn taken. Welke? Dat is geheim.', 'sus'],
+            ['broer.van.tim', 'Ik heb ook een tas. Daar praat niemand over.', 'tas'],
+            ['wc.turbo', 'Ik ben vandaag 40 keer doorgetrokken. Eén keer sorry.', 'wc'],
+            ['kaas.rolt', 'Deed een dutje op de heuvel. Nu ben ik in een ander land.', 'kaas'],
+            ['fatbike.finn', 'Mijn bel doet het niet. Mijn rem ook niet. Mijn muziek wel.', 'fat'],
+            ['meneer.de.directeur', 'Wie heeft DIRECTEUR van mijn deur gehaald en er TEUR van gemaakt?', 'dir'],
+            ['kabouter_0', 'Je gordijn staat op een kier. Dank je.', 'kab'],
+            ['sus.boontje', 'Grappig verhaal: er was niemand bij elektra. Nu helemaal niet meer.', 'sus'],
+            ['kluisje214', 'Wie klopt er steeds van buiten?', 'kluis'],
+            ['bubbel.thee', 'Mijn rietje is dikker dan mijn cijfers.', 'thee'],
+            ['kapsalon.kees', 'Ik wilde een salade. De salade wilde mij niet.', 'kap'],
+            ['broccoli.brian', 'Mijn kapper heet nu groenteboer.', 'boom'],
+            ['pizza.boot', 'Ik drijf al drie dagen. Niemand heeft betaald.', 'pizza'],
+            ['jouw.teli', 'Je hebt me 214 keer gepakt om te kijken hoe laat het is. Hoe laat is het?', 'tel'],
+            ['duo.damian', 'Wij zijn met z’n tweeën één goede bestuurder. Bijna.', 'duo'],
+            ['pauze.broodje', 'Ik ben 4 graden. Van buiten. Van binnen ben ik de zon.', 'frik'],
+            ['goud.ei', 'Ik ben gelegd door een kip met een spaarrekening.', 'ei'],
+            ['kip.met.haast', 'Ik steek over. Niemand heeft gevraagd waarom. Eindelijk.', 'kip'],
+            ['ohio.weer', 'Het regent omhoog. Neem je laarzen mee naar het dak.', 'dir'],
+            ['de.vloer', 'Je laat al je spullen op mij vallen en ik zeg nooit wat.', 'tas'],
+            ['dinsdag.officieel', 'Ik kom deze week twee keer. Ik had zin.', 'tel'],
+            ['groep.app', '217 ongelezen berichten. 216 keer “wie heeft het huiswerk”. 1 keer een geit.', 'tel'],
+            ['frikandel.filosoof', 'Als je een broodje opeet, wie is dan de lunch?', 'frik'],
+            ['kabouter.henk', 'Vandaag 14 centimeter gelopen. Morgen rustdag.', 'kab'],
+            ['stoel.van.de.baas', 'Ik draai rondjes als hij weg is. Vertel het niet.', 'dir'],
+            ['sus.oma', 'Mijn kleinzoon zegt dat ik sus ben. Ik heb een taart gebakken. Vraag niet waarvan.', 'sus'],
+            ['tas.van.tim', 'Update: het schrift is ook kwijt.', 'tas'],
+            ['wifi.van.de.buren', 'Ik zie jullie wel hoor.', 'tel'],
+            ['kaas.advocaat', 'Mijn cliënt heeft gaten in zijn verhaal. Dat hoort.', 'kaas'],
+            ['brian.zijn.haar', 'Ik ben het haar. Brian is weg. Ik neem het over.', 'boom'],
+            ['omongus.lerares', 'Wie dit filmpje kijkt heeft een toets. Nu.', 'sus'],
+            ['thee.bolletje.9', 'Wij zaten met z’n twintigen in de beker. Nu ben ik alleen.', 'thee'],
+            ['ei.zonder.kip', 'Ik was eerst. Einde discussie.', 'ei'],
+            ['fatbike.rechter', 'De rechter vroeg hoe hard ik reed. Ik zei: ja.', 'fat'],
+            ['pizza.punt.8', 'Ik ben de laatste punt. Iedereen kijkt. Niemand durft.', 'pizza'],
+            ['sigma.kaas', 'Ik rijp alleen. Ik heb niemand nodig.', 'kaas'],
+            ['kluis.213', 'Mijn buurman praat in zijn slaap. Mijn buurman is een boterham.', 'kluis']];
         const ADS = [['Kaartje voor de lange kat', 'Enkele reis naar Ohio. Je zit op rij 47.', 'Instappen',
             'De kat ging liggen. Reis voorbij.', 'kat'],
             ['Surfboard van bladerdeeg', 'Na elke golf een hapje minder board.', 'Surfen maar',
@@ -3481,7 +3848,67 @@
             ['Twee man, één fatbike', 'Cursus vasthouden voor beginners.', 'Hou vast', 'Je hebt losgelaten.',
             'duo'],
             ['Gouden ei, bijna nieuw', 'Eén keer eerder gelegd.', 'Leg maar neer',
-            'Het ei heeft bedenktijd nodig.', 'ei']];
+            'Het ei heeft bedenktijd nodig.', 'ei'],
+            ['Stoel zonder poten', 'Je zit dichter bij de grond. Heel dichtbij.', 'Ga zitten',
+            'Dat is de vloer. Graag gedaan.', 'dir'],
+            ['Onzichtbare fatbike', 'Hij staat al voor je deur.', 'Waar dan',
+            'Je loopt er nu tegenaan.', 'fat'],
+            ['Kaas die je aankijkt', 'Hij oordeelt niet. Hij kijkt alleen.', 'Kijk terug',
+            'De kaas won.', 'kaas'],
+            ['Huiswerk laten opeten', 'Onze hond heeft nog plek.', 'Voer de hond',
+            'De hond heeft nu een 4 voor wiskunde.', 'tas'],
+            ['Wc met uitzicht', 'Iedereen heeft uitzicht. Op jou.', 'Boek nu',
+            'Er staat een rij. Ze hebben popcorn.', 'wc'],
+            ['Kabouter per post', 'Er zitten geen gaten in de doos.', 'Maak open',
+            'Hij is boos en hij weet waar je woont.', 'kab'],
+            ['Bubbelthee zonder thee', 'Alleen bubbels. Een halve kilo.', 'Slik maar',
+            'Je rammelt nu als je loopt.', 'thee'],
+            ['Extra lange pauze', 'Duurt 4 minuten langer. Kost een heel jaar.', 'Koop pauze',
+            'De bel ging net.', 'frik'],
+            ['Cursus nee zeggen', 'Wil je meedoen?', 'Nee',
+            'Je bent geslaagd. Dat is dan € 400.', 'dir'],
+            ['Tweedehands lucht', 'Eén keer gebruikt door een directeur.', 'Ademen',
+            'Het smaakt naar koffie en teleurstelling.', 'tel'],
+            ['Pizza met ananas en spijt', 'De spijt is gratis.', 'Eén punt',
+            'Italië heeft je gebeld.', 'pizza'],
+            ['Wekker die terugpraat', 'Hij zegt: nog vijf minuutjes.', 'Zet aan',
+            'Jullie zijn nu allebei te laat.', 'tel'],
+            ['Eén linkerschoen', 'De rechter is een ander bedrijf.', 'Passen',
+            'Je loopt nu alleen nog rondjes.', 'tas'],
+            ['Broccoli met wifi', 'Vijf streepjes. Nul smaak.', 'Verbind',
+            'Het wachtwoord is soep.', 'boom'],
+            ['Vriend te huur', 'Lacht om alles. Ook om de rekening.', 'Huur Kevin',
+            'Kevin heeft het al druk.', 'sus'],
+            ['Gratis niks', 'Nu twee voor de prijs van één.', 'Pak niks',
+            'Je had er al zoveel van.', 'ei'],
+            ['Paraplu voor binnen', 'Je weet maar nooit.', 'Klap uit',
+            'Zeven jaar pech. Plus verzendkosten.', 'thee'],
+            ['Kluisje met zwembad', 'Er past één teen in.', 'Duik erin',
+            'Je teen heeft een bandje om.', 'kluis'],
+            ['Frikandel, ongeopend', 'Uit 1998. Originele verpakking.', 'Bied € 80',
+            'Iemand bood € 81. Het was je vader.', 'frik'],
+            ['Leer vliegen in 1 les', 'Daarna zagen we dat je geen vleugels hebt.', 'Wacht wat',
+            'Blijf gewoon op de grond. Dat is ook leuk.', 'kip'],
+            ['Reclame voor deze reclame', 'Je kijkt er nu naar.', 'Kijk nog meer',
+            'Je hebt gekeken. Het werkte.', 'tel'],
+            ['Sok-abonnement', 'Elke maand één sok. Altijd een andere.', 'Links graag',
+            'De volgende sok komt uit België.', 'tas'],
+            ['Opgevoerde rolstoel voor je cavia', 'Van 0 naar sla in 2 seconden.', 'Voor Henk',
+            'Henk is al in Duitsland.', 'fat'],
+            ['Directeur-knuffel', 'Zegt bij elke knuffel: kom even mee.', 'Knuffelen',
+            'Je moet je na het achtste uur melden.', 'dir'],
+            ['Kapsalon met kapper', 'Je haar zit in het bakje.', 'Knippen',
+            'Wil je er knoflooksaus bij?', 'kap'],
+            ['Verdachte boon zoekt kamer', 'Rookt niet. Was de hele avond bij elektra.', 'Geef sleutel',
+            'Je huisgenoten zijn nu met één minder.', 'sus'],
+            ['Maandag, licht gebruikt', 'Weg wegens omstandigheden.', 'Nee bedankt',
+            'Te laat. Hij komt over zes dagen.', 'kaas'],
+            ['Zelfrijdende pizza', 'Rijdt vooral van jou weg.', 'Erachteraan',
+            'Hij is nu in de tunnel bij Utrecht.', 'pizza'],
+            ['Gouden ei, dit keer echt', 'Nee.', 'Toch proberen',
+            'Wij zeiden nee.', 'ei'],
+            ['Twee voor één, allebei kwijt', 'De beste deal die je nooit terugvindt.', 'Zoek mee',
+            'Heb je onder de bank gekeken?', 'duo']];
 
         // Winkel: naam, prijzen en uitleg. Broodjes kun je blijven kopen.
         const UPS = { brood: ['3 broodjes om op te surfen', [250],
@@ -3792,7 +4219,31 @@
             ['lange.kat', 'Mijn kat past niet in beeld', 'lang',
             ['Hier is zijn kop.', 'Hier is zijn rug.', 'Nog steeds zijn rug.']],
             ['broodje.surf', 'Surfen op mijn lunch', 'surf',
-            ['Dit is mijn broodje.', 'Dit is mijn surfboard.', 'Het is hetzelfde broodje.']]];
+            ['Dit is mijn broodje.', 'Dit is mijn surfboard.', 'Het is hetzelfde broodje.']],
+            ['kees.kookt', 'Koken met Kees: water', 'praat',
+            ['Stap 1: water.', 'Stap 2: het brandt.', 'Stap 3: bel iemand.']],
+            ['spreekuur', 'De directeur reageert op jullie briefjes', 'praat',
+            ['Deze is getekend.', 'Dat ben ik niet.', 'Dat heeft mijn neus niet.']],
+            ['kaas.sport', 'WK Rollen, de finale', 'race',
+            ['Niemand heeft geoefend.', 'Niemand kent de regels.', 'België wint toch.']],
+            ['stapel.sjon', 'Hoger dan gisteren', 'toren',
+            ['Gisteren ging het mis.', 'Vandaag ook, denk ik.', 'Ja. Vandaag ook.']],
+            ['vent.dans', 'Dansles voor mensen zonder nek', 'dans',
+            ['Schud je hoofd.', 'O nee. Dat heb je niet.', 'Draai dan maar.']],
+            ['tuin.camera', 'Wat doet de kabouter als jij slaapt?', 'kabouter',
+            ['02:14. Hij staat stil.', '02:15. Hij staat stil.', '02:16. Waar is hij?']],
+            ['fatbike.fails', 'Rijles, dag 1', 'crash',
+            ['Kijk in je spiegel.', 'Je haar zit goed.', 'Dat was een boom.']],
+            ['broodje.weg', 'Wie heeft mijn lunch gezien?', 'jacht',
+            ['Hij is warm.', 'Hij is snel.', 'Hij rijdt fatbike.']],
+            ['natuur.ohio', 'Natuurfilm: de wc in het wild', 'race',
+            ['Zie hoe hij jaagt.', 'Hij is alleen.', 'Iemand had moeten doortrekken.']],
+            ['klas.3b', 'Zoek de vervanger', 'dans',
+            ['De juf is ziek.', 'Dit is de vervanger.', 'Hij heeft geen handen voor het bord.']],
+            ['kluis.vlog', '24 uur in een kluisje', 'kabouter',
+            ['Uur 1: gezellig.', 'Uur 2: er is nog iemand.', 'Uur 3: hij snurkt.']],
+            ['taart.tutorial', 'Bak een taart met wat je in je tas hebt', 'toren',
+            ['Eén tas.', 'Eén thee.', 'Eén kip. Sorry kip.']]];
 
         // TikTak: steeds een nieuw filmpje onderaan.
         const post = () => {
@@ -5717,6 +6168,70 @@
           $('snd').setAttribute('aria-pressed', !!ac);
           $('snd').blur()
         };
+        const OPM = ['Je moeder vindt dat je het goed doet.',
+            'Dit spel heeft 0 sterren van een kabouter gekregen.',
+            'Tip: win gewoon.',
+            'Er staat iemand achter je. Grapje. Of toch niet.',
+            'Knipper eens. Dat was je vergeten.',
+            'Je zit krom. Ja, jij.',
+            'De maker van dit spel heeft dit niet getest.',
+            'Laadt grappige opmerking… mislukt.',
+            'Dit stukje tekst wilde ook eens meedoen.',
+            'Je huiswerk kijkt naar je.',
+            'Nog 67 keer en dan ben je er.',
+            'Je tong heeft nu ineens geen goede plek in je mond.',
+            'Niet naar beneden kijken. Hier staat niks.',
+            'Een omongus keurt dit goed.',
+            'Dat deed je expres, toch?',
+            'Wij hebben je gezien. Groetjes, de bank.',
+            'Alles onder controle. Van wie is niet bekend.',
+            'Heb je al gegeten? Het is bijna kapsalon-tijd.',
+            'De wc beneden is vrij. Voor als je het wilde weten.',
+            'In België is dit een sport.',
+            'Je batterij zegt sorry.',
+            'Ergens eet nu iemand jouw laatste koekje.',
+            'Dit was vroeger beter, zegt opa. Opa heeft dit nooit gespeeld.',
+            'Psst. De kaas luistert mee.',
+            'Professionele speler gezien. Het was iemand anders.',
+            'Je kat kan dit beter. Je hebt geen kat.',
+            'Deze opmerking is gesponsord door dinsdag.',
+            'Waarschuwing: kan sporen van Ohio bevatten.',
+            'De directeur wil je spreken. Na dit potje.',
+            'Niet stoppen nu. De kabouter kijkt net.',
+            'Er was een geheim level. Je bent er net langs gekomen.',
+            'Grappig weetje: dit is geen weetje.',
+            'Je score is hoger dan je sokken.',
+            'Iemand in Ohio heeft net geklapt voor jou.',
+            'Adem in. Adem uit. Dat ging goed.',
+            'Als je dit kunt lezen, let je niet op.',
+            'Zo speelde Napoleon dit ook. Hij verloor.',
+            'De volgende opmerking wordt beter. Beloofd.',
+            'Dat vorige was gelogen.',
+            'Je stoel piept. Dat was jij niet. Toch?',
+            'Vandaag zijn er 0 frikandellen gewond geraakt.',
+            'Gefeliciteerd, je bent nu ouder dan toen je begon.',
+            'Geheime code: ↑↑↓↓ doet hier niks.',
+            'Het boontje was het niet. Het boontje was het wel.',
+            'Deze tekst gaat over drie seconden stuk.',
+            'Sla dit moment op in je hoofd. Je hoofd is vol.',
+            'Je bent speler nummer 4 vandaag. Nummer 1 tot 3 huilen.',
+            'Tip: gebruik je handen.'];
+
+        // Af en toe zegt het spel iets onderaan het scherm. Het helpt nooit.
+        let opmT = 10, opmL = [];
+        setInterval(() => {
+          const e = $('opm');
+          if (!on || stil() || document.hidden) return e.textContent = '';
+          opmT--;
+          if (opmT === 0) {
+            if (!opmL.length) opmL = [...OPM].sort(() => Math.random() - .5);
+            e.textContent = T(opmL.pop())
+          }
+          if (opmT < -4) {
+            e.textContent = '';
+            opmT = 12 + R(14)
+          }
+        }, 1000);
         addEventListener('resize', size);
         leegBaan();
         randje();
