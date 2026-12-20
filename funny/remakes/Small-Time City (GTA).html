@@ -344,8 +344,9 @@ const UI = {
 };
 
 const KEYS_HELP = [
-  ['<b>WASD / Arrows</b> walk, gas, steer', '<b>WASD / pijltjes</b> lopen, gas, sturen'],
-  ['<b>S / ↓</b> brake, then reverse', '<b>S / ↓</b> remmen, daarna achteruit'],
+  ['<b>WASD</b> walk, gas, steer', '<b>WASD</b> lopen, gas, sturen'],
+  ['<b>Arrow keys</b> look around', '<b>Pijltjes</b> rondkijken'],
+  ['<b>S</b> brake, then reverse', '<b>S</b> remmen, daarna achteruit'],
   ['<b>Space</b> handbrake (on foot: hop)', '<b>Spatie</b> handrem (te voet: huppen)'],
   ['<b>E</b> get in / out, shop, start', '<b>E</b> in-/uitstappen, winkel, start'],
   ['<b>Shift</b> run / turbo', '<b>Shift</b> rennen / turbo'],
@@ -2061,7 +2062,7 @@ for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener
    ========================================================================= */
 const game = {
   started: false, paused: true, time: 0, score: 0, wanted: 0, heat: 0, unseen: 0, seen: false, bustT: 0,
-  jobs: [], waypoint: null, tod: 10, weather: 'sunny', weatherT: 50, mission: null, idleT: 0, bossCd: 0, district: '', camYaw: Math.PI, camDrag: 0, shake: 0, sayCd: {}
+  jobs: [], waypoint: null, tod: 10, weather: 'sunny', weatherT: 50, mission: null, idleT: 0, bossCd: 0, district: '', camYaw: Math.PI, camTilt: 0, camDrag: 0, shake: 0, sayCd: {}
 };
 let bossTimer = 0, bossMsg = null;
 
@@ -3011,10 +3012,10 @@ function style(pts) { for (const m of game.jobs) if (m.s.k === 'style') m.count 
 
 function getAxis() {
   let x = 0, y = 0;
-  if (keys.has('KeyA') || keys.has('ArrowLeft')) x -= 1;
-  if (keys.has('KeyD') || keys.has('ArrowRight')) x += 1;
-  if (keys.has('KeyW') || keys.has('ArrowUp')) y += 1;
-  if (keys.has('KeyS') || keys.has('ArrowDown')) y -= 1;
+  if (keys.has('KeyA')) x -= 1;
+  if (keys.has('KeyD')) x += 1;
+  if (keys.has('KeyW')) y += 1;
+  if (keys.has('KeyS')) y -= 1;
   if (settings.mobile) { x = clamp(x + touch.x, -1, 1); y = clamp(y - touch.y, -1, 1); }
   return { x, y };
 }
@@ -3025,7 +3026,7 @@ function updatePlayer(dt) {
     const v = player.car;
     let gas, hand = keys.has('Space') || (settings.mobile && touch.hand);
     if (settings.mobile) {
-      const kg = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+      const kg = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
       gas = clamp(kg + (touch.gas ? 1 : 0) - (touch.brake ? 1 : 0), -1, 1);
     } else gas = ax.y;
     if (v.broken) gas = 0;
@@ -4313,6 +4314,10 @@ function updateHud() {
 function updateCamera(dt) {
   const p = pos(), v = player.car;
   game.camDrag -= dt;
+  // arrow keys: left / right turn the camera, up / down tilt it
+  const turn = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0), nod = (keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0);
+  if (turn || nod) { game.camYaw += turn * 2.4 * dt; game.camTilt = clamp(game.camTilt + nod * 1.6 * dt, -1, 1); game.camDrag = 1.2; }
+  else if (game.camDrag <= 0 && (v || getAxis().x || getAxis().y)) game.camTilt -= game.camTilt * Math.min(1, dt * 3);
   if (v && game.camDrag <= 0 && !mouseDown) {
     const target = v.speed < -4 ? v.h + Math.PI : v.h;
     game.camYaw += angDiff(target, game.camYaw) * Math.min(1, dt * 3.5);
@@ -4324,12 +4329,12 @@ function updateCamera(dt) {
   // pull the camera closer instead of letting it sit inside a building
   let d = dist;
   for (let s = 2; s <= dist; s += 1) if (blockedAt(p.x - Math.sin(game.camYaw) * s, p.z - Math.cos(game.camYaw) * s)) { d = Math.max(3.5, s - 1); break; }
-  const up = height + (dist - d) * 0.8;
+  const tilt = game.camTilt, up = tilt > 0 ? lerp(height + (dist - d) * 0.8, 1.6, tilt) : height + (dist - d) * 0.8 - tilt * 9;
   const tx = p.x - Math.sin(game.camYaw) * d, tz = p.z - Math.cos(game.camYaw) * d, ty = up + p.y;
   const k = 1 - Math.exp(-dt * 9);
   camera.position.x += (tx - camera.position.x) * k; camera.position.y += (ty - camera.position.y) * k; camera.position.z += (tz - camera.position.z) * k;
   if (game.shake > 0) { game.shake -= dt * 2; camera.position.x += rand(-1, 1) * game.shake * 0.5; camera.position.y += rand(-1, 1) * game.shake * 0.4; }
-  camera.lookAt(p.x + Math.sin(game.camYaw) * 4, p.y + 2, p.z + Math.cos(game.camYaw) * 4);
+  camera.lookAt(p.x + Math.sin(game.camYaw) * 4, p.y + 2 + Math.max(0, tilt) * 7, p.z + Math.cos(game.camYaw) * 4);
 }
 
 function updateSound() {
