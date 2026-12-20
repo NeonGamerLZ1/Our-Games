@@ -45,6 +45,10 @@
   ],
   "normal": [
     {
+      "name": "Neon Racer 3D",
+      "file": "normal/Neon Racer 3D.html"
+    },
+    {
       "name": "Snowball Run",
       "file": "normal/Snowball Run.html"
     },
