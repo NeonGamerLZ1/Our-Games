@@ -1730,7 +1730,7 @@
     <div id="sc"><b id="s">0</b>aura</div>
     <div id="th">
       <div id="tube"><i id="fill"></i></div>
-      <div id="lab"><span id="t">60 s</span><span id="tmp">37.0 °C</span></div>
+      <div id="lab"><span id="t">0 m</span><span id="tmp">37.0 °C</span></div>
     </div>
     <div id="gl"><b id="g">0</b>munten</div>
   </div>
@@ -1823,7 +1823,7 @@
   <div id="doom" hidden>
     <div id="tel" role="dialog" aria-label="Teli">
       <div class="stat">
-        <span id="klok">60 s</span>
+        <span id="klok">0 m</span>
         <span id="saldo"></span>
         <span class="bat"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18L1 6q11-9 22 0z"/></svg><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M4 0h4v2h3v18H1V2h3zM3 4v12h6V4z"/></svg>1%</span>
       </div>
@@ -2888,7 +2888,7 @@
           'Bingo-tour': 'Bingo tour',
           'Race tegen opa': 'Race grandpa',
           'Salto-minuut': 'Flip minute',
-          'Breng oma op tijd naar de bingo. Sneller is meer sterren.': 'Get granny to bingo on time. Faster means more stars.',
+          'Breng oma naar de bingo. Minder vallen is meer sterren.': 'Get granny to bingo on time. Faster means more stars.',
           'Hoe ver komt oma? Eén keer vallen en het is klaar.': 'How far can granny go? One crash and it is over.',
           'Opa denkt dat hij sneller is. Opa heeft een wc.': 'Grandpa thinks he is faster. Grandpa has a toilet.',
           '60 seconden. Alleen salto’s tellen echt.': '60 seconds. Only flips really count.',
@@ -3374,6 +3374,21 @@
           'Sla dit moment op in je hoofd. Je hoofd is vol.': 'Save this moment in your head. Your head is full.',
           'Je bent speler nummer 4 vandaag. Nummer 1 tot 3 huilen.': 'You are player number 4 today. Numbers 1 to 3 are crying.',
           'Tip: gebruik je handen.': 'Tip: use your hands.' });
+      Object.assign(EN, { 'Alleen salto’s tellen echt. Eén keer vallen en het is klaar.': 'Only flips really count. One crash and it is over.',
+          'Breng oma naar de bingo. Minder vallen is meer sterren.': 'Get granny to bingo. Fewer crashes means more stars.',
+          'Geen krasje. Henk is nu bang voor oma.': 'Not a scratch. Henk is scared of granny now.',
+          'Gevallen': 'Crashes',
+          'Gevallen: {0}×': 'Crashes: {0}',
+          'Minste keren': 'Fewest',
+          'Minste keren ooit!': 'Fewest ever!',
+          'Na je reclame kun je 6 seconden niet botsen.': 'After your ad you cannot crash for 6 seconds.',
+          'Salto-show': 'Flip show',
+          'Zachte landing': 'Soft landing',
+          'Ze is er. De scootmobiel ligt nog op zes plekken.': 'She made it. The scooter is still in six places.',
+          'Ze is er. Henk zit op jouw stoel.': 'She made it. Henk is in your chair.',
+          'hooguit 1 keer vallen': '1 crash at most' });
+      Object.assign(EN, { 'Drie levens, geen klok': 'Three lives, no clock',
+          'Raak: {0}. Levens: {1}': 'Hits: {0}. Lives: {1}' });
       let taal = 'en';
       try {
         if (localStorage.getItem('kiptaal') === 'nl') taal = 'nl'
@@ -3463,10 +3478,10 @@
           ['crash', 'Hij zei: ik kan met losse handen.', 'Dat klopte.', 'Zijn fiets kon het niet.']];
 
       // De modussen.
-      const MODE = ['Bingo-tour', 'Eindeloos', 'Race tegen opa', 'Salto-minuut', 'Chaos'];
-      const UITLEG = ['Breng oma op tijd naar de bingo. Sneller is meer sterren.',
+      const MODE = ['Bingo-tour', 'Eindeloos', 'Race tegen opa', 'Salto-show', 'Chaos'];
+      const UITLEG = ['Breng oma naar de bingo. Minder vallen is meer sterren.',
           'Hoe ver komt oma? Eén keer vallen en het is klaar.', 'Opa denkt dat hij sneller is. Opa heeft een wc.',
-          '60 seconden. Alleen salto’s tellen echt.', 'Alles gaat mis, en wel nu. Aura telt dubbel.'];
+          'Alleen salto’s tellen echt. Eén keer vallen en het is klaar.', 'Alles gaat mis, en wel nu. Aura telt dubbel.'];
 
       // De vier werelden: lucht, licht, kleur van de baan, de grond, het gras, de kuil en wat er staat.
       const WLD = [{ n: 'Woonwijk', hue: .058, sat: 1, lum: .65, li: [.72, .55], g: 18, t: ['#b3e03a', '#a3d229'],
@@ -4235,7 +4250,7 @@
             ad: ['Adblocker', [900, 2500, 6700],
             ['De helft minder reclame.', 'Bijna geen reclame meer, en geen banner.',
             'Nul reclame. Behalve deze tekst.']],
-            red: ['Tweede kans', [3000], ['Bij Eindeloos mag je je twee keer redden met een reclame.']],
+            red: ['Zachte landing', [3000], ['Na je reclame kun je 6 seconden niet botsen.']],
             lang: ['Superkracht XL', [1800], ['Superkrachten duren twee keer zo lang.']],
             klaver: ['Klavertje vier', [2200], ['Veel minder pech.']],
             ijs: ['IJspakje', [900], ['Minder gewiebel van de koorts.']],
@@ -4667,26 +4682,43 @@
             ['#kap', 'Kapsalon', 'kap', '#ffe9dc'], ['#gebit', 'Gebitapp', 'gebit', '#d5ef8e'],
             ['!m', 'Menu', 'munt', '#fff'], ['!t', 'English', 'kab', '#ffd9c2']];
 
-        // Minispelletjes op de teli: tik 15 seconden lang het goede plaatje aan.
+        // Minispelletjes op de teli: tik het goede plaatje aan, tot je drie levens op zijn.
         const MINI = { sus: ['Susapp: wie is sus?', 'sus', 'kip'], kap: ['Vang de kapsalon', 'kap', 'thee'],
             gebit: ['Vind het kunstgebit', 'gebit', 'opa'] };
         let miK = 'sus', miT = 0;
         const mini = () => {
           const [h, goed, fout] = MINI[miK], g = $('mini');
-          let raak = 0, over = 15, doel = -1;
-          clearInterval(miT);
+          let raak = 0, over = 3, doel = -1;
+          clearTimeout(miT);
           g.innerHTML = `<h2>${T(h)}</h2><p id="mist"></p><div class="vak">${`<button aria-label="${T('Vak')}"><canvas class="vid" width="120" height="120"></canvas></button>`.repeat(9)}</div><button id="mnog" hidden>${T('Nog een keer')}</button>`;
           const vak = [...g.querySelectorAll('.vak button')], tel = () => {
-            $('mist').textContent = over > 0 ? T('Raak: {0}. Nog {1} s.', raak, over)
+            $('mist').textContent = over > 0 ? T('Raak: {0}. Levens: {1}', raak, '♥'.repeat(over))
                 : T('Klaar! Raak: {0}. Verdiend: {1} munten.', raak, Math.floor(raak / 3))
           };
-          const leg = () => {
+          const mis = () => {
+            over--;
+            beep(140, .15);
+            if (over > 0) return tel();
+            clearTimeout(miT);
+            verdien(Math.floor(raak / 3));
+            $('mnog').hidden = false;
+            kies($('mnog'));
+            tel()
+          }, leg = () => {
             let n;
             do n = R(9);
             while (n === doel);
             doel = n;
             vak.forEach((b, i) => Object.assign(b.firstChild,
-                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }))
+                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }));
+
+            // Geen klok, maar het goede plaatje blijft wel steeds korter staan.
+            clearTimeout(miT);
+            miT = setTimeout(() => {
+              if (!doom || app !== 'mini' || !g.isConnected) return;
+              mis();
+              if (over > 0) leg()
+            }, Math.max(650, 2600 - raak * 60))
           };
           vak.forEach((b, i) => b.onclick = () => {
             if (over <= 0) return;
@@ -4694,27 +4726,12 @@
               raak++;
               beep(700, .08);
               leg()
-            } else {
-              over = Math.max(1, over - 1);
-              beep(140, .15)
-            }
+            } else return mis();
             tel()
           });
           $('mnog').onclick = mini;
           leg();
-          tel();
-          miT = setInterval(() => {
-            if (!doom || app !== 'mini') return clearInterval(miT);
-            over--;
-            if (over <= 0) {
-              clearInterval(miT);
-              over = 0;
-              verdien(Math.floor(raak / 3));
-              $('mnog').hidden = false;
-              kies($('mnog'))
-            }
-            tel()
-          }, 1000)
+          tel()
         };
 
         // Teksten van het hoofdmenu.
@@ -4777,9 +4794,9 @@
               rondes) + rij('', 'Keer gevallen', '', gesnapt) + rij('', 'Sterren', '', ster + ' / ' + LEVEL.length * 3)
               + rij('', 'Missies gehaald', '', mis + ' / ' + MIS.length) + '<p>' + T('Namaak. Draag in het echt gewoon een helm en doe geen salto’s.') + '</p>'
         };
-        const sterren = n => '★★★'.slice(0, n) + '☆☆☆'.slice(n), tijd = n => komma(n.toFixed(1).replace('.', ',')) + ' s';
+        const sterren = n => '★★★'.slice(0, n) + '☆☆☆'.slice(n);
         const levelLijst = () => '<h2>' + T(MODE[0]) + '</h2><ol class="top">' + LEVEL.map((l,
-            i) => `<li><span>${i+1}.</span><span>${T(l[0])}</span><small>${lv[i]?tijd(lv[i].t)+' '+sterren(lv[i].s):T(openLv(i)?'nog niet gehaald':'op slot')}</small></li>`).join('') + '</ol>';
+            i) => `<li><span>${i+1}.</span><span>${T(l[0])}</span><small>${lv[i]?sterren(lv[i].s):T(openLv(i)?'nog niet gehaald':'op slot')}</small></li>`).join('') + '</ol>';
         const tab = t => {
           if (app !== t && app !== 'home') vorig = app;
           app = t;
@@ -4787,7 +4804,7 @@
               'mini']) $(k).hidden = k !== t;
           $('gez').textContent = T({ home: 'Teli van oma', web: 'Kroom: zeer betrouwbaar',
               shop: 'Echt nepgeld', rit: 'Nog geen bingo', top10: 'Beste oma’s', code: 'Hacker Oma',
-              mini: '15 seconden' }[t] || '');
+              mini: 'Drie levens, geen klok' }[t] || '');
           if (t === 'home') home();
           if (t === 'mini') mini();
           if (t === 'web') surf(webnu);
@@ -6109,7 +6126,7 @@
           aura = 0;
           letter = 0;
           tel = { munt: 0, salto: 0, wheelie: 0, board: 0, ei: 0, bingo: 0, ver: 0, val: 0, klaar: 0, win: 0, hier: 0 };
-          redden = up.red ? 2 : 1;
+          redden = 1;
           speelbaar = 0;
           evN = mo === 4 ? 2 : 10;
           pcN = mo === 4 ? 3 : up.klaver ? 16 : 11;
@@ -6149,9 +6166,9 @@
           $('redja').focus({ preventScroll: true })
         };
 
-        // Na een val: bij Eindeloos is het klaar, anders ga je terug naar het vlaggetje.
+        // Na een val: bij Eindeloos, Salto-show en Chaos is het klaar, anders ga je terug naar het vlaggetje.
         const naCrash = () => {
-          if (mo === 1) {
+          if (mo !== 0 && mo !== 2) {
             if (bot.aan || redden < 1) return stop('val');
             redden--;
             return hulp(false)
@@ -6164,9 +6181,10 @@
         };
         const verder = goed => {
           keuze = false;
-          if (mo === 1) {
+          if (mo !== 0 && mo !== 2) {
             if (!goed) return stop('val');
             herstel();
+            if (up.red) inv = 6;
             return say('Je mag door. Oma heeft een pleister.', 'pw')
           }
           const v = goed && vlaggen.find(v => v.x > ik.cp.x + 1);
@@ -6179,17 +6197,16 @@
         };
         let uitslag = null, volgend = false;
 
-        // De ronde is klaar: oma is er, de tijd is om of ze ligt op de grond. Toon de eindscore.
+        // De ronde is klaar: oma is er of ze ligt op de grond. Toon de eindscore.
         const stop = hoe => {
-          const wasBot = bot.aan, m = Math.floor(D), wm = mo, wn = nl, duur = tt, gelukt = hoe === 'klaar' && mo === 0;
+          const wasBot = bot.aan, m = Math.floor(D), wm = mo, wn = nl, vallen = tel.val, gelukt = hoe === 'klaar' && mo === 0;
           let st = 0, oud = lv[nl], snelst = false;
           if (gelukt) {
-            const g = sterTijd();
-            st = tt <= g[1] ? 3 : tt <= g[0] ? 2 : 1;
+            st = sterVal(tel.val);
             aura += st * 500 * keer();
             if (!vals) {
-              snelst = !oud || tt < oud.t;
-              lv[nl] = { t: snelst ? +tt.toFixed(2) : oud.t, s: Math.max(st, oud ? oud.s : 0) };
+              snelst = !oud || oud.v === undefined || vallen < oud.v;
+              lv[nl] = { v: snelst ? vallen : oud.v, s: Math.max(st, oud ? oud.s : 0) };
               verdien(25 + 25 * Math.max(0, st - (oud ? oud.s : 0)))
             }
           }
@@ -6207,16 +6224,16 @@
           volgend = gelukt && nl < LEVEL.length - 1 && openLv(nl + 1);
           uitslag = () => {
             $('lijst').innerHTML = bord(5, nu, wm);
-            $('top').textContent = T({ klaar: 'Oma is bij de bingo!', tijd: 'De tijd is om!', val: 'Oma ligt op de grond',
+            $('top').textContent = T({ klaar: 'Oma is bij de bingo!', val: 'Oma ligt op de grond',
                 win: 'Gewonnen van opa!', mis: 'Opa was eerder!' }[hoe]);
             $('h').textContent = gelukt ? sterren(st) : T('Eindscore: {0}', s);
-            $('sub').textContent = T(gelukt ? ['Net op tijd. De koffie is koud.', 'Op tijd. Henk zit op jouw stoel.',
-                'Te vroeg. De bingo bestaat nog niet.'][st - 1] : hoe === 'win' ? 'Opa zegt dat zijn wc stuk was.'
+            $('sub').textContent = T(gelukt ? ['Ze is er. De scootmobiel ligt nog op zes plekken.', 'Ze is er. Henk zit op jouw stoel.',
+                'Geen krasje. Henk is nu bang voor oma.'][st - 1] : hoe === 'win' ? 'Opa zegt dat zijn wc stuk was.'
                 : hoe === 'mis' ? 'Opa gaat dit elke verjaardag vertellen.' : s < 700 ? 'De bingozaal is niet onder de indruk.'
                 : s < 2000 ? 'Niet slecht voor iemand met een nieuwe heup.' : s < 5000 ? 'Zelfs de fatbikes gaan nu voor jou opzij.'
                 : 'Jij bent nu burgemeester van Ohio.') + (wasBot ? ' ' + T('De bot is nu op.') : '');
-            $('feit').innerHTML = [...(gelukt ? [['Tijd', tijd(duur)], [snelst ? 'Nieuwe besttijd!' : 'Beste tijd', lv[wn] ? tijd(lv[wn].t) : '-'],
-                ['Drie sterren bij', tijd(sterTijd(wn)[1])]] : []), [nieuw ? 'Nieuw record!' : 'Record', nieuw ? s : eerst], ['Aura', s], ['Meters', m],
+            $('feit').innerHTML = [...(gelukt ? [['Gevallen', vallen + '×'], [snelst ? 'Minste keren ooit!' : 'Minste keren', lv[wn] && lv[wn].v !== undefined ? lv[wn].v + '×' : '-'],
+                ['Drie sterren bij', T('hooguit 1 keer vallen')]] : []), [nieuw ? 'Nieuw record!' : 'Record', nieuw ? s : eerst], ['Aura', s], ['Meters', m],
                 ['Munten gepakt', tel.munt], ['Salto’s', tel.salto], ['Gebit verloren', tel.val + '×'], ['Rang', T(rang)],
                 ['Letters van BINGO', letter + ' / 5'], ['Filmpjes gekeken', seen],
                 ['Daarvan onthouden', 0]].map(q => '<dt>' + T(q[0]) + '</dt><dd>' + q[1] + '</dd>').join('');
@@ -6230,9 +6247,8 @@
           kies($('go'))
         };
 
-        // Hoe snel je moet zijn voor twee en drie sterren hangt af van het level.
-        const STER = [26, 31, 32, 30, 36, 55, 42, 52, 58, 38, 54, 70].map(t => [Math.round(t * 1.7), t]);
-        const sterTijd = (i = nl) => STER[i] || [60, 40];
+        // Sterren gaan over vallen, niet over tijd.
+        const sterVal = n => n < 2 ? 3 : n < 6 ? 2 : 1;
 
 
         // Bot: speelt zelf. Te starten met de app Codeblok of met bot.start() in de console.
@@ -6344,7 +6360,6 @@
                 : T('Fout op regel {0}: oma snapt dit niet.', i + 1))
           }).join('\n')
         };
-        const WRD = { 31: 'dinsdag', 17: '67 s', 9: 'half acht' };
 
         // Munten, dozen, vlaggetjes en alles wat je ziet bewegen.
         const leef = d => {
@@ -6428,7 +6443,6 @@
               if (n > 0) {
                 tel.salto += n;
                 aura += (mo === 3 ? 300 : 150) * n * n * keer();
-                if (mo === 0) tt = Math.max(0, tt - .5 * n);
                 beep(1000, .25);
                 say(T(n > 1 ? pick(['{0} salto’s! Haar gebit draait nog.', '{0} salto’s. De huisarts belt straks.'])
                     : ik.som > 0 ? pick(['Salto achterover! Oma is 84.', 'Salto! De koffie zit er nog in.'])
@@ -6565,15 +6579,13 @@
             if (hit.t > 1.5 || hit.t > .45 && (vast_toets.gas || bot.aan)) naCrash();
             if (!on || keuze) return
           }
-          const loopt = mo > 2;
-          if (loopt) time -= raw;
           if (!hit && m.x > D) aura += (m.x - D) * keer() * (pw === 'dubbel' ? 2 : 1);
           D = Math.max(D, m.x);
-          const n = loopt ? Math.max(0, Math.ceil(time)) : mo === 1 ? Math.floor(D) : Math.floor(tt * 10) / 10, heet = voort(),
-              wat = loopt ? (60 - n) / 60 : finish ? Math.max(0, Math.min(1, m.x / finish)) : heet;
+          const n = mo ? Math.floor(D) + ' m' : T('Gevallen: {0}×', tel.val), heet = voort(),
+              wat = finish ? Math.max(0, Math.min(1, m.x / finish)) : heet;
           if (n !== lastN) {
             lastN = n;
-            $('t').textContent = ev === 'dinsdag' ? T('dinsdag') : loopt ? T(WRD[n] || n + ' s') : mo === 1 ? n + ' m' : tijd(tt);
+            $('t').textContent = ev === 'dinsdag' ? T('dinsdag') : n;
             $('tmp').textContent = komma((37 + heet * 5).toFixed(1).replace('.', ',')) + ' °C';
             $('koorts').style.opacity = heet * .4
           }
@@ -6583,7 +6595,6 @@
             lastH = h;
             say(T('Nieuwe hoed: {0}!', T(HAT[h])))
           }
-          if (loopt && time <= 0) return stop('tijd');
 
           // Vlaggetjes onthouden waar je bent. In de bingozaal remt oma vanzelf.
           if (!hit) for (const v of vlaggen) if (!v.aan && m.x > v.x && m.x < v.x + 12) {
@@ -6953,7 +6964,7 @@
 
         // Opnieuw vanaf het vlaggetje, met R.
         const zelf = () => {
-          if (kan() && mo !== 1 && !klaarT) crash('zelf')
+          if (kan() && (!mo || mo === 2) && !klaarT) crash('zelf')
         };
 
         // Besturing: gas, rem en leunen werken zolang je de toets vasthoudt.

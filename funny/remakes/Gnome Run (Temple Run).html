@@ -1716,7 +1716,7 @@
     <div id="sc"><b id="s">0</b>aura</div>
     <div id="th">
       <div id="tube"><i id="fill"></i></div>
-      <div id="lab"><span id="t">60 s</span><span id="tmp">37.0 °C</span></div>
+      <div id="lab"><span id="t">0 m</span><span id="tmp">37.0 °C</span></div>
     </div>
     <div id="gl"><b id="g">0</b>munten</div>
   </div>
@@ -1803,7 +1803,7 @@
   <div id="doom" hidden>
     <div id="tel" role="dialog" aria-label="Teli">
       <div class="stat">
-        <span id="klok">60 s</span>
+        <span id="klok">0 m</span>
         <span id="saldo"></span>
         <span class="bat"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18L1 6q11-9 22 0z"/></svg><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M4 0h4v2h3v18H1V2h3zM3 4v12h6V4z"/></svg>1%</span>
       </div>
@@ -3225,6 +3225,16 @@
           'Sla dit moment op in je hoofd. Je hoofd is vol.': 'Save this moment in your head. Your head is full.',
           'Je bent speler nummer 4 vandaag. Nummer 1 tot 3 huilen.': 'You are player number 4 today. Numbers 1 to 3 are crying.',
           'Tip: gebruik je handen.': 'Tip: use your hands.' });
+      Object.assign(EN, { 'De kabouter is ontsnapt!': 'The gnome escaped!',
+          'De uitgang is 1000 meter verderop. Draai mee met de bochten.': 'The exit is 1000 metres away. Turn with the corners.',
+          'Geen einde. Alleen ganzen.': 'No end. Just geese.',
+          'Je bent de tempel uit!': 'You made it out of the temple!',
+          'Jij bent de gans. Vang de kabouters voor ze ontsnappen. HONK.': 'You are the goose. Catch the gnomes before they escape. HONK.',
+          'Na je reclame kun je 6 seconden niet botsen.': 'After your ad you cannot crash for 6 seconds.',
+          'Nog {0} m': '{0} m left',
+          'Zachte landing': 'Soft landing' });
+      Object.assign(EN, { 'Drie levens, geen klok': 'Three lives, no clock',
+          'Raak: {0}. Levens: {1}': 'Hits: {0}. Lives: {1}' });
       let taal = 'en';
       try {
         if (localStorage.getItem('kiptaal') === 'nl') taal = 'nl'
@@ -3335,10 +3345,10 @@
           dir: [1, 0, 2, 1, -Math.PI / 2, 1.4], wc: [2, 0, 1.9, 1, -Math.PI / 2, 1.3] };
       const BREED = { stok: 1, frika: 1, bank: 1, waslijn: 1, balk: 1 };
 
-      // De modussen. Bij 1 is er geen tijd, bij 2 ben jij de gans en bij 3 gaat alles tegelijk mis.
+      // De modussen. Nergens loopt een klok. Bij 0 is er een uitgang op 1000 meter, bij 2 ben jij de gans en bij 3 gaat alles tegelijk mis.
       const MODE = ['Tempelrace', 'Eindeloos', 'Wees de gans', 'Chaos'];
-      const UITLEG = ['60 seconden. Draai mee met de bochten, anders val je.',
-          'Geen tijd, geen einde. Alleen ganzen.', 'Jij bent de gans. Vang de kabouters. HONK.',
+      const UITLEG = ['De uitgang is 1000 meter verderop. Draai mee met de bochten.',
+          'Geen einde. Alleen ganzen.', 'Jij bent de gans. Vang de kabouters voor ze ontsnappen. HONK.',
           'Alles gaat mis, en wel nu. Aura telt dubbel.'];
 
       // De drie werelden: lucht, licht, tegels, muur, rand, de diepte, en wat er staat.
@@ -4045,7 +4055,7 @@
             ad: ['Adblocker', [900, 2500, 6700],
             ['De helft minder reclame.', 'Bijna geen reclame meer, en geen banner.',
             'Nul reclame. Behalve deze tekst.']],
-            red: ['Tweede kans', [3000], ['Je mag je twee keer per ronde redden met een reclame.']],
+            red: ['Zachte landing', [3000], ['Na je reclame kun je 6 seconden niet botsen.']],
             lang: ['Superkracht XL', [1800], ['Superkrachten duren twee keer zo lang.']],
             klaver: ['Klavertje vier', [2200], ['Veel minder pech.']],
             ijs: ['IJspakje', [900], ['Minder gewiebel van de koorts.']],
@@ -4484,26 +4494,43 @@
             ['#kap', 'Kapsalon', 'kap', '#ffe9dc'], ['#honk', 'Honkapp', 'gans2', '#d5ef8e'],
             ['!m', 'Menu', 'munt', '#fff'], ['!t', 'English', 'kab', '#ffd9c2']];
 
-        // Minispelletjes op de teli: tik 15 seconden lang het goede plaatje aan.
+        // Minispelletjes op de teli: tik het goede plaatje aan, tot je drie levens op zijn.
         const MINI = { sus: ['Susapp: wie is sus?', 'sus', 'kip'], kap: ['Vang de kapsalon', 'kap', 'thee'],
             honk: ['Vang de gans', 'gans', 'kab'] };
         let miK = 'sus', miT = 0;
         const mini = () => {
           const [h, goed, fout] = MINI[miK], g = $('mini');
-          let raak = 0, over = 15, doel = -1;
-          clearInterval(miT);
+          let raak = 0, over = 3, doel = -1;
+          clearTimeout(miT);
           g.innerHTML = `<h2>${T(h)}</h2><p id="mist"></p><div class="vak">${`<button aria-label="${T('Vak')}"><canvas class="vid" width="120" height="120"></canvas></button>`.repeat(9)}</div><button id="mnog" hidden>${T('Nog een keer')}</button>`;
           const vak = [...g.querySelectorAll('.vak button')], tel = () => {
-            $('mist').textContent = over > 0 ? T('Raak: {0}. Nog {1} s.', raak, over)
+            $('mist').textContent = over > 0 ? T('Raak: {0}. Levens: {1}', raak, '♥'.repeat(over))
                 : T('Klaar! Raak: {0}. Verdiend: {1} munten.', raak, Math.floor(raak / 3))
           };
-          const leg = () => {
+          const mis = () => {
+            over--;
+            beep(140, .15);
+            if (over > 0) return tel();
+            clearTimeout(miT);
+            verdien(Math.floor(raak / 3));
+            $('mnog').hidden = false;
+            kies($('mnog'));
+            tel()
+          }, leg = () => {
             let n;
             do n = R(9);
             while (n === doel);
             doel = n;
             vak.forEach((b, i) => Object.assign(b.firstChild,
-                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }))
+                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }));
+
+            // Geen klok, maar het goede plaatje blijft wel steeds korter staan.
+            clearTimeout(miT);
+            miT = setTimeout(() => {
+              if (!doom || app !== 'mini' || !g.isConnected) return;
+              mis();
+              if (over > 0) leg()
+            }, Math.max(650, 2600 - raak * 60))
           };
           vak.forEach((b, i) => b.onclick = () => {
             if (over <= 0) return;
@@ -4511,27 +4538,12 @@
               raak++;
               beep(700, .08);
               leg()
-            } else {
-              over = Math.max(1, over - 1);
-              beep(140, .15)
-            }
+            } else return mis();
             tel()
           });
           $('mnog').onclick = mini;
           leg();
-          tel();
-          miT = setInterval(() => {
-            if (!doom || app !== 'mini') return clearInterval(miT);
-            over--;
-            if (over <= 0) {
-              clearInterval(miT);
-              over = 0;
-              verdien(Math.floor(raak / 3));
-              $('mnog').hidden = false;
-              kies($('mnog'))
-            }
-            tel()
-          }, 1000)
+          tel()
         };
 
         // Teksten van het hoofdmenu.
@@ -4601,7 +4613,7 @@
               'mini']) $(k).hidden = k !== t;
           $('gez').textContent = T({ home: 'Teli van Kabouter', web: 'Kroom: zeer betrouwbaar',
               shop: 'Echt nepgeld', rit: 'Honk of word gehonkt', top10: 'Beste kabouters', code: 'Hacker Kabouter',
-              mini: '15 seconden' }[t] || '');
+              mini: 'Drie levens, geen klok' }[t] || '');
           if (t === 'home') home();
           if (t === 'mini') mini();
           if (t === 'web') surf(webnu);
@@ -5282,8 +5294,7 @@
           n2 = maakSeg(nr = 2);
           leg1()
         };
-        const tempo = () => (12 + 8 * Math.min(1, tt / 55) + (mo === 1 ? Math.min(6, Math.max(0, tt - 55) / 20)
-            : 0)) * (pw === 'raket' ? 1.5 : pw === 'traag' ? .55 : 1) * (pc.kleef ? .8 : 1) * (ev === 'snel'
+        const tempo = () => (12 + 8 * Math.min(1, tt / 55) + Math.min(6, Math.max(0, tt - 55) / 20)) * (pw === 'raket' ? 1.5 : pw === 'traag' ? .55 : 1) * (pc.kleef ? .8 : 1) * (ev === 'snel'
             ? 1.25 : 1);
 
         // Zit er onder je voeten een gat, of ben je de bocht voorbij gelopen?
@@ -5301,7 +5312,7 @@
           beep(180, .12);
           if (rand || board > 0 || inv > 0) return;
           if (mo === 2) {
-            voor = Math.min(40, voor + 4);
+            voor += 4;
             return say('Au. De kabouter lacht je uit.', 'zz')
           }
           if (boos > 0) return crash('gans');
@@ -5489,7 +5500,7 @@
           $('ban').hidden = false
         };
 
-        // Een ronde van hooguit 60 seconden starten. De bot staat bij een nieuwe ronde altijd uit.
+        // Een ronde starten. Er is geen klok: je rent tot je botst, en één keer mag je verder na een reclame. De bot staat bij een nieuwe ronde altijd uit.
         const start = () => {
           menu = false;
           leeg();
@@ -5498,7 +5509,7 @@
           aura = 0;
           letter = 0;
           tel = { munt: 0, spring: 0, rol: 0, bocht: 0, vang: 0, board: 0, ei: 0, ohio: 0, ver: 0 };
-          redden = up.red ? 2 : 1;
+          redden = 1;
           speelbaar = 0;
           evN = mo === 3 ? 2 : 7;
           pcN = mo === 3 ? 3 : up.klaver ? 10 : 6;
@@ -5528,13 +5539,13 @@
         // Gebotst: je mag een reclame spelen om verder te rennen, of meteen naar de eindscore.
         const naCrash = () => {
 
-          // De gans gaat nooit af, maar de kabouter loopt wel een stuk uit.
-          if (mo === 2) {
-            voor = Math.min(40, voor + 8);
+          // De gans valt niet af door een botsing, maar de kabouter loopt uit. Is hij te ver weg, dan is hij ontsnapt.
+          if (mo === 2 && voor + 8 < 42 + tel.vang * 2) {
+            voor += 8;
             herstel();
             return inv = 1.5
           }
-          if (bot.aan || redden < 1 || time < 3) return stop('gans');
+          if (bot.aan || redden < 1) return stop('gans');
           redden--;
           keuze = true;
           $('msg').textContent = '';
@@ -5548,11 +5559,13 @@
           if (!goed) return stop('gans');
           keuze = false;
           herstel();
+          if (mo === 2) voor = 24;
+          if (up.red) inv = 6;
           say('Je mag door. De ganzen kijken nog reclame.', 'pw')
         };
         let uitslag = null;
 
-        // De ronde is klaar: de tijd is om of je bent gesnapt. Toon de eindscore.
+        // De ronde is klaar: je bent er of je bent gesnapt. Toon de eindscore.
         const stop = hoe => {
           const wasBot = bot.aan, s = Math.floor(aura), m = Math.floor(D),
               eerst = Math.max(0, ...top10.filter(q => q.k !== 'Bot of code' && (q.m | 0) === mo).map(q => q.s)),
@@ -5568,7 +5581,7 @@
           bewaar();
           uitslag = () => {
             $('lijst').innerHTML = bord(5, nu, wm);
-            $('top').textContent = T(hoe === 'gans' ? 'Gepakt door de ganzen!' : 'De tijd is om!');
+            $('top').textContent = T(hoe === 'uit' ? 'Je bent de tempel uit!' : wm === 2 ? 'De kabouter is ontsnapt!' : 'Gepakt door de ganzen!');
             $('h').textContent = T('Eindscore: {0}', s);
             $('sub').textContent = T(s < 700 ? 'De ganzen zijn niet onder de indruk.' : s < 2000
                 ? 'Niet slecht voor iemand zonder knieën.' : s < 5000
@@ -5690,7 +5703,7 @@
                 : T('Fout op regel {0}: de kabouter snapt dit niet.', i + 1))
           }).join('\n')
         };
-        const WRD = { 31: 'dinsdag', 17: '67 s', 9: 'half acht' };
+        const DOEL = 1000;
 
         // Een plek op het pad, d meter voor of achter je, ook als die om de hoek ligt.
         const plek = (d, dx) => {
@@ -5870,11 +5883,10 @@
             return
           }
           tt += raw;
-          if (mo !== 1) time -= raw;
-          const n = mo === 1 ? Math.floor(tt) : Math.max(0, Math.ceil(time)), heet = Math.min(1, tt / 60);
+          const n = Math.floor(D / 5) * 5, heet = mo ? Math.min(1, tt / 60) : Math.min(1, D / DOEL);
           if (n !== lastN) {
             lastN = n;
-            $('t').textContent = T(ev === 'dinsdag' ? 'dinsdag' : mo !== 1 && WRD[n] || n + ' s');
+            $('t').textContent = ev === 'dinsdag' ? T('dinsdag') : mo ? n + ' m' : T('Nog {0} m', Math.max(0, DOEL - n));
             $('tmp').textContent = komma((37 + heet * 5).toFixed(1).replace('.', ',')) + ' °C';
             $('fill').style.transform = 'scaleX(' + heet + ')';
             $('koorts').style.opacity = heet * .5;
@@ -5884,7 +5896,10 @@
               say(T('Nieuwe hoed: {0}!', T(HAT[h])))
             }
           }
-          if (time <= 0) return stop('tijd');
+          if (!mo && D >= DOEL) {
+            aura += 1500 * keer();
+            return stop('uit')
+          }
           muziek(raw);
 
           // Bescherming stopt nooit precies boven een gat.

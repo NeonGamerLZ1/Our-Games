@@ -471,6 +471,16 @@
       background: #ffc928;
       color: #22202e;
     }
+    #nog {
+      background: #7fd4ee;
+      border: 4px solid #22202e;
+      border-radius: 18px;
+      padding: 10px 12px;
+      font-size: 18px;
+    }
+    #nog[hidden] {
+      display: none;
+    }
     #hm {
       background: #fff;
       font-size: 20px;
@@ -834,9 +844,13 @@
       padding: 12px 10px;
       margin: 0 -22px;
       border-top: 4px solid #22202e;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
     }
     .slip #knop button {
       box-shadow: none;
+      font-size: 18px;
+      padding: 10px 8px;
     }
     @media (max-width:430px) {
       .slip #knop {
@@ -984,7 +998,7 @@
       #keus {
         flex-direction: row;
         justify-content: center;
-        max-width: 1000px;
+        max-width: 1240px;
       }
       .start .rij {
         margin: 0;
@@ -1598,7 +1612,7 @@
     <div id="sc"><b id="s">0</b>stappen</div>
     <div id="th">
       <div id="tube"><i id="fill"></i></div>
-      <div id="lab"><span id="t">60 s</span><span id="tmp">37,0 °C</span></div>
+      <div id="lab"><span id="t">0</span><span id="tmp">37,0 °C</span></div>
     </div>
     <div id="gl"><b id="g">0</b>munten</div>
   </div>
@@ -1653,6 +1667,11 @@
         <button id="m1" aria-label="Volgende modus">›</button>
       </div>
       <div class="rij">
+        <button id="l0" aria-label="Vorig level">‹</button>
+        <span id="lvn" aria-live="polite"></span>
+        <button id="l1" aria-label="Volgend level">›</button>
+      </div>
+      <div class="rij">
         <button id="s0" aria-label="Vorige skin">‹</button>
         <span id="skn" aria-live="polite">Gewone kip</span>
         <button id="s1" aria-label="Volgende skin">›</button>
@@ -1668,6 +1687,7 @@
     <div id="lijst"></div>
     <div id="knop">
       <button id="go">Rennen!</button>
+      <button id="nog" hidden>Opnieuw</button>
       <button id="win">Winkel</button>
       <button id="hm">Menu</button>
     </div>
@@ -1675,7 +1695,7 @@
   <div id="doom" hidden>
     <div id="tel" role="dialog" aria-label="Teli">
       <div class="stat">
-        <span id="klok">60 s</span>
+        <span id="klok">0</span>
         <span id="saldo">0 munten</span>
         <span class="bat"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M12 18L1 6q11-9 22 0z"/></svg><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M4 0h4v2h3v18H1V2h3zM3 4v12h6V4z"/></svg>1%</span>
       </div>
@@ -2956,6 +2976,117 @@
           'Sla dit moment op in je hoofd. Je hoofd is vol.': 'Save this moment in your head. Your head is full.',
           'Je bent speler nummer 4 vandaag. Nummer 1 tot 3 huilen.': 'You are player number 4 today. Numbers 1 to 3 are crying.',
           'Tip: gebruik je handen.': 'Tip: use your hands.' });
+      Object.assign(EN, { 'Drie levens, geen klok': 'Three lives, no clock',
+          'Raak: {0}. Levens: {1}': 'Hits: {0}. Lives: {1}' });
+      Object.assign(EN, { 'Aardrijkskunde': 'Geography',
+          'Alle lessen gehaald en niemand geraakt. Verdacht.': 'Made every class and hit nobody. Suspicious.',
+          'Alle lessen gehaald. Je haar zit nu anders.': 'Made every class. Your hair looks different now.',
+          'Alles blijkt Ohio te zijn': 'It turns out everything is Ohio',
+          'Alles uitgegeven aan een sok': 'Spent it all on one sock',
+          'Appel valt. Toets volgt.': 'Apple falls. Test follows.',
+          'Aula': 'Assembly hall',
+          'Bezemkast': 'Broom closet',
+          'Bibliotheek': 'Library',
+          'Biologie': 'Biology',
+          'Broek vergeten': 'Forgot your shorts',
+          'Dak': 'Roof',
+          'De grachten': 'The canals',
+          'De juf is naar Ohio': 'The teacher went to Ohio',
+          'De kikker geeft vandaag les': 'The frog is teaching today',
+          'De rustige stoep': 'The quiet pavement',
+          'De school in!': 'Enter the school!',
+          'De vloer is lava': 'The floor is lava',
+          'De wc-boulevard': 'Toilet Boulevard',
+          'De x is weer kwijt': 'The x is missing again',
+          'Dinsdag': 'Tuesday',
+          'Directeurslaan': 'Headteacher Lane',
+          'Dit was een paard, toch?': 'This was a horse, right?',
+          'Docent zit vast in een kluisje': 'Teacher is stuck in a locker',
+          'Door Ohio naar huis': 'Home through Ohio',
+          'Economie': 'Economics',
+          'Engels': 'English',
+          'Er is iemand sus': 'Somebody is sus',
+          'Ergens tegenaan': 'Bumped into things',
+          'Ergens tegenaan gelopen': 'Bumped into things',
+          'Fatbike-les': 'Fatbike class',
+          'Fatbike-snelweg': 'Fatbike Highway',
+          'Fietsenhok': 'Bike shed',
+          'Frikandelstraat': 'Hot Dog Street',
+          'Geschiedenis': 'History',
+          'Gym': 'PE',
+          'Gymzaal': 'Gym hall',
+          'Hartje Ohio': 'Downtown Ohio',
+          'Helm mee. Of een smoes.': 'Bring a helmet. Or an excuse.',
+          'Het gedicht rijmt op kaas': 'The poem rhymes with cheese',
+          'Het lokaal is kwijt': 'The classroom is missing',
+          'Het lokaal mist nu een muur': 'The room is missing a wall now',
+          'Informatica': 'Computing',
+          'Je at het practicum op': 'You ate the experiment',
+          'Je bent op school zonder één deuk. Zeldzaam.': 'You reached school without a single dent. Rare.',
+          'Je bent op school. Niet alles van jou is mee.': 'You reached school. Not all of you came along.',
+          'Kaas': 'Cheese',
+          'Kaasheuvel': 'Cheese Hill',
+          'Kantine': 'Canteen',
+          'Kapsalonplein': 'Loaded Fries Square',
+          'Laatste schooldag': 'Last day of school',
+          'Lerarenkamer': 'Staff room',
+          'Les {0} van {1}': 'Class {0} of {1}',
+          'Lessen gehaald': 'Classes made',
+          'Level {0}: {1}. Steek over naar school!': 'Level {0}: {1}. Cross over to school!',
+          'Lokaal {0}': 'Room {0}',
+          'Maandag': 'Monday',
+          'Majister: roosterwijziging! {0} is nu in {1}.': 'Majister: timetable change! {0} is now in {1}.',
+          'Mentoruur': 'Tutor hour',
+          'Met een griffel': 'With a gold star',
+          'Muziek': 'Music',
+          'Nablijven': 'Detention',
+          'Natuurkunde': 'Physics',
+          'Nederlands': 'Dutch',
+          'Net niet. Zoals altijd.': 'Almost. As always.',
+          'Niet proeven. Kees.': 'Do not taste it. Kees.',
+          'Niet wakker te krijgen': 'Could not be woken up',
+          'Nog een dinsdag': 'Another Tuesday',
+          'Nog een keer': 'Once more',
+          'Nog {0} naar school': '{0} steps to school',
+          'Omonguskunde': 'Omongus studies',
+          'Opnieuw': 'Again',
+          'Overstroming': 'Flood',
+          'Praat met een kluisje over je gevoel': 'Talk to a locker about your feelings',
+          'Projectweek': 'Project week',
+          'Punten': 'Points',
+          'Ren naar {0}': 'Run to {0}',
+          'Rooster: {0}': 'Timetable: {0}',
+          'Scheikunde': 'Chemistry',
+          'School': 'School',
+          'Slaapkunde': 'Sleep studies',
+          'Sst. Praktijkexamen.': 'Shh. Practical exam.',
+          'Teken een cirkel. Fout.': 'Draw a circle. Wrong.',
+          'Tekenen': 'Art',
+          'Terug naar de gang': 'Back to the hallway',
+          'Toetsweek': 'Exam week',
+          'Triangel, deel 4': 'Triangle, part 4',
+          'Uitval': 'Cancelled',
+          'Verplaatst naar dinsdag, zoals alles': 'Moved to Tuesday, like everything',
+          'Volgend Ohio-level': 'Next Ohio level',
+          'Volgend level': 'Next level',
+          'Volgende schooldag': 'Next school day',
+          'Voor het wegrennen': 'For running away',
+          'Voor één triangel': 'For one triangle',
+          'Vorig level': 'Previous level',
+          'Vrijdag, niemand let op': 'Friday, nobody cares',
+          'Vroeger was het ook al dinsdag': 'It was Tuesday back then too',
+          'WELKOM': 'WELCOME',
+          'Waarom je geen munten hebt': 'Why you have no coins',
+          'Wc beneden': 'Downstairs toilet',
+          'Wiskunde': 'Maths',
+          'Woensdag, gehaktdag': 'Wednesday, meatball day',
+          'Zet hem uit en weer aan': 'Turn it off and on again',
+          'je bent al te laat': 'you are late already',
+          'punten': 'points',
+          '{0} gehad. Nu {1}: {2}!': '{0} done. Now {1}: {2}!',
+          '{0}: {1} in {2}. Volg de pijl!': '{0}: {1} in {2}. Follow the arrow!',
+          '{0}: {1} stappen': '{0}: {1} steps',
+          '−5 punten': '−5 points' });
       let taal = 'en';
       try {
         if (localStorage.getItem('kiptaal') === 'nl') taal = 'nl'
@@ -3346,19 +3477,56 @@
           fl = Math.min(FILT.length - 1, +localStorage.getItem('kipfl') || 0)
         } catch {}
         const M = 44;
+        // Levels. Ohio: naam, lengte, verkeer, kans op water, snelheid en hoeveel banen er naast elkaar mogen.
+        const LEVO = [['De rustige stoep', 25, ['duo', 'fat', 'kaas'], .1, .75, 1], ['Frikandelstraat', 34, ['frik', 'frik', 'fat'], .15, .85, 2],
+            ['De grachten', 38, ['duo', 'kap'], .7, .85, 2], ['Kaasheuvel', 44, ['kaas', 'kaas', 'kaas', 'duo'], .2, 1.05, 3],
+            ['Kapsalonplein', 50, ['kap', 'kap', 'frik', 'duo'], .25, 1, 3], ['De wc-boulevard', 56, ['wc', 'wc', 'fat'], .3, 1.1, 3],
+            ['Fatbike-snelweg', 62, ['fat', 'fat', 'fat', 'duo'], .1, 1.3, 4], ['Overstroming', 64, ['wc', 'duo', 'frik'], .75, 1.2, 3],
+            ['Directeurslaan', 72, ['dir', 'dir', 'kap', 'wc'], .2, 1.3, 4], ['Hartje Ohio', 90, ROAD, .35, 1.35, 4]];
+
+        // School: naam, aantal lessen, kans op verkeer, snelheid, wat er in de gangen zit en of het rooster onderweg verandert.
+        const DAGEN = [['Maandag', 2, .4, .75, ['gang', 'trap', 'bank'], 0], ['Dinsdag', 2, .6, .85, ['gang', 'trap', 'lava', 'bank'], 0],
+            ['Nog een dinsdag', 3, .7, .9, ['gang', 'lava', 'stap', 'trap'], 0], ['Woensdag, gehaktdag', 3, .8, 1, ['gang', 'lava', 'stap', 'trap', 'bank'], 1],
+            ['De vloer is lava', 3, .5, .9, ['lava', 'stap'], 1], ['Toetsweek', 3, .9, 1.15, ['gang', 'bank', 'trap', 'stap'], 1],
+            ['Projectweek', 4, .9, 1.1, ['gang', 'lava', 'stap', 'stap', 'bank'], 1], ['Vrijdag, niemand let op', 4, 1, 1.25, ['gang', 'lava', 'stap', 'trap', 'bank'], 1],
+            ['Nablijven', 4, 1, 1.35, ['lava', 'stap', 'stap', 'trap'], 1], ['Laatste schooldag', 5, 1, 1.4, ['lava', 'stap', 'trap', 'bank'], 1]];
+
+        // Elk vak heeft zijn eigen lokaal. Elke dag zijn het andere vakken, dus je moet steeds ergens anders heen.
+        const VAKKEN = [['Geschiedenis', '2.14', 'Vroeger was het ook al dinsdag'], ['Wiskunde', '1.03', 'De x is weer kwijt'],
+            ['Gym', 'Gymzaal', 'Broek vergeten'], ['Biologie', '0.08', 'De kikker geeft vandaag les'],
+            ['Omonguskunde', 'Kantine', 'Er is iemand sus'], ['Scheikunde', '3.01', 'Niet proeven. Kees.'],
+            ['Aardrijkskunde', '2.09', 'Alles blijkt Ohio te zijn'], ['Nederlands', '0.12', 'Het gedicht rijmt op kaas'],
+            ['Muziek', 'Aula', 'Triangel, deel 4'], ['Kaas', '1.21', 'Met een griffel'],
+            ['Engels', '1.17', 'Six seven'], ['Tekenen', '3.10', 'Teken een cirkel. Fout.'],
+            ['Economie', '2.02', 'Waarom je geen munten hebt'], ['Fatbike-les', 'Fietsenhok', 'Helm mee. Of een smoes.'],
+            ['Natuurkunde', '3.07', 'Appel valt. Toets volgt.'], ['Mentoruur', '0.01', 'Praat met een kluisje over je gevoel'],
+            ['Informatica', '2.20', 'Zet hem uit en weer aan'], ['Slaapkunde', 'Bibliotheek', 'Sst. Praktijkexamen.']],
+            ANDERS = ['Bezemkast', 'Dak', 'Lerarenkamer', '4.04', 'Wc beneden', '0.00'],
+            UITVAL = ['Docent zit vast in een kluisje', 'Verplaatst naar dinsdag, zoals alles', 'Het lokaal is kwijt', 'De juf is naar Ohio'];
+        const rooster = d => Array.from({ length: DAGEN[d][1] }, (_, j) => [...VAKKEN[(d * 5 + j * 7) % VAKKEN.length]]);
+        let LV = [[], []], nv = [0, 0], ROOS = rooster(0), les = 0, lesD = 1, wijzig = false, punten = 0;
+        try {
+          const q = JSON.parse(localStorage.getItem('kiplevels')) || { };
+          LV = [0, 1].map(m => Array.isArray(q.s && q.s[m]) ? q.s[m].slice(0, 10) : []);
+          nv = [0, 1].map(m => Math.max(0, Math.min(9, (q.n || [])[m] | 0)))
+        } catch {}
+        const lvNaam = (m = mo, n = nv[m]) => T((m ? DAGEN : LEVO)[n][0]), lokaal = k => /\d/.test(k) ? T('Lokaal {0}', k) : T(k),
+            openLv = (m, n) => !n || !!LV[m][n - 1] || m === 1 && !!LV[0][n], ster = n => '★★★'.slice(0, n) + '☆☆☆'.slice(n),
+            nuLes = () => ROOS[Math.min(les, ROOS.length - 1)];
         let L = [], plan = [], p, cr = 0, cx = 0, on = false, time = 60, best = 0, hit = null, msgT = 0,
             ev = null, evT = 0, evN = 4, mg = 0, botsN = 0, roll = 0, big = 1, clock = 0, face = PI,
             last = performance.now(), ac = null;
 
         // De wereld maken: rij voor rij gras, weg of water.
         const gen = () => {
-          const r = L.length;
+          const r = L.length, [, , weg, nat, hard, breed] = LEVO[nv[0]];
           let l;
-          if (r < 4) l = { k: 'g', o: [[-4, 'boom'], [4, 'kab'], ...(r === 2 ? [[-3, 'x'], [-2, 'x']] : [])],
+          if (r >= END) l = { k: 'g', o: [] };
+          else if (r < 4) l = { k: 'g', o: [[-4, 'boom'], [4, 'kab'], ...(r === 2 ? [[-3, 'x'], [-2, 'x']] : [])],
               egg: r === 3 ? { x: 0 } : null };
           else {
             if (!plan.length) {
-              const w = Math.random() < .3, n = w ? 1 + R(2) : 1 + R(Math.min(4, 2 + Math.floor(r / 15)));
+              const w = Math.random() < nat, n = w ? 1 + R(2 + (nat > .5 ? 1 : 0)) : 1 + R(Math.min(breed, 2 + Math.floor(r / 10)));
               plan = [...Array(n).fill(w ? 'w' : 'r'), 'g', ...(R(3) ? [] : ['g'])]
             }
             const k = plan.shift(), prev = L[r - 1], dir = prev.v ? -Math.sign(prev.v) : pick([1, -1]);
@@ -3370,17 +3538,17 @@
               if (R(10) < (up.ei ? 9 : 5) && q !== a && q !== b) l.egg = { x: q }
             }
             else {
-              const type = k === 'w' ? pick(['pizza', 'tel']) : pick(ROAD), w = k === 'w' ? 1.9 : WID[type],
+              const type = k === 'w' ? pick(['pizza', 'tel']) : pick(weg), w = k === 'w' ? 1.9 : WID[type],
                   gap = k === 'w' ? 3.1 : w + 2.6 + Math.random() * 2;
               l = { k, type, w, n: Math.round(M / gap), off: Math.random() * 9,
-                  v: dir * (k === 'w' ? .7 + Math.random() * .6
+                  v: dir * (k === 'w' ? 1 + (hard - 1) * .5 : hard) * (k === 'w' ? .7 + Math.random() * .6
                   : 1.5 + Math.min(r * .025, 1.6) + Math.random()) }
             }
           }
-          if (l.k === 'g') for (let x = 5; x < 13; x++) for (const s of [-x, x]) if (R(5) > 1) l.o.push([s,
+          if (l.k === 'g' && (r <= END || r > END + 5)) for (let x = 5; x < 13; x++) for (const s of [-x, x]) if (R(5) > 1) l.o.push([s,
               'boom']);
           let bz = 0;
-          if (l.k === 'g' && r > 5 && R(5) < 3) {
+          if (l.k === 'g' && r > 5 && r < END - 1 && R(5) < 3) {
             bz = pick([-1, 1]);
             l.o = l.o.filter(o => Math.abs(o[0] * bz - 6) > 1.5)
           }
@@ -3392,6 +3560,7 @@
             b.scale.setScalar(1.25);
             l.grp.add(b)
           }
+          if (r === END + 1) l.grp.add(gevel);
           l.rs = Math.random();
           L.push(l)
         };
@@ -3466,8 +3635,22 @@
           p = { x, r, fx: x, fr: r, t: 1, by: basis(r, x) }
         };
 
-        // School-parkour: een doolhof met gangen naar alle kanten. Lokaal 2.14 ligt elke ronde ergens anders.
-        let END = 40;
+        // END is het aantal stappen tot het einde: de school in Ohio, het volgende lokaal in de school.
+        let END = LEVO[nv[0]][1];
+
+        // De school aan het eind van elk Ohio-level.
+        const gevel = new Mini3D.Group();
+        {
+          const g = [['b', '#f2d7a0', 0, 2.2, -1.5, 17, 4.6, 2], ['b', '#c81b5c', 0, 4.7, -1.5, 17.6, .5, 2.5], ['b', '#f2d7a0', 0, 5.5, -1.5, 6, 1.8, 1.8],
+              ['b', '#c81b5c', 0, 6.5, -1.5, 6.5, .3, 2.2], ['b', '#22202e', 0, 1.1, -.45, 2.8, 2.6, .12], ['b', '#5a2a12', 0, .9, -.4, 2.3, 2.2, .14],
+              ['b', '#e6d6b4', 0, .05, .1, 3.6, .14, 1.2], ['c', '#fff', 0, 5.6, -.55, .6, .1, 'z'], ['b', '#22202e', 0, 5.75, -.45, .07, .34, .05], ['b', '#22202e', .12, 5.6, -.45, .26, .07, .05]];
+          for (const x of [-7, -5, -3, 3, 5, 7]) for (const y of [1.2, 3.2]) g.push(['b', '#fff', x, y, -.46, 1.5, 1.3, .1], ['b', '#7fd4ee', x, y, -.42, 1.25, 1.05, .1],
+              ['b', '#fff', x, y, -.38, .08, 1.05, .08]);
+          const b = bordje('School', 'WELKOM', 'je bent al te laat');
+          b.position.set(0, 1.9, .35);
+          b.scale.setScalar(1.15);
+          gevel.add(mesh(geo(g)), b)
+        }
         const mens = (jas, haar,
             y = 0) => [...[.1,
             -.1].flatMap(z => [['b', '#3a4a6b', 0, .27 + y, z, .2, .44, .16],
@@ -3506,20 +3689,21 @@
         GEO.doel = geo([['b', '#ffc928', 0, .03, 0, 2.9, .06, 2.9], ['b', '#fff', 0, .065, 0, 2.3, .02, 2.3],
             ['b', '#c81b5c', 0, .08, 0, 1.7, .02, 1.7]]);
 
-        // Bord en roze lichtstraal boven lokaal 2.14, zodat je het van ver ziet.
+        // Bord en roze lichtstraal boven het lokaal van deze les, zodat je het van ver ziet.
         const deur = new Mini3D.Group();
+        let deurVerf;
         {
           const c = document.createElement('canvas');
           c.width = 512;
           c.height = 160;
           const g = c.getContext('2d'), plaat = new Mini3D.CanvasTexture(c);
-          verf.push(() => {
+          verf.push(deurVerf = () => {
             g.fillStyle = '#c81b5c';
             g.fillRect(0, 0, 512, 160);
             g.fillStyle = '#fff';
             g.textAlign = 'center';
             g.font = '900 96px "Arial Black",Arial';
-            g.fillText(T('Lokaal 2.14'), 256, 114, 480);
+            g.fillText(lokaal(nuLes()[1]), 256, 114, 480);
             plaat.nieuw()
           });
           const b = new Mini3D.Mesh(new Mini3D.BoxGeometry(4.4, 1.3, .2),
@@ -3555,7 +3739,34 @@
           }
           return rij
         };
+        // Kies een lokaal, ver genoeg weg, en tel de route ernaartoe. Dat gebeurt bij elke les opnieuw.
+        const naarLokaal = van => {
+          for (const c of Object.values(cel)) {
+            delete c.s;
+            delete c.d;
+            c.doel = false
+          }
+          const alle = afstand(van, 's').filter(c => c.x % 6 === 0 && c.r % 6 === 0
+              && c.s > 5).sort((a, b) => Math.abs(a.s - 30) - Math.abs(b.s - 30)),
+              goed = alle.filter(c => c.s >= 20 && c.s <= 42 && !c.druk), g = goed.length ? pick(goed) : alle[0];
+          for (let x = -1; x < 2; x++) for (let r = -1; r < 2; r++) {
+            const c = cel[(g.x + x) + ',' + (g.r + r)];
+            c.doel = true;
+            if (c.o) {
+              school.remove(c.m);
+              spul = spul.filter(q => q.m !== c.m);
+              c.o = null
+            }
+          }
+          lok = g;
+          afstand(g, 'd');
+          lesD = Math.max(1, van.d);
+          END = best + van.d;
+          deur.position.set(g.x, 0, -g.r);
+          deurVerf()
+        };
         const bouw = () => {
+          const [, , druk, hard, gangen] = DAGEN[nv[1]];
           school = new Mini3D.Group();
           cel = { };
           rijders = [];
@@ -3601,13 +3812,13 @@
             for (let n = -3; n < 4; n++) {
               const q = G(2 * n + 1, 2 * v);
               if (n < 3 && q && q.k === 'gang') continue;
-              if (n - a > 1 && Math.random() < .8) {
+              if (n - a > 1 && Math.random() < druk) {
                 const ks = [-1, 0, 1].sort(() => Math.random() - .5);
                 for (let i = 2 * a; i <= 2 * n; i++) G(i, 2 * v).druk = true;
                 for (let i = 0; i < (n - a > 2 ? 2 : 1); i++) {
                   const k = pick(['dir', 'kar', 'kar', 'loper', 'loper', 'kap']);
                   rijders.push({ k, as, w: WID[k], vast: 6 * v + ks[i], a: 6 * a - .5, b: 6 * n + .5,
-                      q: 6 * a + Math.random() * 6 * (n - a), d: pick([-1, 1]), v: 1.7 + Math.random() * 1.6,
+                      q: 6 * a + Math.random() * 6 * (n - a), d: pick([-1, 1]), v: (1.7 + Math.random() * 1.6) * hard,
                       e: 0, rem: 1, rs: Math.random() })
                 }
               }
@@ -3620,7 +3831,7 @@
           for (const q of Object.values(vak)) {
             const { i, j } = q, X = 3 * i, Z = -3 * j, langs = i % 2 !== 0;
             if (q.k === 'gang'
-                && !q.druk) q.k = pick(['gang', 'lava', 'lava', 'stap', 'stap', 'trap', 'bank']);
+                && !q.druk) q.k = pick(gangen);
             const k = q.k;
 
             // plek(s,c): s = stap in de looprichting, c = links of rechts in de gang
@@ -3758,24 +3969,8 @@
             school.add(w.m)
           }
 
-          // Stap 6: kies een lokaal, ver genoeg weg maar elke ronde een andere kant op.
-          const alle = afstand(cel['0,0'], 's').filter(c => c.x % 6 === 0 && c.r % 6 === 0
-              && c.s > 5).sort((a, b) => Math.abs(a.s - 35) - Math.abs(b.s - 35)),
-              goed = alle.filter(c => c.s >= 26 && c.s <= 44 && !V(c.x / 3, c.r / 3).druk), g = goed.length
-              ? pick(goed) : alle[0];
-          for (let x = -1; x < 2; x++) for (let r = -1; r < 2; r++) {
-            const c = cel[(g.x + x) + ',' + (g.r + r)];
-            c.doel = true;
-            if (c.o) {
-              school.remove(c.m);
-              spul = spul.filter(q => q.m !== c.m);
-              c.o = null
-            }
-          }
-          lok = g;
-          afstand(g, 'd');
-          END = cel['0,0'].d;
-          deur.position.set(g.x, 0, -g.r);
+          // Stap 6: het eerste lokaal van de dag.
+          naarLokaal(cel['0,0']);
           vloerM = mesh(geo(F), 0, 0, 0, false);
           muurM = mesh(geo(W));
           school.add(vloerM, muurM);
@@ -3842,13 +4037,27 @@
           })
         };
 
-        // Spelregels van de school: op tijd, aangereden of in de lava.
+        // Spelregels van de school: in het lokaal, aangereden of in de lava.
         const schoolRegels = d => {
           let c = hier(p.x, p.r);
           if (p.t === 1 && c.doel) {
-            best = END;
-            $('s').textContent = best;
-            return stop(true)
+            vooruit(END);
+            punt(10);
+            les++;
+            if (les >= ROOS.length) return stop(true);
+            if (pw === 'raket') pw = null;
+            naarLokaal(c);
+            beep(990, .3);
+            say(T('{0} gehad. Nu {1}: {2}!', T(ROOS[les - 1][0]), T(ROOS[les][0]), lokaal(ROOS[les][1])), 'al')
+          }
+
+          // Roosterwijziging: halverwege de tweede les hangt er ineens een ander lokaal in Majister.
+          if (wijzig && les === 1 && p.t === 1 && !c.lava && c.d < lesD * .55 && c.d > 3 && pw !== 'raket') {
+            wijzig = false;
+            ROOS[les][1] = pick(ANDERS);
+            naarLokaal(c);
+            beep(440, .4);
+            say(T('Majister: roosterwijziging! {0} is nu in {1}.', T(ROOS[les][0]), lokaal(ROOS[les][1])), 'al')
           }
           if (pw === 'raket') {
             pwT -= d;
@@ -3896,8 +4105,27 @@
             else p.x = p.fx = t.x + n
           } else if (pw !== 'zwem' && inv <= 0) boem('lava')
         };
+        const punt = n => {
+          punten = Math.max(0, punten + n);
+          $('s').textContent = punten
+        };
+
+        // Hoe ver je in dit level bent, van 0 tot 1. Er loopt geen klok: de koorts stijgt alleen als jij verder komt.
+        const voortgang = () => {
+          if (!mo) return Math.min(1, best / END);
+          const c = hier(p.x, p.r);
+          return Math.max(0, Math.min(1, (les + 1 - Math.min(1, (c && c.d !== undefined ? c.d : lesD) / lesD)) / ROOS.length))
+        };
         const wis = () => {
-          L.forEach(l => sc.remove(l.grp));
+          les = 0;
+          best = 0;
+          ROOS = rooster(nv[1]);
+          wijzig = !!DAGEN[nv[1]][5];
+          END = LEVO[nv[0]][1];
+          L.forEach(l => {
+            l.grp.remove(gevel);
+            sc.remove(l.grp)
+          });
           L = [];
           plan = [];
           gras.forEach(g => {
@@ -3934,6 +4162,48 @@
           v.connect(ac.destination);
           o.start();
           o.stop(ac.currentTime + d)
+        };
+
+        const toon = (f, d, s, v) => {
+          const o = ac.createOscillator(), g = ac.createGain();
+          o.type = s;
+          o.frequency.setValueAtTime(f, ac.currentTime);
+          g.gain.setValueAtTime(v, ac.currentTime);
+          g.gain.linearRampToValueAtTime(0, ac.currentTime + d);
+          o.connect(g);
+          g.connect(ac.destination);
+          o.start();
+          o.stop(ac.currentTime + d)
+        };
+        // De muziek verzint zichzelf: elk stuk van 8 maten krijgt nieuwe akkoorden en een nieuw wijsje,
+        // en na drie stukken komt het refrein terug. Zo hoor je niet steeds hetzelfde rondje.
+        const TOONLADDER = [0, 2, 4, 5, 7, 9, 11], AKKOORDEN = [[0, 4, 5, 3], [5, 3, 0, 4], [0, 5, 3, 4], [0, 3, 0, 4],
+            [1, 4, 0, 5], [3, 4, 2, 5], [0, 2, 3, 4], [5, 4, 3, 4]];
+        const wijsje = () => {
+          let h = pick([0, 2, 4]);
+          return Array.from({ length: 16 }, (_, i) => {
+            if (i % 4 && R(5) < 2) return null;
+            h = Math.max(-2, Math.min(9, h + pick([-2, -1, -1, 0, 1, 1, 2, 3, -3])));
+            return h
+          })
+        }, nieuwStuk = () => ({ akk: pick(AKKOORDEN), a: wijsje(), b: wijsje(), hoger: pick([0, 0, 2, 5, -3]), soort: R(4) });
+        let maatT = 0, maat = 0, liedje = null, refrein = null;
+        const muziek = d => {
+          if (!ac || (maatT -= d) > 0) return;
+          maatT = Math.max(0, maatT + .17);
+          const i = maat % 64, m = i >> 3, n = i % 8;
+          if (!i) {
+            const deel = maat / 64;
+            refrein = refrein || nieuwStuk();
+            liedje = deel % 4 === 3 ? refrein : nieuwStuk()
+          }
+          const L = liedje, akk = L.akk[m % 4], f = g => 262 * 2 ** ((TOONLADDER[(g % 7 + 7) % 7] + 12 * Math.floor(g / 7)
+              + L.hoger) / 12), w = (m >> 1) % 4 === 2 ? L.b : L.a, t = w[i % 16];
+          if (n % 2 === 0) toon(f(akk + (n === 4 ? 4 : 0)) / 2, .17 * 1.5, 'triangle', .09);
+          if (L.soort !== 1 && t !== null) toon(f(t + (i % 16 < 2 ? akk % 3 : 0)) * 2, .17 * 1.3, L.soort === 2 ? 'sine' : 'triangle', L.soort === 2 ? .05 : .035);
+          if (L.soort && n % 2) toon(f(akk + [0, 2, 4, 7][(n >> 1) % 4]) * 2, .17 * .7, 'square', .009);
+          if (n === 4) toon(1900, .03, 'square', .006);
+          maat++
         };
 
         // Teli en nepreclames: alles is verzonnen, er gaan geen links of gegevens naar buiten.
@@ -4179,6 +4449,7 @@
             localStorage.setItem('kipfl', fl);
             localStorage.setItem('kipfp', fp ? 1 : 0);
             localStorage.setItem('kipmo', mo);
+            localStorage.setItem('kiplevels', JSON.stringify({ s: LV, n: nv }));
             localStorage.setItem('kipaura', aura)
           } catch {}
         };
@@ -4544,25 +4815,42 @@
             ['shop', 'Winkel', 'tas', '#ffe08a'], ['top10', 'Top 10', 'ei', '#d5ef8e'],
             ['code', 'Codeblok', 'loper', '#c9f0df'], ['!t', 'English', 'kab', '#ffd9c2']];
 
-        // Minispelletjes op de teli: tik 15 seconden lang het goede plaatje aan.
+        // Minispelletjes op de teli: tik het goede plaatje aan, tot je drie levens op zijn.
         const MINI = { sus: ['Susapp: wie is sus?', 'sus', 'kip'], kap: ['Vang de kapsalon', 'kap', 'thee'] };
         let miK = 'sus', miT = 0;
         const mini = () => {
           const [h, goed, fout] = MINI[miK], g = $('mini');
-          let raak = 0, over = 15, doel = -1;
-          clearInterval(miT);
+          let raak = 0, over = 3, doel = -1;
+          clearTimeout(miT);
           g.innerHTML = `<h2>${T(h)}</h2><p id="mist"></p><div class="vak">${`<button aria-label="${T('Vak')}"><canvas class="vid" width="120" height="120"></canvas></button>`.repeat(9)}</div><button id="mnog" hidden>${T('Nog een keer')}</button>`;
           const vak = [...g.querySelectorAll('.vak button')], tel = () => {
-            $('mist').textContent = over > 0 ? T('Raak: {0}. Nog {1} s.', raak, over)
+            $('mist').textContent = over > 0 ? T('Raak: {0}. Levens: {1}', raak, '♥'.repeat(over))
                 : T('Klaar! Raak: {0}. Verdiend: {1} munten.', raak, Math.floor(raak / 3))
           };
-          const leg = () => {
+          const mis = () => {
+            over--;
+            beep(140, .15);
+            if (over > 0) return tel();
+            clearTimeout(miT);
+            verdien(Math.floor(raak / 3));
+            $('mnog').hidden = false;
+            kies($('mnog'));
+            tel()
+          }, leg = () => {
             let n;
             do n = R(9);
             while (n === doel);
             doel = n;
             vak.forEach((b, i) => Object.assign(b.firstChild,
-                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }))
+                { k: i === doel ? goed : fout, m: -1, o: 0, ok: 0 }));
+
+            // Geen klok, maar het goede plaatje blijft wel steeds korter staan.
+            clearTimeout(miT);
+            miT = setTimeout(() => {
+              if (!doom || app !== 'mini' || !g.isConnected) return;
+              mis();
+              if (over > 0) leg()
+            }, Math.max(650, 2600 - raak * 60))
           };
           vak.forEach((b, i) => b.onclick = () => {
             if (over <= 0) return;
@@ -4570,27 +4858,12 @@
               raak++;
               beep(700, .08);
               leg()
-            } else {
-              over = Math.max(1, over - 1);
-              beep(140, .15)
-            }
+            } else return mis();
             tel()
           });
           $('mnog').onclick = mini;
           leg();
-          tel();
-          miT = setInterval(() => {
-            if (!doom || app !== 'mini') return clearInterval(miT);
-            over--;
-            if (over <= 0) {
-              clearInterval(miT);
-              over = 0;
-              verdien(Math.floor(raak / 3));
-              $('mnog').hidden = false;
-              kies($('mnog'))
-            }
-            tel()
-          }, 1000)
+          tel()
         };
 
         // Teksten van het hoofdmenu.
@@ -4598,7 +4871,8 @@
           $('top').textContent = T('Vertrouw niemand. Zeker fatbikes niet.');
           $('h').textContent = T('Kip in Ohio');
           $('sub').textContent = T('Alles kan met de pijltjes of met vegen. In een menu: ↑↓ = kiezen, → = drukken, ← = terug.');
-          $('go').textContent = T('Rennen!')
+          $('go').textContent = T('Rennen!');
+          $('nog').hidden = true
         };
 
         // Terug naar het hoofdmenu, ook midden in een ronde.
@@ -4648,21 +4922,22 @@
 
         // Majister: rooster, cijfers en absenties.
         const majister = () => {
-          $('maj').innerHTML = '<h2>Majister</h2><p>' + T('Namaak, dus je hoeft niet in te loggen.') + '</p>' + [[1,
-              'Wiskunde', 'Uitval. Docent zit vast in een kluisje', '1.03'],
-              [2, 'Nederlands', 'Verplaatst naar dinsdag, zoals alles', '0.12'],
-              [3, 'Geschiedenis', 'Begint over 60 seconden', '2.14'],
-              [4, 'Gym', 'Broek vergeten', 'Gymzaal'],
-              [5, 'Omonguskunde', 'Er is iemand sus',
-              'Kantine']].map(x => `<div class="les${x[0]===3?' nu':''}"><span>${x[0]}</span><span>${T(x[1])}<small>${T(x[2])}</small></span><span>${T(x[3])}</span></div>`).join('') + '<button id="ren">' + T('Ren naar lokaal 2.14') + '</button><h2>' + T('Cijfers') + '</h2>' + [['Wiskunde',
-              '5,4', 'Net niet. Zoals altijd.'], ['Engels', '6,7', 'Six seven'],
-              ['Gym', '9,1', 'Voor het wegrennen'],
-              ['Kaas', '10',
-              'Met een griffel']].map(x => `<div class="les"><span></span><span>${T(x[0])}<small>${T(x[2])}</small></span><span>${komma(x[1])}</span></div>`).join('') + `<h2>${T('Absenties')}</h2>` + [['Te laat',
-              laat],
-              ['Op tijd',
-              optijd]].map(x => `<div class="les"><span></span><span>${T(x[0])}</span><span>${T('{0} keer',x[1])}</span></div>`).join('');
-          $('ren').onclick = () => speel(1)
+          // Elke schooldag heeft een eigen rooster, en de les van nu loopt mee terwijl je speelt.
+          const bezig = on && mo, d = nv[1], R0 = bezig ? ROOS : rooster(d), nu = bezig ? les : 0, rijen = [],
+              CIJFERS = [['Wiskunde', '5,4', 'Net niet. Zoals altijd.'], ['Engels', '6,7', 'Six seven'], ['Gym', '9,1', 'Voor het wegrennen'],
+              ['Kaas', '10', 'Met een griffel'], ['Biologie', '4,0', 'Je at het practicum op'], ['Muziek', '8,2', 'Voor één triangel'],
+              ['Scheikunde', '3,1', 'Het lokaal mist nu een muur'], ['Slaapkunde', '9,9', 'Niet wakker te krijgen'],
+              ['Economie', '1,5', 'Alles uitgegeven aan een sok'], ['Tekenen', '7,0', 'Dit was een paard, toch?']];
+          R0.forEach((x, i) => {
+            rijen.push([i < nu ? '✓' : i + 1, x[0], x[2], x[1], i === nu]);
+            if ((d + i * 3) % 4 < 2) rijen.push(['–', VAKKEN[(d * 5 + i * 7 + 3) % VAKKEN.length][0], UITVAL[(d + i) % 4], '', false])
+          });
+          $('maj').innerHTML = '<h2>Majister</h2><p>' + T('Namaak, dus je hoeft niet in te loggen.') + '</p><h2>' + T('Rooster: {0}', lvNaam(1)) + '</h2>'
+              + rijen.map(x => `<div class="les${x[4]?' nu':''}"><span>${x[0]}</span><span>${T(x[1])}<small>${T(x[2])}</small></span><span>${x[3]?/\d/.test(x[3])?x[3]:T(x[3]):T('Uitval')}</span></div>`).join('')
+              + '<button id="ren">' + (bezig ? T('Terug naar de gang') : T('Ren naar {0}', lokaal(R0[0][1]))) + '</button><h2>' + T('Cijfers') + '</h2>'
+              + [0, 1, 2, 3].map(i => CIJFERS[(d * 3 + i) % CIJFERS.length]).map(x => `<div class="les"><span></span><span>${T(x[0])}<small>${T(x[2])}</small></span><span>${komma(x[1])}</span></div>`).join('')
+              + `<h2>${T('Absenties')}</h2>` + [['Ergens tegenaan gelopen', laat], ['Lessen gehaald', optijd]].map(x => `<div class="les"><span></span><span>${T(x[0])}</span><span>${T('{0} keer',x[1])}</span></div>`).join('');
+          $('ren').onclick = () => bezig ? close() : speel(1)
         };
         const tab = t => {
           if (app !== t && app !== 'home') vorig = app;
@@ -4671,7 +4946,7 @@
               'mini']) $(k).hidden = k !== t;
           $('gez').textContent = T({ home: 'Teli van Kip', web: 'Kroom: zeer betrouwbaar',
               shop: 'Echt nepgeld', maj: 'Je les begint nu', top10: 'Beste kippen', code: 'Hacker Kip',
-              mini: '15 seconden' }[t] || '');
+              mini: 'Drie levens, geen klok' }[t] || '');
           if (t === 'home') home();
           if (t === 'mini') mini();
           if (t === 'web') surf(webnu);
@@ -5155,7 +5430,7 @@
           const oud = best, b = Math.floor(best / 10), h = Math.floor(v / 10);
           verdien(v - best);
           best = v;
-          $('s').textContent = best;
+          punt(v - oud);
           if (!calm) $('s').animate([{ transform: 'scale(1.3)' }, { transform: 'none' }], 140);
           if (!mo
               && v % 15 === 0) say(T('Je verlaat Ohio. Welkom in {0}.',
@@ -5177,6 +5452,7 @@
             school.remove(c.ei);
             c.ei = null;
             verdien(5);
+            punt(5);
             kracht(pick(Object.keys(PW)))
           }
         };
@@ -5226,6 +5502,7 @@
             l.grp.remove(l.egg.m);
             l.egg = null;
             verdien(5);
+            punt(5);
             kracht(pick(Object.keys(PW)))
           }
         };
@@ -5324,8 +5601,9 @@
           }
           hit = { t: 0, vx, vr };
           botsN++;
+          punt(-5);
           geefAura(k === 'kaas' ? -1000 : -500);
-          say(pick(MENS[k] && Math.random() < rsp ? EER.sorry : MSG[k]));
+          say(T(pick(MENS[k] && Math.random() < rsp ? EER.sorry : MSG[k])) + ' ' + T('−5 punten'));
           beep(200, .4)
         };
         const leeg = () => {
@@ -5353,14 +5631,16 @@
           $('ban').hidden = false
         };
         const scTekst = () => {
-          $('sc').lastChild.textContent = mo && on ? T('van {0}', END) : T('stappen')
+          $('sc').lastChild.textContent = T('punten')
         };
 
-        // Een ronde van 60 seconden starten. De bot staat bij een nieuwe ronde altijd uit.
+        // Een level starten. Er is geen klok. De bot staat bij een nieuwe ronde altijd uit.
         const start = () => {
           leeg();
           wis();
           time = 60;
+          punten = 0;
+          klaarLv = null;
           face = yaw = 0;
           inv = 0;
           evN = 4;
@@ -5385,20 +5665,35 @@
           on = true;
           scTekst();
           if (up.raket) kracht('raket');
-          else if (mo) say(fp ? 'Links en rechts = draaien. Volg de pijl!' : 'Volg de pijl naar lokaal 2.14!',
-              'pw')
+          else say(mo ? T('{0}: {1} in {2}. Volg de pijl!', lvNaam(), T(ROOS[0][0]), lokaal(ROOS[0][1]))
+              : T('Level {0}: {1}. Steek over naar school!', nv[0] + 1, lvNaam()), 'pw')
         };
-        let uitslag = null;
+        let uitslag = null, klaarLv = null;
 
-        // De tijd is om: stop en toon de eindscore.
+        // Naar een ander level: Ohio brengt je naar school, en na school loop je door Ohio weer naar huis.
+        const naarLv = (m, n) => {
+          mo = m;
+          nv[m] = Math.min(9, n);
+          zet();
+          start()
+        };
+
+        // Het level is klaar: stop en toon de eindscore.
         const stop = win => {
           const wasBot = bot.aan;
           on = bot.aan = false;
           close();
           leeg();
           face = PI;
-          const rk = mo ? 'kipschool' : 'kip', weg = END - best, over = Math.ceil(time);
-          if (win) best += 2 * over;
+          const wm = mo, n = nv[mo], st = botsN < 1 ? 3 : botsN < 4 ? 2 : 1, oudSt = LV[mo][n] || 0, rk = mo ? 'kipschool' : 'kip';
+          if (win) punten += st * 10;
+          best = punten;
+          if (win && !vals) {
+            LV[mo][n] = Math.max(st, oudSt);
+            verdien(10 + 20 * Math.max(0, st - oudSt))
+          }
+          klaarLv = win ? { m: mo, n } : null;
+          bewaar();
           let old = 0;
           try {
             old = +localStorage.getItem(rk) || 0;
@@ -5407,8 +5702,8 @@
           if (win) geefAura(1000);
           const da = aura - aura0;
           if (mo) {
-            if (win) optijd++;
-            else laat++;
+            if (win) optijd += ROOS.length;
+            laat += botsN;
             try {
               localStorage.setItem('kiplaat', JSON.stringify([laat, optijd]))
             } catch {}
@@ -5423,21 +5718,20 @@
           } catch {}
           uitslag = () => {
             $('lijst').innerHTML = bord(5, nu, mo);
-            $('top').textContent = T(win ? 'Op tijd!' : 'De tijd is om!');
-            $('h').textContent = T('Eindscore: {0}', best);
-            $('sub').textContent = win ? T('Je haalde lokaal 2.14 met {0} s over. De les valt uit.', over)
-                : mo ? T('Nog {0} stappen naar lokaal 2.14. Haal maar een briefje.', weg)
-                : T(best < 10 ? 'Je krijgt een te-laat-briefje.' : best < 25
-                ? 'Niet slecht voor iemand zonder knieën.' : best < 45
-                ? 'Zelfs de fatbikes stoppen nu voor jou.' : 'Jij bent nu burgemeester van Ohio.');
+            $('top').textContent = lvNaam(wm, n);
+            $('h').textContent = ster(st);
+            $('sub').textContent = T(wm ? st > 2 ? 'Alle lessen gehaald en niemand geraakt. Verdacht.' : 'Alle lessen gehaald. Je haar zit nu anders.'
+                : st > 2 ? 'Je bent op school zonder één deuk. Zeldzaam.' : 'Je bent op school. Niet alles van jou is mee.');
             if (wasBot) $('sub').textContent += ' ' + T('De bot is nu op.');
-            $('feit').innerHTML = [[best > old && !vals ? 'Nieuw record!' : 'Record', vals ? old
+            $('feit').innerHTML = [['Punten', best], ['Ergens tegenaan', botsN + '×'], [best > old && !vals ? 'Nieuw record!' : 'Record', vals ? old
                 : Math.max(best, old)],
                 ['Aura', getal(aura) + ' (' + (da < 0 ? '−' : '+') + getal(Math.abs(da)) + ')'],
                 ['Rang', T(RANG[rg][2])], ['Respect', Math.round(rsp * 100) + '%'],
                 ['Ohio-gehalte', 100 + best + '%'], ['Munten', geld], ['Filmpjes gekeken', seen],
                 ['Daarvan onthouden', 0]].map(x => '<dt>' + T(x[0]) + '</dt><dd>' + x[1] + '</dd>').join('');
-            $('go').textContent = T('Opnieuw')
+            $('go').textContent = T(wm ? n < 9 ? 'Door Ohio naar huis' : 'Nog een keer' : 'De school in!');
+            $('nog').hidden = false;
+            $('nog').textContent = T(n > 8 ? 'Opnieuw' : wm ? 'Volgende schooldag' : 'Volgend Ohio-level')
           };
           uitslag();
           $('panel').className = 'slip';
@@ -5459,7 +5753,7 @@
           bot.op = bot.aan = vals = true;
           botT = .4;
           bot.ver = 0;
-          bot.sinds = time;
+          bot.sinds = clock;
           return T('Bot aan voor deze ronde. Daarna is hij op.')
         }, stop() {
           if (!bot.aan) return T('De bot staat al uit.');
@@ -5492,9 +5786,9 @@
           // Komt de bot een seconde niet verder, dan neemt hij meer risico. Na 4 seconden zoekt hij een andere weg.
           if (best > bot.ver || !bot.ver) {
             bot.ver = best;
-            bot.sinds = time
+            bot.sinds = clock
           }
-          const wacht = bot.sinds - time, durf = wacht > 1, vast = wacht > 4;
+          const wacht = clock - bot.sinds, durf = wacht > 1, vast = wacht > 4;
           const ht = pc.gum ? .34 : pc.zwaar ? .24 : ev === 'maan' ? .4 : up.poot ? .1 : .14, x = p.x,
               l = lane(p.r), n = lane(p.r + 1);
           const vrij = (r, x, t) => {
@@ -5518,7 +5812,7 @@
           }
           if (vrij(p.r + 1, x, ht + (durf ? .05 : .22))) return hop(0, 1);
           if (vast && n.k === 'g') {
-            const q = Math.floor(time / 1.5) % 2 ? 1 : -1;
+            const q = Math.floor(clock / 1.5) % 2 ? 1 : -1;
             if (kan(q)) return zij(q);
             if (kan(-q)) return zij(-q)
           }
@@ -5572,12 +5866,12 @@
                 : T('Fout op regel {0}: de kip snapt dit niet.', i + 1))
           }).join('\n')
         };
-        const WRD = { 31: 'dinsdag', 17: '67 s', 9: 'half acht' };
 
         // Spelregels: dit draait bij elk beeldje.
         const step = raw => {
           const d = stil() ? 0 : Math.min(raw, .05);
           clock += d;
+          if (on && !hit && d) muziek(d);
           if (mo) schoolLeeft(d);
           else lane(Math.ceil(cr) + 26);
           L.forEach((l, r) => {
@@ -5653,16 +5947,15 @@
             dr.visible = false
           }
           if (!on) return;
-          time -= raw;
-          const n = Math.max(0, Math.ceil(time));
-          if (n !== lastN) {
-            lastN = n;
-            $('t').textContent = ev === 'dinsdag' ? T('dinsdag') : T(WRD[n] || n + ' s');
+          time = 60 * (1 - voortgang());
+          const n = Math.ceil(time), nog = mo ? (hier(p.x, p.r) || { }).d : END - best, lt = ev + '|' + n + '|' + nog + '|' + les;
+          if (lt !== lastN) {
+            lastN = lt;
+            $('t').textContent = ev === 'dinsdag' ? T('dinsdag') : mo ? T('Les {0} van {1}', les + 1, ROOS.length) : T('Nog {0} naar school', Math.max(0, nog));
             $('tmp').textContent = komma((42 - n / 12).toFixed(1).replace('.', ',')) + ' °C';
             $('fill').style.transform = 'scaleX(' + (1 - n / 60) + ')';
             $('koorts').style.opacity = (1 - n / 60) * .5
           }
-          if (time <= 0) return stop();
           if (doom) {
             $('klok').textContent = $('t').textContent;
             if (!bot.aan) return
@@ -5763,6 +6056,7 @@
             return
           }
           if (mo) return schoolRegels(d);
+          if (p.t === 1 && p.r >= END) return stop(true);
           const l = lane(p.r);
           if (pw === 'raket') {
             pwT -= d;
@@ -5933,7 +6227,7 @@
           $('wijs').hidden = !(mo && on);
           if (mo && on) {
             const c = hier(p.x, p.r), h = Math.atan2(deur.position.x - kx, kz - deur.position.z) + yaw * fpv,
-                t = T('Lokaal 2.14: {0} stappen', c && c.d !== undefined ? c.d : '?');
+                t = T('{0}: {1} stappen', lokaal(nuLes()[1]), c && c.d !== undefined ? c.d : '?');
             $('wijp').style.transform = 'rotate(' + h + 'rad)';
             if ($('wijt').textContent !== t) $('wijt').textContent = t
           }
@@ -5952,6 +6246,7 @@
         };
         const zet = () => {
           $('mon').textContent = T('Modus: {0}', mo ? 'school' : 'Ohio');
+          $('lvn').textContent = (nv[mo] + 1) + '. ' + lvNaam() + (LV[mo][nv[mo]] ? ' ' + ster(LV[mo][nv[mo]]) : '');
           $('skn').textContent = T(SKIN[sk][0]);
           $('fln').textContent = 'Filter: ' + T(FILT[fl]);
           U.uM.value = fl;
@@ -6101,7 +6396,28 @@
           else if (Math.abs(x) > Math.abs(y)) hop(Math.sign(x), 0);
           else hop(0, -Math.sign(y))
         });
-        $('go').onclick = start;
+        $('go').onclick = () => {
+          const k = klaarLv;
+          if (menu || !k) return start();
+          if (k.m) naarLv(k.n < 9 ? 0 : 1, k.n < 9 ? k.n + 1 : 9);
+          else naarLv(1, k.n)
+        };
+        $('nog').onclick = () => {
+          const k = klaarLv;
+          if (!k) return start();
+          naarLv(k.m, k.n < 9 ? k.n + 1 : 9)
+        };
+        const anderLv = q => {
+          let n = nv[mo];
+          do n = (n + q + 10) % 10;
+          while (!openLv(mo, n));
+          nv[mo] = n;
+          wis();
+          zet();
+          if (menu) menuTekst()
+        };
+        $('l0').onclick = () => anderLv(-1);
+        $('l1').onclick = () => anderLv(1);
         $('snd').onclick = () => {
           if (ac) {
             ac.close();

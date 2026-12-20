@@ -312,7 +312,7 @@ const UI = {
   story: ['Story', 'Verhaal'], side: ['Side jobs', 'Bijklussen'], start: ['Start', 'Start'], replay: ['Replay', 'Opnieuw'], locked: ['Locked', 'Op slot'],
   best: ['Best time', 'Beste tijd'], reward: ['Reward', 'Beloning'], cancel: ['Cancel current job', 'Stop huidige opdracht'],
   buy: ['Buy', 'Koop'], equip: ['Use', 'Gebruik'], equipped: ['In use', 'In gebruik'], owned: ['Owned', 'Gekocht'], deliver: ['Deliver to me', 'Breng naar mij'],
-  jobsBusy: ['Running now', 'Nu bezig'], follow: ['Follow', 'Volg'], stop: ['Stop', 'Stop'], following: ['Following', 'Volg je nu'], multiTip: ['You can do 3 jobs at once. Press T (or tap the job at the top) to follow another one. The clock of the others runs at half speed.', 'Je kunt 3 klussen tegelijk doen. Druk op T (of tik op de klus bovenin) om een andere te volgen. De klok van de andere loopt half zo snel.'],
+  jobsBusy: ['Running now', 'Nu bezig'], follow: ['Follow', 'Volg'], stop: ['Stop', 'Stop'], following: ['Following', 'Volg je nu'], multiTip: ['You can do 3 jobs at once. Press T (or tap the job at the top) to follow another one.', 'Je kunt 3 klussen tegelijk doen. Druk op T (of tik op de klus bovenin) om een andere te volgen.'],
   jobsFull: ['You already have 3 jobs. Finish one first.', 'Je hebt al 3 klussen. Maak er eerst een af.'],
   wrecked: ['IT BROKE!', 'KAPOT!'], wreckedSub: ['Get out and have it fixed', 'Stap uit en laat hem maken'], pWreck: ['E: get out, it is broken', 'E: uitstappen, hij is kapot'], pGerrit: ['E: call Gerrit to fix it (€60)', 'E: laat Gerrit hem maken (€60)'], pKick: ['E: kick it until it works (free)', 'E: schop tot hij het doet (gratis)'],
   fix: ['Repair this car', 'Repareer deze auto'], fixDesc: ['Dents out, wheels on', 'Deuken eruit, wielen eraan'], mapHint: ['👆 Tap the map or a shop to get a route · drag and zoom', '👆 Tik op de kaart of een winkel voor een route · slepen en zoomen'], yourSpot: ['Your pin', 'Jouw speld'], pSprayName: ['Spray shop', 'Spuiterij'], mallName: ['MegaMall', 'MegaMall'], arrived: ['You have arrived', 'Je bent er'],
@@ -336,7 +336,7 @@ const UI = {
   cont: ['Tap, Space or Enter to continue', 'Tik, spatie of Enter om verder te gaan'], skip: ['Skip ⏭', 'Overslaan ⏭'],
   complete: ['JOB DONE!', 'KLUS GEKLAARD!'], failed: ['JOB FAILED', 'MISLUKT'], busted: ['BUSTED!', 'GESNAPT!'], splash: ['SPLOOSH!', 'PLONS!'],
   escaped: ['ESCAPED!', 'ONTSNAPT!'], newHi: ['New high score!', 'Nieuwe highscore!'], newBest: ['New best time!', 'Nieuwe beste tijd!'],
-  fTime: ['Time ran out.', 'De tijd is om.'], fBust: ['You got arrested.', 'Je bent gearresteerd.'], fWet: ['You went swimming.', 'Je ging zwemmen.'],
+  fBust: ['You got arrested.', 'Je bent gearresteerd.'], fWet: ['You went swimming.', 'Je ging zwemmen.'],
   fBroke: ['The cargo is now soup.', 'De lading is nu soep.'], fSeen: ['The police noticed you.', 'De politie heeft je gezien.'], fGone: ['It got away.', 'Hij is ontsnapt.'], fCancel: ['You gave up. Bold.', 'Je gaf het op. Gedurfd.'],
   cargo: ['Cargo', 'Lading'], kmh: ['km/h', 'km/u'], loud: ['Toy', 'Speelgoed'], rank: ['Level', 'Level'],
   trophyGot: ['Trophy', 'Prijs'], duckFound: ['Golden duck found', 'Gouden eend gevonden'],
@@ -2148,11 +2148,11 @@ const DARES = [
 function updateDares(dt) {
   for (const k in buffs) if (buffs[k] > 0) buffs[k] -= dt;
   if (game.mission) { game.dare = null; game.dareT = Math.max(game.dareT || 0, 40); return; }
-  if (game.dare) { if ((game.dare.t -= dt) <= 0) { game.dare = null; game.dareT = rand(50, 90); boss('dareFail', true); audio.sfx('fail'); } return; }
+  if (game.dare) return; // no clock: a dare waits until you do it
   game.dareT = (game.dareT ?? 45) - dt;
   if (game.dareT > 0 || game.wanted) return;
   const d = pick(DARES.filter(q => q.car === undefined || q.car === !!(player.car && !player.car.t.two)));
-  game.dare = { ...d, count: 0, t: 60, reward: irand(3, 8) * 10 }; boss('dare', true); audio.sfx('star');
+  game.dare = { ...d, count: 0, reward: irand(3, 8) * 10 }; boss('dare', true); audio.sfx('star');
 }
 function addScore(n, label) {
   if (buffs.waffle > 0) n *= 2;
@@ -2639,7 +2639,6 @@ function touches(q, r) {
 function updateMission(dt, clock = 1) {
   const m = game.mission; if (!m) return;
   m.t += dt * clock;
-  if (m.t > m.limit) return failMission(UI.fTime);
   if (m.def.quiet && game.wanted > 0) return failMission(UI.fSeen);
   if (m.def.fragile && m.cargo <= 0) return failMission(UI.fBroke);
   const s = m.s, p = pos(), inCar = !s.car || (player.car && player.car.type === s.car);
@@ -2683,7 +2682,7 @@ function updateMission(dt, clock = 1) {
       break;
     }
     case 'do': if (m.count >= s.n) { addScore(60); nextStep(m); } break;
-    case 'speed': // keep moving! Slowing down costs you the seconds you earned
+    case 'speed': // keep moving! Slowing down makes the counter run back
       m.slow = !player.car || Math.abs(player.car.speed) < s.min;
       m.count = Math.max(0, m.count + (m.slow ? -dt * 1.5 : dt));
       if (m.count >= s.n) nextStep(m);
@@ -2718,16 +2717,13 @@ function clearScene(o) { scene.remove(o); }
 
 function releaseMissionVehicles(m) { for (const v of m.spawned) { v.keep = false; if (v.ai && v.ai.flee) v.ai.flee = false; } }
 function completeMission(m) {
-  const def = m.def, first = !save.done[def.id], time = Math.round(m.real * 10) / 10;
-  const bonus = Math.max(0, Math.round((m.limit - m.t) * 3));
+  const def = m.def, first = !save.done[def.id];
   const reward = def.make || first ? def.reward : Math.round(def.reward / 3);
   endJob(m); if (game.jobs.length) achieve('multi');
   save.done[def.id] = (save.done[def.id] || 0) + 1;
-  const better = !save.best[def.id] || time < save.best[def.id];
-  if (better) save.best[def.id] = time;
-  addMoney(reward); addScore(def.reward * 2 + bonus, ['Job complete', 'Klus geklaard']);
+  addMoney(reward); addScore(def.reward * 2, ['Job complete', 'Klus geklaard']);
   persist();
-  banner(T(UI.complete), `+€${reward} · ⏱ ${time}s${better ? ' · ' + T(UI.newBest) : ''}`, 4);
+  banner(T(UI.complete), `+€${reward}`, 4);
   audio.sfx('win'); burst(pos().x, 4, pos().z, 'multi', 40, 14, 0.4);
   if (def.id === 's_party' || def.id === 'm3') achieve('party');
   if (def.id === 'm20') { achieve('story'); fireworks = 25; game.tod = 21; }
@@ -4077,7 +4073,7 @@ function button(label, fn, cls = 'btn') { const b = el('button', cls, label); b.
 function jobCard(m, locked, grid) {
   const c = el('div', 'card' + (save.done[m.id] ? ' done' : '') + (locked ? ' locked' : ''));
   c.innerHTML = `<div class="ic">${locked ? '🔒' : m.icon}</div><h3>${locked ? '???' : T(m.title)}</h3>` +
-    (m.desc ? `<p>${T(m.desc)}</p>` : '') + `<p>${T(UI.reward)}: €${m.reward}</p>` + (save.best[m.id] ? `<p>⏱ ${T(UI.best)}: ${save.best[m.id]}s</p>` : '');
+    (m.desc ? `<p>${T(m.desc)}</p>` : '') + `<p>${T(UI.reward)}: €${m.reward}</p>`;
   if (locked) c.appendChild(el('p', '', T(UI.locked)));
   else { const b = button(T(jobRuns(m) ? UI.jobsBusy : save.done[m.id] ? UI.replay : UI.start), () => startMission(m)); b.disabled = jobRuns(m) || game.jobs.length >= MAX_JOBS; c.appendChild(b); }
   grid.appendChild(c);
@@ -4295,7 +4291,7 @@ function updateHud() {
   const ms = game.mission, n_ = navTurn, tens = m => Math.round(m / 10) * 10;
   const gps = n_ ? `<div class="gps"><b>${n_.icon}${n_.d ? ' ' + tens(n_.d) + ' m' : ''}</b> ${T(n_.text)} <i>🏁 ${tens(n_.total)} m</i></div>` : '';
   if (ms) {
-    const left = Math.max(0, ms.limit - ms.t), s = ms.s;
+    const s = ms.s;
     let extra = '';
     if (s.k === 'collect') extra = ` (${s.items.length - ms.left.length}/${s.items.length})`;
     if (s.k === 'race') extra = ` (${ms.gate}/${s.pts.length})`;
@@ -4306,13 +4302,13 @@ function updateHud() {
     if (s.k === 'do') extra = ` (${Math.min(ms.count, s.n)}/${s.n})`;
     if (s.k === 'speed' || s.k === 'wait' || s.k === 'tail') extra = ` (${Math.floor(ms.count)}/${s.n} s)${s.k !== 'tail' && ms.slow && ms.count > 0 ? ' ⚠️' : s.k === 'tail' && ms.sus > 0.5 ? ' 👀' : ''}`;
     if (ms.def.fragile && s.cargo) extra += `<br>🎂 ${T(UI.cargo)}: ${Math.max(0, Math.round(ms.cargo))}%`;
-    const rest = game.jobs.filter(j => j !== ms).map(j => { const t = Math.max(0, j.limit - j.t); return `${j.def.icon} ${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; });
+    const rest = game.jobs.filter(j => j !== ms).map(j => j.def.icon);
     const others = rest.length ? `<div class="others">${rest.join(' · ')} 🔁</div>` : '';
-    setHtml('objective', `<div class="mt">${ms.def.icon} ${T(ms.def.title)}</div>${T(s.text)}${extra}${gps}${others}<div id="timer" class="${left < 20 ? 'low' : ''}">⏱ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</div>`);
+    setHtml('objective', `<div class="mt">${ms.def.icon} ${T(ms.def.title)}</div>${T(s.text)}${extra}${gps}${others}`);
   } else {
     const n = nextStory();
     const d = game.dare;
-    if (d) setHtml('objective', `<div class="mt">🎲 ${T(UI.dare)} · €${d.reward}</div>${T(d.text)} (${d.count}/${d.n})<div id="timer" class="${d.t < 15 ? 'low' : ''}">⏱ ${Math.ceil(d.t)} s</div>`);
+    if (d) setHtml('objective', `<div class="mt">🎲 ${T(UI.dare)} · €${d.reward}</div>${T(d.text)} (${d.count}/${d.n})`);
     else setHtml('objective', (n ? `<div class="mt">🟣 ${T(n.title)}</div>` : '') + (gps || T(settings.mobile ? UI.freeRoamT : UI.freeRoam)));
   }
   const c = context();
