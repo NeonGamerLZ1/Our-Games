@@ -3532,8 +3532,8 @@
             ['s', '#fff', -.2, 1.9, .9, .26], ['s', INK, -.14, 1.9, 1.12, .11], ['s', '#fff', .34, 1.9, .9, .26], ['s', INK, .4, 1.9, 1.12, .11]]),
             krater: geo([['c', '#d98e00', 0, .12, 0, 1.6, .3, 'y'], ['c', '#b9770a', 0, .26, 0, 1.2, .06, 'y'],
             ['c', INK, .3, .7, 0, .04, 1.2, 'y'], ['b', '#ff7a1a', .66, 1.1, 0, .7, .4, .04]]),
-            wolk: geo([['s', '#fff', 0, 0, 0, 1.4], ['s', '#fff', 1.5, -.2, .2, 1], ['s', '#fff', -1.5, -.3, .1, 1.1],
-            ['b', '#fff', 0, -.8, 0, 4.4, .6, 1.6]]),
+            wolk: geo([['e', '#fff', 0, 0, 0, 1.5, 1.1, 1.1], ['e', '#fff', 1.6, -.25, .1, 1.1, .75, .9], ['e', '#fff', -1.6, -.3, .1, 1.2, .7, .9],
+            ['e', '#fff', .7, .45, -.1, .9, .8, .8]]),
             doos: geo([['b', '#d9a05a', 0, 0, 0, .7, .7, .7], ['b', '#b8803c', 0, 0, 0, .72, .1, .72], ['b', '#c81b5c', 0, .1, .36, .4, .2, .02]]),
             plank: geo([['b', '#c98a4a', 0, -.12, 0, 1.5, .24, 2.6], ['b', '#9c6428', 0, -.12, 1.2, 1.5, .28, .16],
             ['b', '#9c6428', 0, -.12, -1.2, 1.5, .28, .16]]),
@@ -3609,7 +3609,9 @@
           for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) {
             const a = X + i, b = Y + j, g = gok(a, b), y = b * vak + gok(b, a) * 4;
             if (g < .35 || y < onder) continue;
-            const k = W.deco[Math.floor(gok(a + 9, b) * W.deco.length)], m = achterV.pak(ev === 'sus' ? SUS[(a * 3 + b + 700) % 7] : k === SKIN[sk][1] || (Z.weinig || []).includes(k) ? 'wolk' : k,
+            const k = W.deco[Math.floor(gok(a + 9, b) * W.deco.length)], weg = k === SKIN[sk][1] || (Z.weinig || []).includes(k);
+            if (weg && g < .75) continue;
+            const m = achterV.pak(ev === 'sus' ? SUS[(a * 3 + b + 700) % 7] : weg ? 'wolk' : k,
                 a * vak + g * 4, y + Math.sin(clock * .7 + g * 9) * .4, z - g * 9, 1.7 + gok(a, b + 5) * 1.6);
             m.rotation.set(0, Math.sin(clock * .5 + g * 20) * .5 - .4, Math.sin(clock * .6 + g * 30) * .18)
           }
