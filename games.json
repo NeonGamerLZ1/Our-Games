@@ -5,12 +5,20 @@
       "file": "funny/remakes/Boba Jump (Doodle Jump).html"
     },
     {
+      "name": "Cheese Drop (Helix Jump)",
+      "file": "funny/remakes/Cheese Drop (Helix Jump).html"
+    },
+    {
       "name": "Chicken Surfers (Subway Surfers)",
       "file": "funny/remakes/Chicken Surfers (Subway Surfers).html"
     },
     {
       "name": "Chicken in Ohio (Crossy Road)",
       "file": "funny/remakes/Chicken in Ohio (Crossy Road).html"
+    },
+    {
+      "name": "Feed the Principal (Cut the Rope)",
+      "file": "funny/remakes/Feed the Principal (Cut the Rope).html"
     },
     {
       "name": "Flappy Toilet (Flappy Bird)",
@@ -25,8 +33,20 @@
       "file": "funny/remakes/Granny X3M (Moto X3M).html"
     },
     {
+      "name": "Merge Ohio (2048)",
+      "file": "funny/remakes/Merge Ohio (2048).html"
+    },
+    {
+      "name": "Sausage Snake (Snake)",
+      "file": "funny/remakes/Sausage Snake (Snake).html"
+    },
+    {
       "name": "Small-Time City (GTA)",
       "file": "funny/remakes/Small-Time City (GTA).html"
+    },
+    {
+      "name": "Snack Ninja (Fruit Ninja)",
+      "file": "funny/remakes/Snack Ninja (Fruit Ninja).html"
     }
   ],
   "funny": [
