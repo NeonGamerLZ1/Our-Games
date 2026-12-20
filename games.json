@@ -17,13 +17,13 @@
     {
       "name": "Pigeon Boss",
       "file": "funny/Pigeon Boss.html"
+    },
+    {
+      "name": "Small-Time City",
+      "file": "funny/Small-Time City.html"
     }
   ],
   "normal": [
-    {
-      "name": "Small-Time City",
-      "file": "normal/Small-Time City.html"
-    },
     {
       "name": "Snowball Run",
       "file": "normal/Snowball Run.html"
