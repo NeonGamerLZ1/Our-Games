@@ -21,6 +21,10 @@
   ],
   "normal": [
     {
+      "name": "Small-Time City",
+      "file": "normal/Small-Time City.html"
+    },
+    {
       "name": "Snowball Run",
       "file": "normal/Snowball Run.html"
     },
