@@ -287,22 +287,24 @@ function sfx(k) {
 let seq = null; const beats = []; let pulse = 0;
 function startMusic(def) {
   stopMusic(); if (!AC) return;
-  const r = rng(def.seed * 7 + 1), scale = [0, 3, 5, 7, 10, 12, 15], mel = [], prog = [[0, 8, 3, 10], [0, 5, 8, 7], [0, 3, 5, 10]][Math.floor(r() * 3)];
-  for (let i = 0; i < 32; i++) mel.push(r() < 0.68 ? scale[Math.floor(r() * 7)] : null);
-  seq = { i: 0, at: AC.currentTime + 0.05, dt: 60 / def.bpm / 4, mel, prog, root: 110 * Math.pow(2, def.key / 12) };
+  const r = rng(def.seed * 7 + 1), scale = [0, 3, 5, 7, 10, 12, 15], progs = [[0, 8, 3, 10], [0, 5, 8, 7], [0, 3, 5, 10], [0, 10, 8, 10], [0, 3, 10, 5]];
+  // A long song: 12 different parts of 4 bars, and the first part returns as a chorus. Same song every try, always on the beat.
+  const part = n => { const mel = []; for (let i = 0; i < 32; i++) mel.push(r() < 0.68 ? scale[Math.floor(r() * 7)] : null); return { mel, prog: progs[Math.floor(r() * n)] }; };
+  const parts = [part(3)]; for (let i = 1; i < 12; i++) parts.push(i % 4 === 3 ? parts[0] : part(5));
+  seq = { i: 0, at: AC.currentTime + 0.05, dt: 60 / def.bpm / 4, parts, root: 110 * Math.pow(2, def.key / 12) };
 }
 function stopMusic() { seq = null; beats.length = 0; }
 function runMusic() {
   if (!seq || !AC || AC.state !== "running" || (state !== "play" && state !== "dead")) return;
   if (seq.at < AC.currentTime - 0.3) seq.at = AC.currentTime;
   while (seq.at < AC.currentTime + 0.15) {
-    const i = seq.i, at = seq.at, bar = Math.floor(i / 16), ch = seq.prog[bar % 4], fr = n => seq.root * Math.pow(2, n / 12);
+    const i = seq.i, at = seq.at, bar = Math.floor(i / 16), part = seq.parts[(bar >> 2) % seq.parts.length], ch = part.prog[bar % 4], fr = n => seq.root * Math.pow(2, n / 12);
     if (save.music) {
       if (i % 4 === 0) note(150, at, 0.16, "sine", 0.5, musicGain, 42);
       if (i % 8 === 4) hiss(at, 0.13, 0.2, 1500, musicGain);
       if (i % 2 === 0) hiss(at, 0.04, i % 4 === 2 ? 0.14 : 0.05, 7000, musicGain);
       if (i % 4 !== 0) note(fr(ch) / 2, at, seq.dt * 1.4, "sawtooth", 0.13, musicGain);
-      const m = seq.mel[i % 32]; if (m !== null && bar >= 1) note(fr(m) * 4, at, seq.dt * 2.2, "square", 0.055, musicGain);
+      const m = part.mel[i % 32]; if (m !== null && bar >= 1) note(fr(m) * 4, at, seq.dt * 2.2, "square", 0.055, musicGain);
       if (bar % 8 >= 4 && i % 2 === 1) note(fr(ch + [0, 7, 12, 15][(i >> 1) % 4]) * 2, at, seq.dt, "triangle", 0.11, musicGain);
     }
     if (i % 4 === 0) beats.push(at);

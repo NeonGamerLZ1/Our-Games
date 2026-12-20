@@ -2035,18 +2035,32 @@ const audio = {
     { name: ['Canal Funk FM', 'Grachtenfunk FM'], bpm: 104, chords: [[2, 5, 9], [7, 11, 14], [0, 4, 7], [9, 12, 16]], lead: [-1, 14, 14, -1, 17, -1, 14, 12, -1, 9, 12, -1, 14, 17, -1, 21], wave: 'sawtooth', root: 220 },
     { name: ['Cheese Wave', 'Kaasgolf'], bpm: 136, chords: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [5, 9, 12]], lead: [19, 19, 16, 19, 21, -1, 19, -1, 16, 16, 12, 16, 14, -1, 7, -1], wave: 'triangle', root: 293.7 }
   ],
+  // Every 4 bars the radio plays a new variation; the station's own tune keeps coming back.
+  variation(s) {
+    const pool = s.lead.filter(n => n >= 0), pick = a => a[Math.floor(Math.random() * a.length)], turn = Math.floor(Math.random() * s.chords.length);
+    let at = Math.floor(Math.random() * pool.length);
+    const lead = Array.from({ length: 64 }, (_, i) => {
+      if (i >= 32 && i < 48) return -2; // repeat the first bar
+      if (Math.random() < (i % 4 ? 0.36 : 0.12)) return -1;
+      at = (at + pick([-2, -1, 1, 1, 2, 3]) + pool.length) % pool.length;
+      return pool[at];
+    }).map((n, i, a) => n === -2 ? a[i - 32] : n);
+    return { lead, chords: s.chords.map((c, i) => Math.random() < 0.25 ? pick(s.chords) : s.chords[(i + turn) % s.chords.length]) };
+  },
   music() {
     if (!this.ctx || this.ctx.state !== 'running') return;
     if (!settings.music || !settings.sound) { this.next = this.ctx.currentTime + 0.1; return; }
     const s = this.stations[settings.station], len = 60 / s.bpm / 2;
     if (this.next < this.ctx.currentTime) this.next = this.ctx.currentTime + 0.05;
     while (this.next < this.ctx.currentTime + 0.25) {
-      const i = this.step % 16, bar = Math.floor(this.step / 16) % s.chords.length, ch = s.chords[bar], d = this.next - this.ctx.currentTime;
+      const i = this.step % 16, bar = Math.floor(this.step / 16) % s.chords.length, sec = Math.floor(this.step / 64);
+      if (!this.part || this.part.sec !== sec || this.part.s !== s) this.part = { sec, s, v: sec % 3 ? this.variation(s) : null };
+      const v = this.part.v, ch = (v || s).chords[bar], d = this.next - this.ctx.currentTime;
       const f = n => s.root * Math.pow(2, n / 12), out = this.musicGain;
       if (i % 2 === 0) this.tone(f(ch[i % 4 === 0 ? 0 : 2] - 24), len * 1.5, 'triangle', 0.3, d, 0, out);
       if (i % 4 === 2) ch.forEach(n => this.tone(f(n), len * 0.8, 'square', 0.028, d, 0, out));
-      const note = s.lead[i];
-      if (note >= 0 && Math.floor(this.step / 64) % 4 !== 3) this.tone(f(note + (bar === 1 ? -3 : 0)), len * 1.2, s.wave, 0.07, d, 0, out);
+      const note = v ? v.lead[this.step % 64] : s.lead[i];
+      if (note >= 0 && sec % 8 !== 7) this.tone(f(note + (bar === 1 && !v ? -3 : 0)), len * 1.2, s.wave, 0.07, d, 0, out);
       if (i % 4 === 0) this.tone(110, 0.12, 'sine', 0.35, d, -70, out);
       if (i % 2 === 1) this.hiss(0.04, 7000, 0.08, d, out, 'highpass');
       if (i % 8 === 4) this.hiss(0.12, 2500, 0.16, d, out, 'bandpass');

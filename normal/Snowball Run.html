@@ -202,14 +202,32 @@ function sfx(k, p) {
 const MELODY = [523, 659, 784, 659, 523, 659, 784, 1047, 880, 784, 659, 784, 698, 659, 587, 0, 523, 659, 784, 659, 523, 659, 784, 1047, 880, 784, 698, 659, 587, 659, 523, 0,
   440, 523, 659, 523, 440, 523, 659, 880, 784, 659, 587, 659, 523, 587, 659, 0, 698, 880, 1047, 880, 698, 880, 784, 659, 587, 784, 988, 784, 587, 659, 587, 0];
 const BASS = [131, 131, 196, 196, 175, 175, 196, 196, 131, 131, 196, 196, 175, 175, 196, 131, 110, 110, 110, 110, 98, 98, 131, 131, 87, 87, 87, 87, 98, 98, 98, 98];
+// After the main tune the music writes new parts itself; every third part the main tune comes back.
+const SONG_CHORDS = [[0, 4, 5, 3], [5, 3, 0, 4], [0, 5, 3, 4], [3, 4, 0, 5], [1, 4, 0, 3], [0, 2, 3, 4]], SONG_SCALE = [0, 2, 4, 5, 7, 9, 11];
+const songNote = n => 261.63 * Math.pow(2, (SONG_SCALE[(n % 7 + 7) % 7] + 12 * Math.floor(n / 7)) / 12);
+function newSongPart() {
+  const ch = SONG_CHORDS[Math.floor(Math.random() * SONG_CHORDS.length)], mel = [], bass = []; let h = 9;
+  const rhythm = Array.from({ length: 8 }, (_, i) => i % 4 === 0 || Math.random() < 0.75);
+  for (let i = 0; i < 64; i++) {
+    const c = ch[(i >> 3) % 4];
+    if (i % 2 === 0) bass.push(songNote(c) / (c > 3 ? 4 : 2));
+    if (i >= 32 && i < 48) { mel.push(mel[i - 32]); continue; }      // the first half comes back once
+    if (i % 4 === 0) h = 7 + c % 7 + [0, 2, 4][Math.floor(Math.random() * 3)]; else h += [-2, -1, 1, 2][Math.floor(Math.random() * 4)];
+    if (h > 14) h -= 7; if (h < 5) h += 7;
+    mel.push(i === 63 || !rhythm[i % 8] ? 0 : songNote(h));
+  }
+  return { mel, bass };
+}
+let songPart = { mel: MELODY, bass: BASS };
 let mPos = 0, mAt = 0, mKey = 1, mDur = 0.22;
 function music() {
   if (!AC || AC.state !== "running" || state !== "play" || !save.sound) return;
   if (mAt < AC.currentTime) mAt = AC.currentTime + 0.05;
   while (mAt < AC.currentTime + 0.2) {
-    const a = mAt - AC.currentTime, n = MELODY[mPos % MELODY.length];
+    if (mPos % 64 === 0) songPart = (mPos / 64) % 3 === 0 ? { mel: MELODY, bass: BASS } : newSongPart();
+    const a = mAt - AC.currentTime, n = songPart.mel[mPos % 64];
     if (n) { tone(n * mKey, a, mDur * 0.9, "triangle", 0.2, musicOut); if (mPos % 128 >= 64) tone(n * mKey * 2, a, mDur * 0.5, "sine", 0.08, musicOut); }
-    if (mPos % 2 === 0) { tone(BASS[(mPos / 2) % BASS.length] * mKey, a, mDur * 1.8, "sine", 0.28, musicOut); tone(120, a, 0.1, "sine", mPos % 4 === 0 ? 0.35 : 0, musicOut, 45); }
+    if (mPos % 2 === 0) { tone(songPart.bass[(mPos / 2) % 32] * mKey, a, mDur * 1.8, "sine", 0.28, musicOut); tone(120, a, 0.1, "sine", mPos % 4 === 0 ? 0.35 : 0, musicOut, 45); }
     hiss(a, 0.05, mPos % 2 ? 0.16 : 0.06, 7000, musicOut); // sleigh bells
     mPos++; mAt += mDur;
   }
