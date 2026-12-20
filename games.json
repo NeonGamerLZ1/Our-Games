@@ -53,6 +53,10 @@
   ],
   "normal": [
     {
+      "name": "Castle King 3D",
+      "file": "normal/Castle King 3D.html"
+    },
+    {
       "name": "Dragon Flight 3D",
       "file": "normal/Dragon Flight 3D.html"
     },
