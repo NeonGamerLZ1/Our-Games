@@ -47,6 +47,14 @@
     {
       "name": "Snack Ninja (Fruit Ninja)",
       "file": "funny/remakes/Snack Ninja (Fruit Ninja).html"
+    },
+    {
+      "name": "Sus Switch (Color Switch)",
+      "file": "funny/remakes/Sus Switch (Color Switch).html"
+    },
+    {
+      "name": "Toastie Tower (Stack)",
+      "file": "funny/remakes/Toastie Tower (Stack).html"
     }
   ],
   "funny": [
