@@ -42,6 +42,9 @@
     background: #222; pointer-events: auto; cursor: pointer; margin: 0.1875rem; }
   #objective { flex: none; background: rgba(27,16,53,.75); border: 0.1875rem solid #ffe14d; border-radius: 0.875rem; padding: 0.375rem 1rem; text-align: center; font-size: 1rem; max-width: min(100%, 33.75rem); }
   #objective .mt { color: #ffe14d; font-weight: bold; }
+  #objective .gps { margin-top: 0.1875rem; color: #fff; } #objective .gps b { color: #7dffb0; } #objective .gps i { font-style: normal; opacity: .8; white-space: nowrap; }
+  .card s { opacity: .6; }
+  body:not(.mobile) canvas#view { filter: saturate(1.14) contrast(1.03); }
   #timer { font-size: 1.375rem; font-weight: bold; color: #7dffb0; line-height: 1.15; }
   #timer.low { color: #ff6b6b; }
   #combo { flex: none; font-size: 1.625rem; line-height: 1; font-weight: 900; color: #ffe14d; }
@@ -217,7 +220,7 @@
 
 <div id="title" class="screen"><div class="panel" id="titlePanel"></div></div>
 <div id="menu" class="screen hidden"><div class="panel" id="menuPanel"></div></div>
-<div id="bigmap" class="screen hidden"><div class="panel"><h2 data-i="map"></h2><canvas width="760" height="760" id="bigCanvas"></canvas><p data-i="legend"></p><button class="btn" id="mapClose" data-i="close"></button></div></div>
+<div id="bigmap" class="screen hidden"><div class="panel"><h2 data-i="map"></h2><canvas width="1520" height="1520" id="bigCanvas"></canvas><p data-i="legend"></p><button class="btn" id="mapClose" data-i="close"></button></div></div>
 <div id="err"></div>
 
 <script>
@@ -271,7 +274,12 @@ const save = {
   hat: store.get('hat', 'hat_none'),
   toy: store.get('toy', 'toy_water'),
   ducks: store.get('ducks', {}),
-  ach: store.get('ach', {})
+  ach: store.get('ach', {}),
+  tune: store.get('tune', { engine: 0, tyres: 0, horn: 'horn_std', neon: 'neon_off' }),
+  pet: store.get('pet', 'pet_none'),
+  dares: store.get('dares', 0),
+  visited: store.get('visited', {}),
+  eaten: store.get('eaten', {})
 };
 function persist() { for (const k in save) store.set(k, save[k]); }
 
@@ -287,11 +295,15 @@ const UI = {
   play: ['▶ Start crime-ish career', '▶ Begin je boevencarrière'],
   resume: ['▶ Resume', '▶ Verder spelen'],
   score: ['Score', 'Score'], highscore: ['High score', 'Highscore'], map: ['City map', 'Plattegrond'], close: ['Close', 'Sluiten'],
-  legend: ['🟡 job · 🟣 story · 🔵 police · 🛍️ shop · 🎨 spray shop · 🌳 hiding spot · 🦆 golden duck', '🟡 klus · 🟣 verhaal · 🔵 politie · 🛍️ winkel · 🎨 spuiterij · 🌳 schuilplek · 🦆 gouden eend'],
+  legend: ['🟡 job · 🟣 story · 🔵 police · 🛍️ mall · 👕 clothes · 🧸 toys · 🔧 garage · 🐟 snacks · 🐾 pets · 🎨 spray shop · 🌳 hiding spot · 🦆 golden duck', '🟡 klus · 🟣 verhaal · 🔵 politie · 🛍️ winkelcentrum · 👕 kleding · 🧸 speelgoed · 🔧 garage · 🐟 snacks · 🐾 dieren · 🎨 spuiterij · 🌳 schuilplek · 🦆 gouden eend'],
   jobs: ['📋 Jobs', '📋 Opdrachten'], shop: ['🛍️ Shop', '🛍️ Winkel'], trophies: ['🏅 Trophies', '🏅 Prijzen'], options: ['⚙️ Options', '⚙️ Opties'], help: ['❓ Controls', '❓ Besturing'],
   story: ['Story', 'Verhaal'], side: ['Side jobs', 'Bijklussen'], start: ['Start', 'Start'], replay: ['Replay', 'Opnieuw'], locked: ['Locked', 'Op slot'],
   best: ['Best time', 'Beste tijd'], reward: ['Reward', 'Beloning'], cancel: ['Cancel current job', 'Stop huidige opdracht'],
   buy: ['Buy', 'Koop'], equip: ['Use', 'Gebruik'], equipped: ['In use', 'In gebruik'], owned: ['Owned', 'Gekocht'], deliver: ['Deliver to me', 'Breng naar mij'],
+  tuning: ['Tuning', 'Tuning'], snacks: ['Snacks', 'Snacks'], pets: ['Pets', 'Dieren'],
+  deal: ['You walked in yourself: 20% off!', 'Je kwam zelf langs: 20% korting!'], noDeal: ['Tip: visit the shop itself in the city for 20% off.', 'Tip: ga in de stad zelf langs bij de winkel voor 20% korting.'],
+  eat: ['Eat it', 'Opeten'], maxed: ['Maxed out', 'Maximaal'], level: ['Level', 'Niveau'], pVisit: ['E: visit ', 'E: ga naar '], fTail: ['You got spotted.', 'Je bent opgemerkt.'],
+  dare: ['Barry\'s dare', 'Barry\'s uitdaging'],
   clothes: ['Clothes', 'Kleding'], hats: ['Hats', 'Hoedjes'], cars: ['Rides', 'Voertuigen'], toys: ['Toy weapons', 'Speelgoedwapens'],
   quality: ['Graphics quality', 'Grafische kwaliteit'], low: ['Low', 'Laag'], medium: ['Medium', 'Middel'], high: ['High', 'Hoog'],
   radio: ['Radio station', 'Radiozender'], reset: ['Reset all progress', 'Alle voortgang wissen'], sure: ['Click again to really erase everything', 'Klik nog eens om echt alles te wissen'],
@@ -468,7 +480,54 @@ const MORE = {
   combo: [['Combo! You\'re a catastrophe with rhythm!', 'Combo! Jij bent een ramp met ritme!'], ['Keep going! I\'m eating popcorn!', 'Ga door! Ik eet popcorn!']],
   chat: [['Making friends? On MY time?', 'Vrienden maken? In MIJN tijd?'], ['Small talk. The real organised crime.', 'Koetjes en kalfjes. De echte georganiseerde misdaad.']]
 };
-for (const k in MORE) SAY[k] = (SAY[k] || []).concat(MORE[k]);
+// Third helping. A third item names somebody else who grabs the phone.
+const MORE2 = {
+  steal: [['The seat is still warm. That\'s either the heater or the owner.', 'De stoel is nog warm. Dat is de verwarming, of de eigenaar.'], ['In my day we stole horses. They bit back.', 'In mijn tijd stalen we paarden. Die beten terug.', 'oma'], ['I calculated the odds of that working. They were rude.', 'Ik heb de kans berekend dat dit lukt. Die was beledigend.', 'prof'], ['Is it blue? I like blue. Is it blue?', 'Is hij blauw? Ik hou van blauw. Is hij blauw?', 'gerrit']],
+  crash: [['That dent adds character. And four hundred euros.', 'Die deuk geeft karakter. En vierhonderd euro schade.'], ['Darling, that was percussion!', 'Schat, dat was slagwerk!', 'disco'], ['I could have done that! I HAVE done that!', 'Dat had ik ook gekund! Dat HEB ik gedaan!', 'gerrit'], ['Physics sends its regards.', 'De natuurkunde doet je de groeten.', 'prof'], ['That building has been there since 1650. You found it now?', 'Dat gebouw staat er sinds 1650. En jij vindt het nu pas?'], ['Try the other pedal, sweetie.', 'Probeer het andere pedaal eens, liefje.', 'oma']],
+  ped: [['One voter less. Or more awake. Hard to say.', 'Een kiezer minder. Of een wakkerdere. Moeilijk te zeggen.', 'mayor'], ['Nine point five from the German judge!', 'Een negen en een half van het Duitse jurylid!'], ['He dropped his sandwich. THAT is the real crime.', 'Hij liet zijn broodje vallen. DAT is de echte misdaad.'], ['Send him a fruit basket. A stolen one.', 'Stuur hem een fruitmand. Een gestolen.']],
+  idle: [['I spy with my little eye: someone lazy.', 'Ik zie, ik zie wat jij niet ziet: iemand die lui is.'], ['Hello? Is this thing on? Gerrit, is he broken?', 'Hallo? Doet dit ding het? Gerrit, is hij stuk?'], ['I\'m knitting you a scarf. It\'s already four metres. MOVE.', 'Ik brei een sjaal voor je. Al vier meter. BEWEEG.', 'oma'], ['There are five new shops. Spend something. I own shares.', 'Er zijn vijf nieuwe winkels. Geef iets uit. Ik heb aandelen.'], ['Buy a pet. Then at least someone follows you.', 'Koop een huisdier. Dan volgt er tenminste iemand je.'], ['At midnight I see lights above the fields. I\'m not talking about it.', 'Om middernacht zie ik lichten boven de velden. Ik zeg er niks over.', 'herring'], ['My snail has overtaken you. Twice.', 'Mijn slak heeft je ingehaald. Twee keer.', 'disco']],
+  win: [['A success! I\'ll claim it in my next speech.', 'Een succes! Dat eis ik op in mijn volgende speech.', 'mayor'], ['Job done. Gerrit, put the kettle on. GERRIT. The kettle, not the couch.', 'Klus klaar. Gerrit, zet thee. GERRIT. De ketel, niet de bank.'], ['I\'d give you a bonus, but I\'d miss it.', 'Ik zou je een bonus geven, maar dan mis ik hem zo.'], ['Yarr. Not bad for someone with dry feet.', 'Arr. Niet slecht voor iemand met droge voeten.', 'herring']],
+  fail: [['Failure is just success with the wrong ending.', 'Mislukken is gewoon slagen met een verkeerd einde.', 'prof'], ['I\'ll tell people you were a hologram.', 'Ik zeg wel dat je een hologram was.'], ['On the bright side: nobody important saw it. I saw it.', 'Positief punt: niemand belangrijks zag het. Ik zag het.'], ['We shall never speak of this. Except at every party.', 'We praten hier nooit meer over. Behalve op elk feestje.']],
+  escape: [['Officer Jansen is now chasing a paper bag.', 'Agent Jansen zit nu achter een papieren zak aan.'], ['We lost him. Again. I\'m going home.', 'We zijn hem kwijt. Alweer. Ik ga naar huis.', 'cop'], ['They searched my shop. They bought tulips.', 'Ze hebben mijn winkel doorzocht. Ze kochten tulpen.'], ['You vanished like Gerrit when it\'s his turn to pay.', 'Je verdween als Gerrit wanneer hij moet betalen.']],
+  busted: [['Got you! Now please sign this. And this. It\'s for my mum.', 'Hebbes! Teken hier even. En hier. Het is voor mijn moeder.', 'cop'], ['You get one phone call. Don\'t call me, I\'m watching my show.', 'Je mag één telefoontje plegen. Niet naar mij, mijn serie is bezig.']],
+  drift: [['Smooth as peanut butter! With pieces!', 'Zo glad als pindakaas! Met stukjes!'], ['The rubber! Think of the rubber!', 'Het rubber! Denk aan het rubber!', 'prof']],
+  jump: [['Gerrit waved at you. From the third floor.', 'Gerrit zwaaide naar je. Vanaf de derde verdieping.'], ['My calculations said you\'d land on the moon. Close enough.', 'Volgens mijn berekening landde je op de maan. Bijna goed.', 'prof']],
+  red: [['That photo goes on the family calendar. May.', 'Die foto komt op de familiekalender. Mei.'], ['Ninth flash today. The camera has a crush on you.', 'De negende flits vandaag. De camera is verliefd op je.', 'cop']],
+  rain: [['Lovely weather for ducks and bad decisions.', 'Heerlijk weer voor eenden en slechte keuzes.']],
+  snow: [['Gerrit made a snowman. It\'s already a better employee.', 'Gerrit heeft een sneeuwpop gemaakt. Die werkt nu al harder.']],
+  night: [['Shh. The city sleeps. So drive LOUDER.', 'Sst. De stad slaapt. Dus rij HARDER.'], ['I work best at night. I also sleep best at night. It\'s a problem.', 'Ik werk het best in de nacht. Ik slaap ook het best in de nacht. Lastig.']],
+  poor: [['Your wallet just made a whooshing sound.', 'Je portemonnee maakte net een windgeluid.'], ['Come back when your money has friends.', 'Kom terug als je geld vriendjes heeft.']],
+  hide: [['Don\'t sneeze. Bushes don\'t sneeze.', 'Niet niezen. Struiken niezen niet.'], ['I saw a bush with shoes. I decided not to write that down.', 'Ik zag een struik met schoenen. Dat schrijf ik maar niet op.', 'cop']],
+  dare: [['I\'m bored. Entertain me. There is money in it.', 'Ik verveel me. Vermaak me. Er zit geld aan vast.'], ['Quick bet! Gerrit says you can\'t do this.', 'Snelle weddenschap! Gerrit zegt dat jij dit niet kunt.'], ['Tiny challenge. Tiny reward. Enormous honour.', 'Kleine uitdaging. Kleine beloning. Enorme eer.']],
+  dareWin: [['HA! Gerrit owes me a sausage!', 'HA! Gerrit is me een worst schuldig!'], ['Paid. Don\'t spend it all on hats. Or do.', 'Betaald. Geef het niet allemaal uit aan hoedjes. Of wel.']],
+  dareFail: [['Gerrit is dancing now. This is your fault.', 'Gerrit staat nu te dansen. Dit is jouw schuld.'], ['Too late. I ate the prize.', 'Te laat. Ik heb de prijs opgegeten.']],
+  geese: [['STOP! Goose crossing! They have lawyers!', 'STOP! Overstekende ganzen! Ze hebben advocaten!'], ['Never look a goose in the eye. That\'s how we lost Kees.', 'Kijk een gans nooit in de ogen. Zo zijn we Kees kwijtgeraakt.']],
+  goosed: [['You angered the geese. I can\'t protect you any more.', 'Je hebt de ganzen boos gemaakt. Ik kan je niet meer beschermen.'], ['That goose has my home address!', 'Die gans heeft mijn huisadres!']],
+  ufo: [['I see a flying saucer. It took a cow. The cow looked pleased.', 'Ik zie een vliegende schotel. Hij nam een koe mee. Die keek tevreden.', 'herring']],
+  pet: [['It likes you. It has terrible judgement.', 'Hij vindt je leuk. Hij heeft een slechte smaak.'], ['Feed it twice a day. Or it feeds itself. On your sofa.', 'Geef hem twee keer per dag eten. Anders eet hij zelf. Je bank.']],
+  tune: [['More power! What could go wrong? Everything. Lovely.', 'Meer vermogen! Wat kan er misgaan? Alles. Heerlijk.', 'prof'], ['It now goes faster than your common sense.', 'Hij gaat nu sneller dan je gezonde verstand.']],
+  snack: [['Chew! We\'re criminals, not animals.', 'Kauwen! We zijn boeven, geen beesten.'], ['Crumbs are evidence!', 'Kruimels zijn bewijs!', 'cop']],
+  toy_cheese: [['Cheese! The wheel of justice!', 'Kaas! Het wiel der gerechtigheid!']], toy_pillow: [['Pillow fight! Everybody wins! Except the pillow.', 'Kussengevecht! Iedereen wint! Behalve het kussen.']], toy_fish: [['Slapped with a herring. A classic Dutch greeting.', 'Een klap met een haring. Een echte Hollandse groet.']],
+  s_fashion: [['Welcome to Pants on Fire! Everything is 100% possibly wool.', 'Welkom bij Broek in Brand! Alles is 100% misschien wol.', 'disco'], ['That jacket says "innocent". In a whisper.', 'Dat jasje zegt "onschuldig". Fluisterend.', 'disco']],
+  s_toys: [['Careful! The bananas are loaded.', 'Voorzichtig! De bananen zijn geladen.', 'prof'], ['All weapons tested on my brother. He giggles now.', 'Alle wapens getest op mijn broer. Hij giechelt nu.', 'prof']],
+  s_garage: [['I fix cars! Sometimes the same one, for years.', 'Ik repareer auto\'s! Soms jarenlang dezelfde.', 'gerrit'], ['I had one screw left over. That\'s good, right?', 'Ik had één schroef over. Dat is goed, toch?', 'gerrit']],
+  s_snack: [['Fresh fish! Well, fish. Well, fresh-ish.', 'Verse vis! Nou ja, vis. Nou ja, versachtig.', 'herring'], ['Eat up, matey. The seagulls are watching.', 'Eet op, maatje. De meeuwen kijken mee.', 'herring']],
+  s_pets: [['Take one, dear. The goose has already chosen you.', 'Neem er een, lieverd. De gans heeft jou al gekozen.', 'oma'], ['No returns. They know the way back, but you don\'t.', 'Niet ruilen. Zij weten de weg terug, jij niet.', 'oma']]
+};
+for (const k in MORE2) SAY[k] = (SAY[k] || []).concat(MORE2[k]);
+SHOUTS.push(['My insurance covers this!', 'Hier ben ik voor verzekerd!'], ['Do it again!', 'Nog een keer!'], ['My soup!', 'M\'n soep!'], ['I was on the phone!', 'Ik was aan het bellen!'], ['Is this a tax thing?', 'Is dit iets van de belasting?'], ['Mamaaaa!', 'Mamaaaa!'], ['I can see my house!', 'Ik zie mijn huis!'], ['That\'s going in my diary!', 'Dit komt in m\'n dagboek!']);
+COPS.push(['Freeze! Or slow down! Or wave!', 'Sta stil! Of rem af! Of zwaai!'], ['My doughnut fell because of you!', 'M\'n donut viel door jou!'], ['This is going in a VERY long report!', 'Dit wordt een HEEL lang verslag!'], ['Can we do this after lunch?', 'Kan dit na de lunch?'], ['I only have one bullet. It\'s a mint.', 'Ik heb nog één kogel. Het is een pepermuntje.']);
+NEWS.push(['Goose family demands zebra crossing without zebra', 'Ganzengezin eist oversteekplaats zonder zebra'], ['Windmill "just tired", says doctor', 'Molen is "gewoon moe", zegt dokter'], ['Farmer reports missing cow: "She left in a lamp"', 'Boer mist koe: "Ze vertrok in een lamp"'], ['Slick Sjaak opens hair gel museum', 'Gladde Sjaak opent haargelmuseum'],
+  ['Study: 9 out of 10 traffic cones feel unappreciated', 'Onderzoek: 9 van de 10 pylonnen voelen zich niet gewaardeerd'], ['Couch seen driving 80 km/h, owner "very relaxed"', 'Bank rijdt 80 km/u, eigenaar "heel ontspannen"'], ['Local herring wins beauty contest', 'Plaatselijke haring wint schoonheidswedstrijd'], ['Mayor forgets own name during speech, gets applause', 'Burgemeester vergeet eigen naam in speech, krijgt applaus']);
+const MORE_CHATS = [['I followed my GPS into a bakery. Best day ever.', 'Ik volgde mijn navigatie een bakkerij in. Beste dag ooit.'], ['My neighbour is a UFO. I mean, has a UFO. I said too much.', 'Mijn buurman is een ufo. Ik bedoel, heeft een ufo. Ik zei te veel.'], ['I\'m practising being a statue. You ruined it.', 'Ik oefen om een standbeeld te zijn. Jij verpest het.'], ['My doctor says I need more cheese. He is a mouse.', 'Mijn dokter zegt dat ik meer kaas nodig heb. Hij is een muis.'],
+  ['I came for milk. That was in March.', 'Ik kwam voor melk. Dat was in maart.'], ['Don\'t trust the geese.', 'Vertrouw de ganzen niet.'], ['I knitted a sweater for my car.', 'Ik heb een trui gebreid voor mijn auto.'], ['You look like someone who returns library books late.', 'Jij ziet eruit als iemand die boeken te laat terugbrengt.'],
+  ['Slick Sjaak used all the gel in town.', 'Gladde Sjaak heeft alle gel van de stad opgemaakt.'], ['I\'m a spy. Oh no.', 'Ik ben een spion. O nee.'], ['The garage in the Sausage Works can make cars glow!', 'De garage in de Worstenwijk kan auto\'s laten gloeien!'], ['Spicy fries make you drive faster. Science!', 'Van pittige friet ga je harder rijden. Wetenschap!']];
+const RIDE_CHAT = [['Are we there yet?', 'Zijn we er al?'], ['Your radio only plays accordion!', 'Je radio speelt alleen accordeon!'], ['Something in here is moving.', 'Er beweegt hier iets.'], ['I usually take the bus. Now I remember why.', 'Meestal neem ik de bus. Nu weet ik weer waarom.'], ['Is that a steering wheel or a suggestion?', 'Is dat een stuur of een suggestie?'],
+  ['I can smell my own fear. Lavender.', 'Ik ruik mijn eigen angst. Lavendel.'], ['Left! No, other left!', 'Links! Nee, het andere links!'], ['You missed a pigeon!', 'Je miste een duif!'], ['My will is in my sock.', 'Mijn testament zit in mijn sok.'], ['Wheee! I mean: slow down.', 'Joehoe! Ik bedoel: rustig aan.']];
+const TIPS = [['Tip: geese always have right of way.', 'Tip: ganzen hebben altijd voorrang.'], ['Tip: the brake is the other one.', 'Tip: de rem is die andere.'], ['Tip: a pet on the roof does not make the car faster. Still, do it.', 'Tip: een huisdier op het dak maakt de auto niet sneller. Toch doen.'], ['Tip: police officers cannot see bushes that believe in themselves.', 'Tip: agenten zien geen struiken die in zichzelf geloven.'], ['Tip: look up at midnight.', 'Tip: kijk om middernacht omhoog.'], ['Tip: follow the arrows on the road. Or don\'t. You\'re a criminal.', 'Tip: volg de pijlen op de weg. Of niet. Je bent een boef.']];
+// Street names, west to east and north to south.
+const STREETS_V = [['West Wall', 'Westwal'], ['Cheese Street', 'Kaasstraat'], ['Clog Lane', 'Klompenlaan'], ['Waffle Way', 'Wafelweg'], ['Moustache Avenue', 'Snorrenlaan'], ['Goose Street', 'Ganzenstraat'], ['Pancake Road', 'Pannenkoekweg'], ['Mustard Lane', 'Mosterdlaan'], ['Disco Drive', 'Discodreef'], ['Sausage Street', 'Worststraat'], ['East Wall', 'Oostwal']];
+const STREETS_H = [['North Wall', 'Noordwal'], ['Tulip Street', 'Tulpenstraat'], ['Sock Alley', 'Sokkensteeg'], ['Mayor\'s Mile', 'Burgemeesterslaan'], ['Pigeon Parade', 'Duivenplein'], ['Bicycle Street', 'Fietsstraat'], ['Liquorice Lane', 'Droplaan'], ['Market Street', 'Marktstraat'], ['Fish Street', 'Visstraat'], ['Anchor Road', 'Ankerweg'], ['Harbour Quay', 'Havenkade']];
 
 const CHATS = [
   ['I taught my goldfish to sit. It won\'t stop now.', 'Ik leerde mijn goudvis zitten. Nu stopt hij niet meer.'], ['Have you seen my car? It looks like yours.', 'Heb je mijn auto gezien? Hij lijkt op die van jou.'],
@@ -480,6 +539,7 @@ const CHATS = [
   ['My dog runs the household. He has a spreadsheet.', 'Mijn hond runt het huishouden. Hij heeft een spreadsheet.'], ['Nice weather for doing nothing illegal.', 'Lekker weertje om niks illegaals te doen.'], ['I\'d shake your hand, but I\'d like to keep my watch.', 'Ik geef je geen hand, ik wil mijn horloge houden.']
 ];
 
+CHATS.push(...MORE_CHATS);
 const CHARS = {
   you: { name: ['Pip (you)', 'Pip (jij)'], skin: '#ffc89a', hair: '#7a3b12', top: '#2fb3ff', extra: 'cap', pitch: 520 },
   barry: { name: ['Big Barry, boss', 'Dikke Barry, de baas'], skin: '#f2a97e', hair: '#222', top: '#7b2ff2', extra: 'moustache', pitch: 190 },
@@ -487,7 +547,10 @@ const CHARS = {
   herring: { name: ['Captain Herring', 'Kapitein Haring'], skin: '#d99a70', hair: '#c9c9c9', top: '#0b7285', extra: 'beard', pitch: 240 },
   disco: { name: ['DJ Disco Dirk', 'DJ Disco Dirk'], skin: '#b9784f', hair: '#ffdd00', top: '#ff8c00', extra: 'shades', pitch: 420 },
   mayor: { name: ['Mayor Blabber', 'Burgemeester Blaat'], skin: '#ffd2b8', hair: '#999', top: '#2b2d42', extra: 'tie', pitch: 300 },
-  cop: { name: ['Officer Jansen', 'Agent Jansen'], skin: '#e8b08a', hair: '#543', top: '#1d4ed8', extra: 'police', pitch: 330 }
+  cop: { name: ['Officer Jansen', 'Agent Jansen'], skin: '#e8b08a', hair: '#543', top: '#1d4ed8', extra: 'police', pitch: 330 },
+  gerrit: { name: ['Gerrit', 'Gerrit'], skin: '#ffcfa8', hair: '#e8890c', top: '#2f9e44', extra: 'beanie', pitch: 480 },
+  prof: { name: ['Professor Stroop', 'Professor Stroop'], skin: '#f7cdb0', hair: '#f1f3f5', top: '#e9ecef', extra: 'goggles', pitch: 380 },
+  sjaak: { name: ['Slick Sjaak', 'Gladde Sjaak'], skin: '#d99a70', hair: '#111111', top: '#c92a2a', extra: 'slick', pitch: 260 }
 };
 
 function drawFace(cv, key, mouthOpen) {
@@ -511,6 +574,9 @@ function drawFace(cv, key, mouthOpen) {
   if (e === 'beard') { ell(50, 80, 24, 14, '#d8d8d8'); ell(50, 72, 9, mouthOpen ? 6 : 2.5, '#7a1030'); box(24, 14, 52, 14, '#173f5f'); box(20, 27, 60, 5, '#111'); }
   if (e === 'shades') { box(29, 42, 19, 12, '#111'); box(52, 42, 19, 12, '#111'); box(46, 45, 8, 3, '#111'); }
   if (e === 'tie') { g.fillStyle = '#e63946'; g.beginPath(); g.moveTo(46, 84); g.lineTo(54, 84); g.lineTo(57, 100); g.lineTo(43, 100); g.fill(); }
+  if (e === 'beanie') { ell(50, 24, 31, 17, '#1971c2'); box(19, 26, 62, 9, '#ffd43b'); ell(50, 7, 7, 7, '#ffd43b'); box(44, 74, 6, 7, '#fff'); }
+  if (e === 'goggles') { ell(22, 28, 14, 16, c.hair); ell(78, 28, 14, 16, c.hair); g.lineWidth = 5; g.strokeStyle = '#a0522d'; for (const x of [39, 61]) { ell(x, 48, 11, 11, 'rgba(116,192,252,.45)'); g.beginPath(); g.arc(x, 48, 11, 0, 7); g.stroke(); } box(8, 45, 20, 5, '#a0522d'); box(72, 45, 20, 5, '#a0522d'); }
+  if (e === 'slick') { ell(58, 20, 32, 16, '#111'); ell(44, 17, 14, 4, '#5c6370'); box(32, 64, 36, 3, '#111'); ell(50, 93, 6, 5, '#ffd43b'); }
   if (e === 'police') { box(22, 14, 56, 16, '#152a6b'); box(20, 28, 60, 5, '#111'); ell(50, 22, 5, 5, '#ffd60a'); }
   g.restore();
 }
@@ -577,10 +643,22 @@ class Batch {
   }
 }
 const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+// Car paint: shiny, with a small painted sky that mirrors in it.
+const skyCube = (() => {
+  const face = k => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    if (k === 2) { g.fillStyle = '#eaf6ff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#9fd0f5'; for (let i = 0; i < 5; i++) g.fillRect(i * 14, 10 + i * 7, 22, 8); }
+    else if (k === 3) { g.fillStyle = '#4a4f5c'; g.fillRect(0, 0, 64, 64); }
+    else { const s = g.createLinearGradient(0, 0, 0, 64); s.addColorStop(0, '#cfeaff'); s.addColorStop(0.46, '#ffffff'); s.addColorStop(0.5, '#6f7c94'); s.addColorStop(1, '#3f4450'); g.fillStyle = s; g.fillRect(0, 0, 64, 64); g.fillStyle = '#7d8aa5'; for (let i = 0; i < 6; i++) g.fillRect(i * 11, 32 - 6 - (i * 7 + k * 5) % 14, 8, 22); }
+    return c;
+  };
+  const t = new THREE.CubeTexture([0, 1, 2, 3, 4, 5].map(face)); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+})();
+const carMat = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x777777, envMap: skyCube, combine: THREE.MixOperation, reflectivity: 0.2 });
 const glowMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xffc861, emissiveIntensity: 0 });
 // Snow settles on everything that faces up, rain makes it darker.
 const groundFx = { uSnow: { value: 0 }, uWet: { value: 0 } };
-solidMat.onBeforeCompile = s => {
+carMat.onBeforeCompile = solidMat.onBeforeCompile = s => {
   s.uniforms.uSnow = groundFx.uSnow; s.uniforms.uWet = groundFx.uWet;
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = normal.y;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp; uniform float uSnow; uniform float uWet;')
@@ -612,9 +690,9 @@ const blockCenter = b => -HALF + b * CELL + CELL / 2;
 const nearestNode = v => clamp(Math.round((v + HALF) / CELL), 0, N);
 
 const grid = new Map(), HS = 16;
-const gkey = (i, j) => i * 1000 + j;
+const gkey = (i, j) => i * 1000 + j, colliders = [];
 function addCollider(x, z, w, d, h = 10) {
-  const c = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h };
+  const c = { x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, h }; colliders.push(c);
   for (let i = Math.floor(c.x0 / HS); i <= Math.floor(c.x1 / HS); i++)
     for (let j = Math.floor(c.z0 / HS); j <= Math.floor(c.z1 / HS); j++) {
       const k = gkey(i, j); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c);
@@ -674,8 +752,18 @@ function spot(bi, bj, side = 0, along = 0) {
 
 const POI = {
   hideout: spot(1, 1, 0), shop: spot(7, 1, 0), police: spot(4, 1, 0), spray: spot(8, 6, 3), spray2: spot(0, 3, 1),
+  fashion: spot(3, 3, 0), toys: spot(4, 6, 0), garage: spot(7, 6, 0), snack: spot(5, 8, 0), pets: spot(2, 2, 0),
+  gerrit: spot(6, 1, 0), prof: spot(9, 5, 3), sjaak: spot(9, 9, 3),
   barry: spot(1, 1, 0, 8), oma: spot(0, 6, 1), herring: spot(3, 8, 0), disco: spot(5, 3, 0), mayor: spot(4, 4, 2), cop: spot(4, 1, 0, -10)
 };
+// Real little shops on the pavement, each with its own keeper.
+const KIOSKS = [
+  { id: 'fashion', tabs: ['clothes', 'hats'], icon: '👕', who: 'disco', sign: 10, color: '#e64980', name: ['Pants on Fire', 'Broek in Brand'] },
+  { id: 'toys', tabs: ['toys'], icon: '🧸', who: 'prof', sign: 11, color: '#4263eb', name: ['Boing & Co Toys', 'Speelgoed Boing & Co'] },
+  { id: 'garage', tabs: ['tuning', 'cars'], icon: '🔧', who: 'gerrit', sign: 12, color: '#2b8a3e', name: ['Gerrit\'s Garage', 'Gerrits Garage'] },
+  { id: 'snack', tabs: ['snacks'], icon: '🐟', who: 'herring', sign: 13, color: '#0b7285', name: ['The Salty Herring', 'De Zoute Haring'] },
+  { id: 'pets', tabs: ['pets'], icon: '🐾', who: 'oma', sign: 14, color: '#f08c00', name: ['Granny\'s Pet Corner', 'Oma\'s Dierenhoek'] }
+];
 const hideSpots = [];
 const ramps = [];
 const billboards = [];
@@ -685,7 +773,10 @@ const SIGN_TEXT = [
   [['POLICE', 'We are hiring. Please.'], ['POLITIE', 'Wij zoeken mensen. Echt.']], [['MEGAMALL', 'Buy things. Any things.'], ['MEGAMALL', 'Koop spullen. Maakt niet uit.']],
   [['VOTE BLABBER', 'He talks. A lot.'], ['STEM BLAAT', 'Hij praat. Heel veel.']], [['SPRAY & PRAY', 'New colour, who dis?'], ['SPUIT & FLUIT', 'Nieuwe kleur, wie dan?']],
   [['DRIVING SCHOOL', 'You need us.'], ['RIJSCHOOL', 'Jij hebt ons nodig.']], [['DUCKS', 'Quack responsibly'], ['EENDEN', 'Kwaak met mate']],
-  [['FRIES', 'with too much mayo'], ['PATAT', 'met te veel mayo']], [['LOST: moustache', 'Reward: €2'], ['KWIJT: snor', 'Beloning: €2']]
+  [['FRIES', 'with too much mayo'], ['PATAT', 'met te veel mayo']], [['LOST: moustache', 'Reward: €2'], ['KWIJT: snor', 'Beloning: €2']],
+  [['PANTS ON FIRE', 'Hot clothes, cold tea'], ['BROEK IN BRAND', 'Hete kleding, koude thee']], [['BOING & CO', 'Toys for tall children'], ['BOING & CO', 'Speelgoed voor lange kinderen']], [['GERRIT\'S GARAGE', 'Mostly repaired'], ['GERRITS GARAGE', 'Grotendeels gerepareerd']],
+  [['THE SALTY HERRING', 'Fresh since Tuesday'], ['DE ZOUTE HARING', 'Vers sinds dinsdag']], [['GRANNY\'S PETS', 'Please do not feed Gerrit'], ['OMA\'S DIEREN', 'Gerrit niet voeren a.u.b.']],
+  [['SLICK SJAAK GEL', 'Hold everything'], ['GLADDE SJAAK GEL', 'Houdt alles vast']], [['BEWARE OF GEESE', 'They know your name'], ['PAS OP: GANZEN', 'Ze kennen je naam']], [['MISSING: cow', 'Last seen going up'], ['VERMIST: koe', 'Voor het laatst omhoog gezien']]
 ];
 function drawBillboard(b) {
   const g = b.canvas.getContext('2d'), txt = T(SIGN_TEXT[b.i]);
@@ -714,7 +805,7 @@ const srand = (a = 0, b = 1) => { seed = (seed * 16807) % 2147483647; return a +
 const spick = a => a[Math.floor(srand(0, a.length - 0.001))];
 const BRIGHT = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#748ffc', '#da77f2', '#f783ac', '#fff3bf'];
 const propSpawns = [];
-const blocks = [], boats = [], trampolines = [], lampSpots = [], signQuads = [];
+const smokeSpots = [], blocks = [], boats = [], trampolines = [], lampSpots = [], signQuads = [];
 
 // Funny shop names, all in one texture that is redrawn when the language changes.
 const SHOP_SIGNS = [
@@ -1001,6 +1092,7 @@ function buildBlock(bi, bj) {
     }
   } else if (dist === 'industry') {
     tower(B, G, cx - 7, cz - 6, 20, 16, 9, spick(['#adb5bd', '#ffa94d', '#bac8ff']));
+    for (let i = 0; i < 2; i++) smokeSpots.push([cx + 8 + i * 6, cz - 9]);
     for (let i = 0; i < 2; i++) { const x = cx + 8 + i * 6, z = cz - 9; B.add('cyl', x, 9, z, 3.4, 18, 3.4, '#c92a2a'); B.add('cyl', x, 16, z, 3.6, 2, 3.6, '#fff'); addCollider(x, z, 3.4, 3.4, 18); }
     for (let i = 0; i < 4; i++) { const x = cx - 12 + i * 8, z = cz + 10; B.add('cyl', x, 2.5, z, 6, 5, 6, spick(['#e9ecef', '#ffd43b'])); B.add('ball', x, 5, z, 6, 3, 6, '#dee2e6'); addCollider(x, z, 6, 6, 5); }
   } else if (dist === 'harbor') {
@@ -1072,6 +1164,30 @@ function buildLampPools() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   lampPools = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: radialTexture([[0, '#ffd27a'], [0.4, '#7a5a24'], [1, '#000000']]), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   lampPools.visible = false; scene.add(lampPools);
+  // a soft halo around every lamp
+  const h = new THREE.BufferGeometry(); h.setAttribute('position', new THREE.Float32BufferAttribute(lampSpots.flatMap(([x, z]) => [x, 5.75, z]), 3));
+  halos = new THREE.Points(h, new THREE.PointsMaterial({ map: radialTexture([[0, '#ffe9b0'], [0.15, '#b07a30'], [0.5, '#3a260c'], [1, '#000000']]), size: 6, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  halos.visible = false; scene.add(halos);
+}
+let halos = null, puddles = null, blobMesh = null;
+// Soft dark edges where buildings touch the ground, and a blob under every car and person.
+function buildShadows() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#000'; g.fillRect(9, 9, 46, 46);
+  const soft = new THREE.CanvasTexture(c), p = [], uv = [], lone = { transparent: true, depthWrite: false, color: 0x1b1035 };
+  for (const q of colliders) {
+    const w = q.x1 - q.x0, d = q.z1 - q.z0; if (q.h <= 2.5 || w > 100) continue;
+    const e = 1.6 + Math.min(w, d) * 0.06, x0 = q.x0 - e, x1 = q.x1 + e, z0 = q.z0 - e, z1 = q.z1 + e;
+    for (const [x, z, u, v] of [[x0, z1, 0, 0], [x1, z1, 1, 0], [x1, z0, 1, 1], [x0, z1, 0, 0], [x1, z0, 1, 1], [x0, z0, 0, 1]]) { p.push(x, 0.145, z); uv.push(u, v); }
+  }
+  const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); b.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  scene.add(new THREE.Mesh(b, new THREE.MeshBasicMaterial({ map: soft, opacity: 0.5, ...lone })));
+  blobMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, opacity: 0.42, ...lone }), 260);
+  blobMesh.frustumCulled = false; blobMesh.renderOrder = 1; scene.add(blobMesh);
+  // puddles that only show up in the rain
+  const P = new Batch();
+  for (let i = 0; i < 150; i++) { const r = nodePos(irand(0, N)), a = rand(-HALF, HALF), s = rand(-5, 5), v = Math.random() < 0.5; for (let k = 0; k < 3; k++) P.add('disc', (v ? r + s : a) + rand(-1, 1), 0.012 + k * 0.003, (v ? a : r + s) + rand(-1, 1), rand(1.4, 3.4), 0.01, rand(1.4, 3.4), '#8fb4d6', rand(0, 3)); }
+  puddles = new THREE.Mesh(P.geometry(), new THREE.MeshPhongMaterial({ vertexColors: true, envMap: skyCube, combine: THREE.MixOperation, reflectivity: 0.7, shininess: 120, specular: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  puddles.visible = false; scene.add(puddles);
 }
 
 function buildGround() {
@@ -1083,7 +1199,8 @@ function buildGround() {
   const road = flat(0, (WATER_Z - HALF - ROAD) / 2, HALF * 2 + ROAD + 6, WATER_Z + HALF + ROAD, '#626977', -0.05).material; // asphalt
   road.map = speckleTexture('#ffffff', ['#e4e4ea', '#d2d2da', '#f4f4f4'], 900, 2); road.map.repeat.set(60, 60); groundMats.push([road, new THREE.Color('#626977')]);
   const water = flat(0, WATER_Z + 300, HALF * 2 + 900, 600, '#ffffff', -0.08);
-  water.receiveShadow = false; water.material.map = waterTex = waveTexture(); waterTex.repeat.set(90, 38);
+  waterTex = waveTexture(); waterTex.repeat.set(90, 38); water.receiveShadow = false;
+  water.material = new THREE.MeshPhongMaterial({ map: waterTex, bumpMap: waterTex, bumpScale: 6, shininess: 70, specular: 0x9fd8ff });
 
   const B = new Batch();
   for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
@@ -1151,7 +1268,7 @@ function rampAt(x, z) {
 function buildCity() {
   buildGround();
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) buildBlock(i, j);
-  buildShopSigns(); buildTrafficLights(); buildLampPools();
+  buildShopSigns(); buildTrafficLights(); buildLampPools(); buildSights();
   // invisible city limits
   addCollider(-HALF - ROAD / 2 - 6, 30, 8, HALF * 2 + 120, 2); addCollider(HALF + ROAD / 2 + 6, 30, 8, HALF * 2 + 120, 2);
   addCollider(0, -HALF - ROAD / 2 - 6, HALF * 2 + 40, 8, 2);
@@ -1167,6 +1284,201 @@ function buildCity() {
     scene.add(batchMesh(B));
     addBillboard(p.x + 0.7, 7.8, p.z, Math.PI / 2, 5, 7); addBillboard(p.x - 0.7, 7.8, p.z, -Math.PI / 2, 5, 7);
   }
+}
+
+/* Things worth looking at: windmills, a lighthouse, balloons, a blimp, cows, smoke and one UFO. */
+const sky = { balloons: [], blimp: null, beam: null, smoke: null, ufo: null, cow: null };
+function cowParts(B, x, y, z, ry = 0, s = 1) {
+  const at_ = (fx, fy, fz) => [x + (fx * Math.cos(ry) + fz * Math.sin(ry)) * s, y + fy * s, z + (fz * Math.cos(ry) - fx * Math.sin(ry)) * s];
+  const add = (sh, f, w, h, d, c) => B.add(sh, ...at_(...f), w * s, h * s, d * s, c, ry);
+  add('orb', [0, 1.35, 0], 1.3, 1.25, 2.5, '#f8f9fa'); add('orb', [0.4, 1.55, 0.35], 0.6, 0.7, 0.9, '#212529'); add('orb', [-0.42, 1.4, -0.5], 0.55, 0.8, 0.8, '#212529'); add('orb', [0, 1.75, -0.4], 0.7, 0.5, 0.7, '#212529');
+  add('orb', [0, 1.9, 1.35], 0.75, 0.75, 0.9, '#f8f9fa'); add('orb', [0, 1.72, 1.78], 0.55, 0.45, 0.4, '#ffa8c5'); add('orb', [0, 0.8, -0.6], 0.6, 0.4, 0.6, '#ffa8c5');
+  for (const a of [-1, 1]) { add('orb', [a * 0.28, 2.05, 1.65], 0.14, 0.18, 0.12, '#111'); add('orb', [a * 0.5, 2.1, 1.2], 0.4, 0.18, 0.2, '#212529'); for (const b of [-0.8, 0.8]) add('cyl', [a * 0.4, 0.42, b], 0.26, 0.85, 0.26, '#f1f3f5'); }
+}
+function windmill(x, z, ry) {
+  const B = new Batch(), S = new Batch(), g = new THREE.Group(), hub = new THREE.Group();
+  const body = new THREE.CylinderGeometry(2.1, 4, 13, 8).toNonIndexed();
+  B.add(body, 0, 7.5, 0, 1, 1, 1, '#8d5524'); B.add('disc', 0, 0.9, 0, 9, 1.8, 9, '#c9b18a'); B.add('disc', 0, 5.2, 0, 9.4, 0.3, 9.4, '#f8f9fa'); B.add('orb', 0, 14.4, 0, 5, 3.6, 5.4, '#2b2d42'); B.add('box', 0, 2, 4, 1.6, 3, 0.4, '#2b8a3e');
+  for (const y of [4, 8, 11]) B.add('box', 0, y, 3.6 - y * 0.13, 1, 1.3, 0.4, '#ffe9a8'); for (let i = 0; i < 12; i++) B.add('box', Math.cos(i * 0.524) * 4.5, 5.8, Math.sin(i * 0.524) * 4.5, 0.15, 1, 0.15, '#f8f9fa');
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, u = [Math.sin(a), Math.cos(a)]; S.add('box', u[0] * 5, u[1] * 5, 0, 0.3, 10, 0.25, '#6b4226', 0, 0, -a); S.add('box', u[0] * 5.6 + u[1] * 0.9, u[1] * 5.6 - u[0] * 0.9, 0.05, 1.7, 8, 0.06, '#f8f9fa', 0, 0, -a); for (let k = 0; k < 7; k++) S.add('box', u[0] * (2.2 + k * 1.15) + u[1] * 0.9, u[1] * (2.2 + k * 1.15) - u[0] * 0.9, 0.1, 1.8, 0.1, 0.05, '#c92a2a', 0, 0, -a); }
+  S.add('orb', 0, 0, 0.2, 1.1, 1.1, 0.8, '#ffd43b'); hub.add(batchMesh(S)); hub.position.set(0, 14, 3.4); g.add(batchMesh(B), hub); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+  spinners.push({ o: hub, axis: 'z', speed: rand(0.5, 0.9) });
+}
+function buildSights() {
+  windmill(-HALF - 30, -130, Math.PI / 2); windmill(-HALF - 34, 70, Math.PI / 2 + 0.3); windmill(60, -HALF - 30, 0); windmill(HALF + 30, -90, -Math.PI / 2); windmill(HALF + 32, 130, -Math.PI / 2);
+  const B = new Batch();
+  // cows, fences and tulip fields just outside the city
+  for (let i = 0; i < 26; i++) { const k = i % 3, a = srand(-250, 240), o = HALF + srand(17, 25); cowParts(B, k === 0 ? -o : k === 1 ? o : a, -0.2, k === 2 ? -o : a, srand(0, 6.2), srand(0.85, 1.1)); }
+  for (const [x, z, t] of [[-HALF - 22, -60, 0], [-HALF - 22, 160, 0], [HALF + 22, 20, 0], [-120, -HALF - 22, 1], [180, -HALF - 22, 1]]) for (let r = -2; r <= 2; r++) for (let i = -9; i <= 9; i++) {
+    const px = x + (t ? i * 1.5 : r * 2), pz = z + (t ? r * 2 : i * 1.5); B.add('cone', px, 0.2, pz, 0.5, 0.8, 0.5, '#2f9e44'); B.add('orb', px, 0.8, pz, 0.6, 0.7, 0.6, ['#e03131', '#ffd43b', '#e64980', '#ff922b', '#da77f2'][r + 2]);
+  }
+  // lighthouse on a rock in the harbour
+  const lx = 150, lz = WATER_Z + 27;
+  for (let i = 0; i < 9; i++) B.add('ball', lx + Math.cos(i * 0.7) * 4.5, 0, lz + Math.sin(i * 0.7) * 4.5, 5, 3.4, 5, i % 2 ? '#868e96' : '#6c757d');
+  for (let i = 0; i < 6; i++) B.add(new THREE.CylinderGeometry(2.6 - i * 0.2, 2.8 - i * 0.2, 3, 14).toNonIndexed(), lx, 2.6 + i * 3, lz, 1, 1, 1, i % 2 ? '#f8f9fa' : '#e03131');
+  B.add('disc', lx, 19.3, lz, 5, 0.4, 5, '#343a40'); B.add('disc', lx, 20.7, lz, 2.6, 2.4, 2.6, '!#ffe9a8'); B.add('cone', lx, 22.8, lz, 4, 1.8, 4, '#c92a2a');
+  // bunting above the market streets
+  for (const j of [6, 7, 8]) for (let i = 0; i < 7; i++) for (const s of [-12, 12]) {
+    const x = blockCenter(i) + s, z = nodePos(j); for (const e of [-1, 1]) B.add('cyl', x, 3.2, z + e * 8, 0.16, 6.4, 0.16, '#f8f9fa');
+    for (let k = -5; k <= 5; k++) { const y = 5.2 + k * k * 0.045; B.add('cone', x, y, z + k * 1.45, 0.1, 0.9, 0.8, BRIGHT[(k + 5 + i) % 9], 0, Math.PI); B.add('box', x, y + 0.45, z + k * 1.45, 0.05, 0.05, 1.5, '#f8f9fa'); }
+  }
+  // café terraces downtown
+  for (const [i, j, s] of [[3, 2, 1], [5, 2, -1], [6, 4, 1], [3, 5, -1], [5, 5, 1]]) for (let k = 0; k < 3; k++) {
+    const x = blockCenter(i) + s * 18.3, z = blockCenter(j) - 5 + k * 5; B.add('cyl', x, 0.5, z, 0.14, 1, 0.14, '#343a40'); B.add('disc', x, 1, z, 1.3, 0.1, 1.3, '#f8f9fa'); B.add('cyl', x, 2, z, 0.08, 2.4, 0.08, '#adb5bd'); B.add('cone', x, 3.2, z, 2.8, 0.8, 2.8, k % 2 ? '#ffd43b' : '#e64980'); B.add('cyl', x + 0.2, 1.2, z, 0.16, 0.3, 0.16, '#c2410c');
+  }
+  // the little shops
+  for (const k of KIOSKS) {
+    const p = POI[k.id], x = p.x, z = p.z - 6.1, c = k.color;
+    B.add('box', x, 0.2, z, 6.6, 0.3, 2.6, '#868e96'); B.add('box', x, 1.9, z - 1.1, 6.4, 3.4, 0.25, c); for (const s of [-1, 1]) B.add('box', x + s * 3.1, 1.9, z, 0.25, 3.4, 2.4, c);
+    B.add('box', x, 0.85, z + 1.05, 6, 1.1, 0.4, '#a0764a'); B.add('box', x, 1.45, z + 1.05, 6.3, 0.12, 0.7, '#f8f9fa'); B.add('box', x, 3.6, z, 6.8, 0.25, 2.8, '#f8f9fa');
+    for (let i = 0; i < 9; i++) B.add('box', x - 2.96 + i * 0.74, 3.35, z + 1.9, 0.74, 0.12, 1.6, i % 2 ? '#fff' : c, 0, 0.35);
+    for (let i = 0; i < 7; i++) B.add(k.id === 'snack' ? 'orb' : 'ball', x - 2.4 + i * 0.8, 1.7, z + 1.05, 0.42, 0.36, k.id === 'snack' ? 0.8 : 0.42, BRIGHT[(i * 3) % 10]);
+    for (const s of [-1, 1]) { B.add('cone', x + s * 3.6, 0.6, z + 1.2, 1, 0.9, 1, '#c2410c', 0, Math.PI); B.add('ball', x + s * 3.6, 1.35, z + 1.2, 1.1, 1.1, 1.1, '#37b24d'); }
+    addCollider(x, z, 6.6, 2.6, 3); addBillboard(x, 5, z + 1.2, 0, k.sign, 5.2); addBillboard(x, 5, z - 1.2, Math.PI, k.sign, 5.2);
+    const S = new Batch(); // a big turning sign on the roof
+    if (k.id === 'fashion') { S.add('box', 0, 0, 0, 1.4, 1.8, 0.5, '#e64980'); for (const s of [-1, 1]) S.add('box', s * 0.95, 0.5, 0, 0.8, 0.6, 0.45, '#e64980', 0, 0, s * -0.5); S.add('orb', 0, 0.1, 0.25, 0.6, 0.6, 0.1, '#ffd43b'); }
+    if (k.id === 'toys') { S.add('orb', 0, -0.3, 0, 1.6, 1.6, 1.3, '#c98a4b'); S.add('orb', 0, 0.9, 0, 1.2, 1.1, 1.1, '#c98a4b'); for (const s of [-1, 1]) { S.add('orb', s * 0.5, 1.4, 0, 0.5, 0.5, 0.3, '#a0692f'); S.add('orb', s * 0.22, 1, 0.5, 0.14, 0.18, 0.1, '#111'); S.add('orb', s * 0.85, -0.1, 0.2, 0.5, 0.9, 0.5, '#a0692f'); } S.add('orb', 0, 0.75, 0.55, 0.4, 0.32, 0.3, '#f1d9b5'); }
+    if (k.id === 'garage') { S.add('disc', 0, 0, 0, 2.2, 0.6, 2.2, '#212529', 0, Math.PI / 2); S.add('disc', 0, 0, 0, 1.3, 0.7, 1.3, '#dee2e6', 0, Math.PI / 2); S.add('disc', 0, 0, 0, 0.4, 0.8, 0.4, '#e03131', 0, Math.PI / 2); }
+    if (k.id === 'snack') { S.add('orb', 0, 0, 0, 0.8, 1.2, 2.8, '#74c0fc'); S.add('cone', 0, 0, -1.7, 0.2, 1.3, 1.2, '#4dabf7', 0, Math.PI / 2); for (const s of [-1, 1]) { S.add('orb', s * 0.32, 0.25, 0.95, 0.2, 0.3, 0.3, '#fff'); S.add('orb', s * 0.4, 0.25, 1, 0.1, 0.16, 0.16, '#111'); } }
+    if (k.id === 'pets') { S.add('orb', 0, -0.3, 0, 1.3, 1.1, 0.5, '#f08c00'); for (const a of [-0.75, -0.26, 0.26, 0.75]) S.add('orb', Math.sin(a) * 1.15, Math.cos(a) * 1.05 - 0.1, 0, 0.5, 0.6, 0.45, '#f08c00'); }
+    const top = batchMesh(S); top.position.set(x, 7.7, z); scene.add(top); spinners.push({ o: top, axis: 'y', speed: 1.1 });
+  }
+  scene.add(batchMesh(B));
+  const duck = duckMesh('#ffd43b', 5); duck.position.set(-110, 1, WATER_Z + 50); scene.add(duck); sky.duck = duck; // every harbour needs one
+  sky.beam = new THREE.Group(); // light beams, at night
+  for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.ConeGeometry(7, 90, 12, 1, true).translate(0, -45, 0).rotateX(s * Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff0b0, transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); sky.beam.add(m); }
+  sky.beam.position.set(lx, 20.7, lz); sky.beam.visible = false; scene.add(sky.beam);
+  for (let i = 0; i < 4; i++) { // hot-air balloons
+    const A = new Batch(), c = [['#e03131', '#fff'], ['#4263eb', '#ffd43b'], ['#2b8a3e', '#ffa94d'], ['#e64980', '#74c0fc']][i];
+    for (let k = 0; k < 12; k++) A.add('orb', Math.cos(k * 0.524) * 3, 6, Math.sin(k * 0.524) * 3, 4.6, 12, 4.6, c[k % 2]);
+    A.add('cone', 0, -0.6, 0, 5, 4.5, 5, c[0], 0, Math.PI); A.add('box', 0, -5.4, 0, 2.2, 1.6, 2.2, '#a0764a'); for (const a of [-1, 1]) for (const b of [-1, 1]) A.add('cyl', a, -3.4, b, 0.08, 3, 0.08, '#343a40'); A.add('orb', 0, -4, 0, 0.8, 0.9, 0.8, '#ffc89a');
+    const m = new THREE.Mesh(A.geometry(), solidMat); m.position.set(rand(-250, 250), rand(60, 90), rand(-250, 250)); scene.add(m); sky.balloons.push(m);
+  }
+  const Z = new Batch(), bl = new THREE.Group(); // a blimp that advertises hair gel
+  Z.add('orb', 0, 0, 0, 9, 9, 28, '#f8f9fa'); Z.add('orb', 0, 0, 0, 9.2, 4, 26, '#e64980'); Z.add('box', 0, -5, 1, 2.4, 1.6, 6, '#343a40'); for (const s of [-1, 1]) { Z.add('box', s * 3, 0, -12.5, 5, 0.3, 4, '#e64980'); Z.add('box', 0, s * 3, -12.5, 0.3, 5, 4, '#e64980'); }
+  bl.add(new THREE.Mesh(Z.geometry(), solidMat)); const n0 = scene.children.length; addBillboard(4.75, 0, 0, Math.PI / 2, 15, 12); addBillboard(-4.75, 0, 0, -Math.PI / 2, 15, 12); for (const m of scene.children.slice(n0)) bl.add(m);
+  scene.add(bl); sky.blimp = bl;
+  sky.smoke = new THREE.InstancedMesh(SHAPES.orb, new THREE.MeshLambertMaterial({ color: 0xe9ecef, transparent: true, opacity: 0.55, depthWrite: false }), smokeSpots.length * 5); sky.smoke.frustumCulled = false; scene.add(sky.smoke);
+  const U = new Batch(), ufo = new THREE.Group(); // nobody believes the captain
+  U.add('orb', 0, 0, 0, 12, 2.4, 12, '#adb5bd'); U.add('orb', 0, 1.2, 0, 5.4, 4, 5.4, '#8ce99a'); U.add('orb', 0, 1.6, 0.3, 1.6, 2, 1.6, '#2b8a3e'); for (let i = 0; i < 12; i++) U.add('ball', Math.cos(i * 0.524) * 5.2, -0.4, Math.sin(i * 0.524) * 5.2, 0.8, 0.8, 0.8, '!' + BRIGHT[i % 9]);
+  const ray = new THREE.Mesh(new THREE.ConeGeometry(5.5, 54, 20, 1, true).translate(0, -27, 0), new THREE.MeshBasicMaterial({ color: 0x8ce99a, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  const C = new Batch(); cowParts(C, 0, -1.2, 0); sky.cow = new THREE.Mesh(C.geometry(), solidMat); ufo.add(new THREE.Mesh(U.geometry(), solidMat), ray, sky.cow); ufo.visible = false; scene.add(ufo); sky.ufo = ufo;
+  buildShadows();
+}
+const exO = new THREE.Object3D(); let exT = 0;
+function updateExtras(dt) {
+  exT += dt; const c = camera.position, p = pos(), night = game.night, wet = groundFx.uWet.value;
+  halos.visible = night; halos.material.opacity = lampPools.material.opacity; puddles.visible = wet > 0.05; puddles.material.opacity = wet * 0.75;
+  carMat.reflectivity = night ? 0.05 : 0.2 - 0.12 * (1 - clearSky); carMat.specular.setScalar(night ? 0.15 : 0.45);
+  sky.duck.position.y = 1.2 + Math.sin(exT) * 0.4; sky.duck.rotation.set(Math.sin(exT * 0.8) * 0.06, Math.sin(exT * 0.12) * 1.5, Math.cos(exT * 0.7) * 0.06);
+  sky.beam.visible = night; sky.beam.rotation.y = exT * 0.6;
+  sky.balloons.forEach((b, i) => { b.position.x += dt * (1.2 + i * 0.3); b.position.z += Math.sin(exT * 0.1 + i) * dt; b.position.y += Math.sin(exT * 0.4 + i * 2) * dt; if (b.position.x > 420) b.position.x = -420; });
+  const a = exT * 0.035; sky.blimp.position.set(Math.cos(a) * 190, 92, Math.sin(a) * 190); sky.blimp.rotation.y = -a;
+  smokeSpots.forEach(([x, z], i) => { for (let k = 0; k < 5; k++) { const t = (exT * 0.16 + k / 5 + i * 0.37) % 1; exO.position.set(x + t * 7, 18.5 + t * 14, z + Math.sin(t * 5 + i) * 1.2); exO.rotation.set(0, k, 0); exO.scale.setScalar((0.6 + t * 4) * (t > 0.85 ? (1 - t) / 0.15 : 1)); exO.updateMatrix(); sky.smoke.setMatrixAt(i * 5 + k, exO.matrix); } });
+  sky.smoke.instanceMatrix.needsUpdate = true;
+  let n = 0; // contact shadows
+  const blob = (x, z, h, w, l) => { if (n >= 260 || Math.abs(x - c.x) > 130 || Math.abs(z - c.z) > 130) return; exO.position.set(x, 0.17, z); exO.rotation.set(0, h, 0); exO.scale.set(w, 1, l); exO.updateMatrix(); blobMesh.setMatrixAt(n++, exO.matrix); };
+  for (const v of vehicles) if (v.y < 3 && v.mesh.visible) blob(v.x, v.z, v.h, v.t.w * 1.5 * (1 - v.y * 0.2), v.t.len * 1.3 * (1 - v.y * 0.2));
+  for (const q of peds) if (q.mesh.visible && q.y < 4) blob(q.x, q.z, 0, 1.5, 1.5); if (!player.car) blob(player.x, player.z, 0, 1.6, 1.6);
+  blobMesh.count = n; blobMesh.instanceMatrix.needsUpdate = true;
+  // the UFO only comes out late at night, with a cow in its beam
+  const late = game.started && (game.tod > 22.5 || game.tod < 3.5), u = sky.ufo; u.visible = late; if (!late) return;
+  u.position.set(Math.sin(exT * 0.05) * 210, 53 + Math.sin(exT) * 1.5, Math.sin(exT * 0.083 + 1) * 210); u.children[0].rotation.y = exT * 1.6;
+  const lift = (exT * 0.12) % 1; sky.cow.position.set(0, -50 + lift * 46, 0); sky.cow.rotation.set(0.3, exT * 2, 0.2); sky.cow.scale.setScalar(1.3 - lift * 0.8);
+  const d = dist2D(u.position.x, u.position.z, p.x, p.z); if (game.paused) return;
+  if (d < 110) boss('ufo', false, 200);
+  if (d < 6 && p.y <= 0.1) { const o = player.car || player; o.vy = 13; o.y = 0.5; audio.sfx('hum'); stunt(60, ['Beamed up!', 'Omhoog gestraald!']); achieve('ufo'); }
+}
+
+/* Your pet walks behind you and rides on the roof of your car. */
+let petMesh = null; const petAt = { x: 0, z: 0, h: 0, p: 0, y: 0 };
+const ROOFS = { compact: 2.05, sedan: 1.97, taxi: 2.4, police: 2.4, sport: 1.6, truck: 3.7, bus: 3.7, icecream: 3, clown: 2.6, hotdog: 2.85, gold: 1.8, tractor: 3.55, couch: 1.2, ducky: 3.4, bike: 1.4, scooter: 1.4, skate: 0.4 };
+function dressPet() {
+  if (petMesh) scene.remove(petMesh); petMesh = null; const id = save.pet; if (id === 'pet_none') return;
+  const B = new Batch();
+  if (id === 'pet_dog') petMesh = makeDog();
+  if (id === 'pet_duck') petMesh = duckMesh('#ffe066', 0.45);
+  if (id === 'pet_cow') cowParts(B, 0, 0, 0, 0, 0.5);
+  if (id === 'pet_goose') gooseParts(B, 1);
+  if (id === 'pet_cat') { B.add('orb', 0, 0.5, 0, 0.4, 0.42, 0.95, '#e8890c'); B.add('orb', 0, 0.82, 0.45, 0.44, 0.42, 0.42, '#e8890c'); B.add('cyl', 0, 0.85, -0.5, 0.09, 0.8, 0.09, '#e8890c', 0, -0.3); for (const s of [-1, 1]) { B.add('cone', s * 0.14, 1.08, 0.45, 0.16, 0.22, 0.12, '#c2410c'); B.add('orb', s * 0.1, 0.87, 0.64, 0.09, 0.11, 0.05, '#2b8a3e'); for (const z of [-0.3, 0.3]) B.add('cyl', s * 0.12, 0.18, z, 0.11, 0.38, 0.11, '#fff3e0'); } for (let i = 0; i < 3; i++) B.add('orb', 0, 0.66, -0.25 + i * 0.2, 0.36, 0.16, 0.08, '#c2410c'); B.add('orb', 0, 0.78, 0.66, 0.1, 0.07, 0.06, '#e64980'); }
+  if (id === 'pet_sheep') { for (let i = 0; i < 12; i++) B.add('ball', Math.cos(i * 2.4) * 0.28, 0.75 + (i % 3) * 0.14, Math.sin(i * 2.4) * 0.42, 0.5, 0.48, 0.5, '#f8f9fa'); B.add('orb', 0, 1, 0.66, 0.34, 0.42, 0.4, '#343a40'); for (const s of [-1, 1]) { B.add('orb', s * 0.1, 1.08, 0.84, 0.09, 0.1, 0.05, '#fff'); B.add('orb', s * 0.22, 1.02, 0.6, 0.2, 0.1, 0.12, '#343a40'); for (const z of [-0.3, 0.3]) B.add('cyl', s * 0.18, 0.25, z, 0.11, 0.5, 0.11, '#343a40'); } }
+  if (!petMesh) petMesh = batchMesh(B); scene.add(petMesh); petAt.x = player.x - 2; petAt.z = player.z;
+}
+function updatePet(dt) {
+  if (!petMesh) return; const v = player.car, q = petAt;
+  if (v) { // best seat in the house
+    const y = v.y + (ROOFS[v.type] || 2) - 0.02, b = v.t.two ? -1 : v.type === 'couch' ? 0.2 : -v.t.len * 0.06; q.x = v.x + Math.sin(v.h) * b; q.z = v.z + Math.cos(v.h) * b; q.h = v.h;
+    petMesh.position.set(q.x, y + Math.abs(Math.sin(game.time * 11)) * Math.min(0.12, Math.abs(v.speed) * 0.006), q.z); petMesh.rotation.set(0, v.h, (v.roll || 0) * 2); return;
+  }
+  let d = dist2D(q.x, q.z, player.x, player.z); if (d > 25) { q.x = player.x - Math.sin(player.h) * 2; q.z = player.z - Math.cos(player.h) * 2; d = 2; }
+  if (d > 2.2) { const k = Math.min(d - 2, (d > 6 ? 14 : 8) * dt) / d; q.h = Math.atan2(player.x - q.x, player.z - q.z); q.x += (player.x - q.x) * k; q.z += (player.z - q.z) * k; q.p += dt * 12; } else q.p = 0;
+  petMesh.position.set(q.x, Math.abs(Math.sin(q.p)) * 0.25, q.z); petMesh.rotation.set(0, q.h, 0);
+  if (Math.random() < dt * 0.03) audio.sfx(PETS[save.pet].sound);
+}
+
+/* Mother goose and her children cross the road whenever they feel like it. */
+const geese = { on: false, t: 25, list: [], meshes: [] };
+function gooseParts(B, s, body = '#ffffff') {
+  B.add('orb', 0, 0.75 * s, 0, 0.7 * s, 0.65 * s, 1.1 * s, body); B.add('cyl', 0, 1.25 * s, 0.45 * s, 0.2 * s, 0.9 * s, 0.2 * s, body, 0, 0.15); B.add('orb', 0, 1.72 * s, 0.56 * s, 0.32 * s, 0.32 * s, 0.4 * s, body); B.add('cone', 0, 1.68 * s, 0.86 * s, 0.15 * s, 0.34 * s, 0.15 * s, '#f76707', 0, Math.PI / 2); B.add('cone', 0, 0.85 * s, -0.65 * s, 0.4 * s, 0.5 * s, 0.2 * s, body, 0, -1.2);
+  for (const a of [-1, 1]) { B.add('orb', a * 0.14 * s, 1.78 * s, 0.65 * s, 0.07 * s, 0.08 * s, 0.07 * s, '#111'); B.add('cyl', a * 0.16 * s, 0.22 * s, 0, 0.08 * s, 0.45 * s, 0.08 * s, '#f76707'); B.add('box', a * 0.16 * s, 0.03, 0.1 * s, 0.22 * s, 0.05, 0.32 * s, '#f76707'); B.add('orb', a * 0.34 * s, 0.82 * s, -0.05 * s, 0.14 * s, 0.4 * s, 0.8 * s, body === '#ffffff' ? '#e9ecef' : '#f5d442'); }
+}
+function updateGeese(dt) {
+  const v = player.car, p = pos();
+  if (!geese.meshes.length) for (let i = 0; i < 6; i++) { const B = new Batch(); gooseParts(B, i ? 0.55 : 1.15, i ? '#ffe066' : '#ffffff'); const m = batchMesh(B); m.visible = false; scene.add(m); geese.meshes.push(m); }
+  if (!geese.on) {
+    geese.t -= dt; if (geese.t > 0 || !v || Math.abs(v.speed) < 7 || game.wanted > 1) return;
+    // somewhere ahead of you, halfway a street
+    const alongX = Math.abs(Math.sin(v.h)) > 0.9; if (!alongX && Math.abs(Math.cos(v.h)) < 0.9) return;
+    const s = Math.sign(alongX ? Math.sin(v.h) : Math.cos(v.h)), road = alongX ? nodePos(nearestNode(v.z)) : nodePos(nearestNode(v.x)), cell = Math.floor(((alongX ? v.x : v.z) + s * 70 + HALF) / CELL);
+    if (cell < 0 || cell > N - 1 || Math.abs((alongX ? v.z : v.x) - road) > 8) { geese.t = 3; return; }
+    const mid = blockCenter(cell) + rand(-8, 8), side = pick([-1, 1]);
+    Object.assign(geese, { on: true, hit: false, waited: 0, alongX, side, x: alongX ? mid : road, z: alongX ? road : mid });
+    geese.list = geese.meshes.map((m, i) => { const o = -side * (9 + i * 1.5); m.visible = true; return { x: alongX ? mid + Math.sin(i * 2) * 0.3 : road + o, z: alongX ? road + o : mid + Math.sin(i * 2) * 0.3, y: 0, fly: 0, vx: 0, vz: 0, p: i }; });
+    boss('geese', false, 60); audio.sfx('horn_goose'); return;
+  }
+  let busy = false; const d0 = dist2D(p.x, p.z, geese.x, geese.z);
+  geese.list.forEach((g, i) => {
+    const m = geese.meshes[i];
+    if (g.fly) { g.fly += dt; g.x += g.vx * dt; g.z += g.vz * dt; g.y += 7 * dt; if (g.fly < 4) busy = true; else m.visible = false; m.rotation.set(-0.4, Math.atan2(g.vx, g.vz), Math.sin(g.fly * 25) * 0.5); }
+    else {
+      const e = geese.side * (10 + (5 - i) * 0.2), cur = geese.alongX ? g.z - geese.z : g.x - geese.x;
+      if ((e - cur) * geese.side > 0) { busy = true; const k = geese.side * 2.3 * dt; if (geese.alongX) g.z += k; else g.x += k; g.p += dt * 9; } else if (geese.hit || d0 < 60) g.p = 0;
+      m.rotation.set(0, geese.alongX ? (geese.side > 0 ? 0 : Math.PI) : geese.side * Math.PI / 2, Math.sin(g.p) * 0.14);
+      if (v && v.y < 1.5 && Math.abs(v.speed) > 3 && dist2D(v.x + Math.sin(v.h) * v.t.len * 0.3, v.z + Math.cos(v.h) * v.t.len * 0.3, g.x, g.z) < v.t.w / 2 + 0.7) { // nobody gets hurt, but they will remember this
+        geese.hit = true; for (const q of geese.list) if (!q.fly) { q.fly = 0.01; const a = rand(0, 6.3); q.vx = v.vx * 0.5 + Math.sin(a) * 5; q.vz = v.vz * 0.5 + Math.cos(a) * 5; }
+        burst(g.x, 1.5, g.z, '#ffffff', 26, 9, 0.28); audio.sfx('horn_goose'); audio.sfx('flap'); boss('goosed', true); addHeat(8); achieve('goose');
+      }
+    }
+    m.position.set(g.x, g.y + (g.fly ? 0 : Math.abs(Math.sin(g.p)) * 0.08), g.z);
+  });
+  if (!geese.hit && v && d0 < 45 && Math.abs(v.speed) < 3) geese.waited += dt;
+  if (!busy) {
+    if (!geese.hit && geese.waited > 1.5) { addMoney(20); addScore(80, ['Polite to geese: +€20', 'Beleefd tegen ganzen: +€20']); audio.sfx('coin'); }
+    if (d0 > 70 || geese.hit) { geese.on = false; geese.t = rand(50, 95); for (const m of geese.meshes) m.visible = false; } else geese.waited = -1e9;
+  }
+}
+
+// Coloured light under your own car.
+const neon = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: radialTexture([[0, '#ffffff'], [0.5, '#8a8a8a'], [1, '#000000']]), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+neon.visible = false; neon.renderOrder = 3; scene.add(neon);
+function updateNeon() {
+  const v = player.car, n = save.tune.neon; neon.visible = !!v && n !== 'neon_off' && v.y < 3; if (!neon.visible) return;
+  neon.position.set(v.x, 0.21, v.z); neon.rotation.y = v.h; neon.scale.set(v.t.w * 3, 1, v.t.len * 2);
+  if (n === 'neon_rainbow') neon.material.color.setHSL(game.time * 0.4 % 1, 1, 0.55); else neon.material.color.set({ neon_pink: '#ff3fae', neon_blue: '#25c4ff', neon_green: '#4dff4d' }[n]);
+}
+
+// The shopkeepers wave when you come close.
+const keepers = [];
+function buildKeepers() {
+  for (const k of KIOSKS) {
+    const c = CHARS[k.who], [hat, look, size] = ACTOR_LOOK[k.who], g = makePerson(c.top, '#2b2d42', c.skin, c.hair, hat, look), p = POI[k.id];
+    g.scale.set(...size); g.position.set(p.x, 0.3, p.z - 6.3); scene.add(g); keepers.push({ g, p });
+    const m = makeMarker(k.color, 2.6, 1.1); m.position.set(p.x, 0, p.z); m.userData.arrow.visible = false;
+  }
+}
+function updateKeepers() {
+  const p = pos();
+  for (const k of keepers) { const d = dist2D(p.x, p.z, k.p.x, k.p.z); k.g.visible = d < 120; if (d < 25) { const a = k.g.userData.arms; a[1].rotation.x = -2.7; a[1].rotation.z = 0.3 + Math.sin(game.time * 9) * 0.35; k.g.rotation.y = clamp(Math.atan2(p.x - k.p.x, p.z - k.p.z + 6), -1, 1); } }
 }
 
 /* =========================================================================
@@ -1186,6 +1498,9 @@ const VTYPES = {
   gold: { name: ['Golden Bathtub', 'Gouden Badkuip'], max: 48, acc: 30, turn: 2.6, len: 4.2, w: 2.2, mass: 1.3, color: '#ffd43b' },
   bike: { name: ['Bicycle', 'Fiets'], max: 15, acc: 9, turn: 2.8, len: 2, w: 0.8, mass: 0.3, two: true },
   scooter: { name: ['Scooter', 'Scooter'], max: 22, acc: 13, turn: 2.8, len: 2, w: 0.9, mass: 0.4, two: true },
+  tractor: { name: ['Grumpy Tractor', 'Norse Tractor'], max: 17, acc: 13, turn: 2, len: 4.2, w: 2.3, mass: 2.6, color: '#2b8a3e' },
+  couch: { name: ['Couch Potato', 'Rijdende Bank'], max: 30, acc: 18, turn: 2.6, len: 3, w: 3, mass: 0.9, color: '#c2255c' },
+  ducky: { name: ['Giant Duck', 'Reuzeneend'], max: 38, acc: 23, turn: 2.6, len: 4.4, w: 2.4, mass: 1.2, color: '#ffd43b' },
   skate: { name: ['Skateboard', 'Skateboard'], max: 17, acc: 10, turn: 3.2, len: 1.6, w: 0.7, mass: 0.2, two: true }
 };
 const wheelGeo = (() => {
@@ -1237,6 +1552,19 @@ function carGeometry(type, color) {
   } else if (type === 'skate') {
     B.add('box', 0, 0.28, 0, 0.6, 0.1, 1.5, color); B.add('box', 0, 0.36, 0.75, 0.6, 0.1, 0.25, '#ffd43b', 0, -0.4); B.add('box', 0, 0.36, -0.75, 0.6, 0.1, 0.25, '#ffd43b', 0, 0.4);
     for (const x of [-0.25, 0.25]) for (const z of [-0.5, 0.5]) B.add('cyl', x, 0.13, z, 0.24, 0.14, 0.24, '#fff', 0, 0, Math.PI / 2);
+  } else if (type === 'tractor') {
+    B.add('box', 0, 1.35, 0.9, 1.1, 0.9, 2.3, color); B.add('box', 0, 1.35, 2.06, 0.9, 0.7, 0.06, '#343a40'); for (const s of [-1, 1]) { B.add('orb', s * 0.32, 1.55, 2.08, 0.28, 0.28, 0.14, '!#fff3c4'); B.add('box', s * 0.95, 1.75, -1.2, 0.5, 0.14, 1.9, color); B.add('box', s * 0.95, 1.4, -0.3, 0.5, 0.7, 0.12, color); }
+    B.add('box', 0, 1, -0.9, 1.3, 0.6, 1.8, '#343a40'); B.add('box', 0, 1.5, -1, 0.9, 0.2, 0.8, '#ffd43b'); B.add('box', 0, 1.9, -1.4, 0.9, 0.8, 0.16, '#ffd43b');
+    B.add('cyl', 0.35, 2.4, 1.2, 0.16, 1.4, 0.16, '#868e96'); B.add('cyl', 0, 1.8, 0, 0.6, 0.07, 0.6, '#111', 0, 0.9); for (const x of [-0.75, 0.75]) for (const z of [-1.9, -0.1]) B.add('cyl', x, 2.5, z, 0.1, 1.9, 0.1, '#343a40'); B.add('box', 0, 3.45, -1, 1.9, 0.14, 2.3, color);
+    B.add('box', 0, 1.1, -2.3, 2.4, 0.5, 0.3, '#d9a066'); for (let i = 0; i < 6; i++) B.add('cone', -1 + i * 0.4, 0.75, -2.35, 0.14, 0.5, 0.14, '#868e96', 0, Math.PI);
+  } else if (type === 'couch') { // the only car with cushions
+    const dark = '#a61e4d'; B.add('box', 0, 0.72, 0, W, 0.5, L * 0.86, color); B.add('box', 0, 1.5, -L * 0.36, W, 1.5, 0.5, color); B.add('cyl', 0, 2.25, -L * 0.36, 0.5, W, 0.5, color, 0, 0, q);
+    for (const s of [-1, 1]) { B.add('box', s * (W / 2 - 0.2), 1.15, 0, 0.45, 0.8, L * 0.86, dark); B.add('cyl', s * (W / 2 - 0.2), 1.55, 0, 0.5, L * 0.86, 0.5, dark, 0, q); B.add('box', s * 0.62, 1.05, 0.1, 1.15, 0.3, 1.8, '#e64980'); B.add('orb', s * 0.7, 1.6, -0.6, 0.9, 0.8, 0.4, s > 0 ? '#ffd43b' : '#74c0fc', s * 0.3); B.add('orb', s * 1.1, 0.75, L / 2 - 0.15, 0.3, 0.3, 0.14, '!#fff3c4'); B.add('orb', s * 1.1, 0.8, -L / 2 + 0.02, 0.26, 0.26, 0.12, '!#d01010'); }
+    B.add('cyl', 1.05, 2.5, -1, 0.07, 2.6, 0.07, '#343a40'); B.add('cone', 1.05, 3.9, -1, 1, 0.7, 1, '#ffe066'); B.add('ball', 1.05, 3.6, -1, 0.3, 0.3, 0.3, '!#fff3c4');
+  } else if (type === 'ducky') {
+    B.add('orb', 0, 1.3, -0.1, W, 1.9, L, color); B.add('orb', 0, 2.75, 0.95, 1.6, 1.5, 1.6, color); B.add('cone', 0, 1.9, -2, 1.2, 1.2, 0.7, color, 0, -0.9); B.add('box', 0, 0.62, 0, W * 0.8, 0.3, L * 0.8, '#343a40');
+    B.add('box', 0, 2.6, 1.85, 0.9, 0.16, 0.7, '#f76707'); B.add('box', 0, 2.42, 1.75, 0.7, 0.12, 0.5, '#e8590c');
+    for (const s of [-1, 1]) { B.add('orb', s * 0.42, 3, 1.62, 0.42, 0.5, 0.3, '#fff'); B.add('orb', s * 0.42, 3, 1.76, 0.22, 0.28, 0.1, '#111'); B.add('orb', s * 1.1, 1.45, -0.3, 0.4, 0.9, 1.9, '#f5c211'); B.add('orb', s * 0.6, 1, L / 2 - 0.25, 0.3, 0.3, 0.16, '!#fff3c4'); B.add('orb', s * 0.5, 1.1, -L / 2 + 0.15, 0.28, 0.28, 0.16, '!#d01010'); }
   } else if (type === 'truck') {
     B.add('box', 0, 1.7, L / 2 - 1.2, W, 2.2, 2.2, color); B.add('box', 0, 2.3, L / 2 - 0.08, W * 0.85, 0.8, 0.1, glass);
     B.add('box', 0, 2.3, -1.3, W * 1.05, 2.8, L - 3, '#f1f3f5'); B.add('box', 0, 0.8, 0, W * 0.8, 0.4, L, '#343a40'); lights(); mirrors(2.2, L / 2 - 0.4);
@@ -1295,11 +1623,13 @@ function makeVehicle(type, x, z, h = 0, color) {
   const t = VTYPES[type];
   color = color || t.color || pick(CARCOLORS);
   const mesh = new THREE.Group();
-  const body = new THREE.Mesh(carGeometry(type, color), solidMat);
+  const body = new THREE.Mesh(carGeometry(type, color), t.two || type === 'couch' ? solidMat : carMat);
   body.castShadow = true; mesh.add(body);
   const wheels = [];
   if (!t.two) for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const w = new THREE.Mesh(wheelGeo, wheelMat); w.position.set(sx * (t.w / 2 - 0.08), 0.5, sz * (t.len / 2 - 0.9)); w.rotation.order = 'YXZ'; w.userData.front = sz > 0; mesh.add(w); wheels.push(w);
+    if (type === 'tractor') { const r = sz < 0 ? 1.9 : 1.1; w.scale.set(1.3, r, r); w.position.y = r / 2; }
+    if (type === 'couch') { w.scale.setScalar(0.7); w.position.set(sx * 1.1, 0.35, sz * 1); }
   }
   if (type !== 'skate') { const beam = new THREE.Mesh(beamGeo2, beamMat); beam.position.set(0, 0.22, t.len / 2); beam.visible = false; mesh.add(beam); mesh.userData.beam = beam; }
   if (type === 'police') {
@@ -1346,6 +1676,12 @@ function hatParts(B, id) {
   if (id === 'hat_chef') { B.add('cyl', 0, 2.65, 0, 0.55, 0.55, 0.55, '#fff'); B.add('ball', 0, 3.05, 0, 0.9, 0.55, 0.9, '#fff'); }
   if (id === 'hat_bunny') for (const s of [-1, 1]) { B.add('box', s * 0.2, 2.9, 0, 0.18, 0.9, 0.1, '#fff', 0, 0, -s * 0.15); B.add('box', s * 0.2, 2.9, 0.06, 0.08, 0.6, 0.04, '#f783ac', 0, 0, -s * 0.15); }
   if (id === 'hat_prop') { B.add('ball', 0, 2.48, 0, 0.72, 0.4, 0.72, '#4dabf7'); B.add('box', 0, 2.82, 0, 1.2, 0.05, 0.18, '#e03131'); B.add('cyl', 0, 2.72, 0, 0.08, 0.25, 0.08, '#333'); }
+  if (id === 'hat_beanie') { B.add('orb', 0, 2.48, 0, 0.8, 0.62, 0.78, '#1971c2'); B.add('disc', 0, 2.42, 0, 0.82, 0.18, 0.8, '#ffd43b'); B.add('orb', 0, 2.84, 0, 0.26, 0.26, 0.26, '#ffd43b'); }
+  if (id === 'hat_fish') { B.add('orb', 0, 2.68, 0, 0.4, 0.5, 1.2, '#74c0fc'); B.add('cone', 0, 2.68, -0.75, 0.12, 0.5, 0.6, '#4dabf7', 0, Math.PI / 2); for (const s of [-1, 1]) { B.add('orb', s * 0.17, 2.78, 0.4, 0.1, 0.16, 0.16, '#fff'); B.add('orb', s * 0.2, 2.78, 0.42, 0.06, 0.08, 0.08, '#111'); } }
+  if (id === 'hat_pot') { B.add('cyl', 0, 2.66, 0, 0.8, 0.5, 0.8, '#adb5bd'); B.add('disc', 0, 2.92, 0, 0.84, 0.06, 0.84, '#868e96'); B.add('box', 0, 2.7, -0.75, 0.14, 0.08, 0.8, '#212529'); }
+  if (id === 'hat_viking') { B.add('orb', 0, 2.5, 0, 0.78, 0.6, 0.76, '#adb5bd'); B.add('disc', 0, 2.44, 0, 0.8, 0.1, 0.78, '#a0522d'); for (const s of [-1, 1]) { B.add('cone', s * 0.5, 2.75, 0, 0.2, 0.6, 0.2, '#fff3bf', 0, 0, -s * 0.5); } }
+  if (id === 'hat_ufo') { B.add('disc', 0, 2.75, 0, 1.4, 0.12, 1.4, '#adb5bd'); B.add('orb', 0, 2.85, 0, 0.7, 0.55, 0.7, '#69db7c'); for (let i = 0; i < 8; i++) B.add('ball', Math.cos(i * 0.785) * 0.6, 2.76, Math.sin(i * 0.785) * 0.6, 0.16, 0.16, 0.16, BRIGHT[i]); }
+  if (id === 'hat_mill') { B.add('cone', 0, 2.8, 0, 0.8, 0.9, 0.8, '#a0522d'); B.add('orb', 0, 3.2, 0, 0.3, 0.3, 0.3, '#e03131'); for (let i = 0; i < 4; i++) B.add('box', Math.sin(i * 1.571 + 0.6) * 0.45, 2.95 + Math.cos(i * 1.571 + 0.6) * 0.45, 0.36, 0.16, 0.85, 0.04, '#fff', 0, 0, -(i * 1.571 + 0.6)); }
   if (id === 'hat_cheese') { B.add('box', 0, 2.65, 0, 0.9, 0.45, 0.9, '#ffd43b', 0.4, 0, 0.2); B.add('ball', 0.2, 2.8, 0.4, 0.2, 0.2, 0.2, '#e8a800'); }
 }
 function makePerson(shirt, pants, skin, hair, hat = 'hat_none', o = {}) {
@@ -1407,13 +1743,15 @@ function animPerson(g, phase, amp) {
    ========================================================================= */
 const OUTFIT_COLORS = {
   outfit_street: ['#2fb3ff', '#334155'], outfit_tux: ['#15151d', '#15151d'], outfit_hawaii: ['#ff6b6b', '#ffe066'],
-  outfit_banana: ['#ffe135', '#ffe135'], outfit_ninja: ['#1a1a2e', '#1a1a2e'], outfit_orange: ['#ff7b00', '#ff7b00'], outfit_disco: ['#da77f2', '#f8f9fa'], outfit_tulip: ['#e64980', '#2b8a3e']
+  outfit_banana: ['#ffe135', '#ffe135'], outfit_ninja: ['#1a1a2e', '#1a1a2e'], outfit_orange: ['#ff7b00', '#ff7b00'], outfit_disco: ['#da77f2', '#f8f9fa'], outfit_tulip: ['#e64980', '#2b8a3e'],
+  outfit_cow: ['#f8f9fa', '#212529'], outfit_robot: ['#adb5bd', '#868e96'], outfit_king: ['#c92a2a', '#ffd43b'], outfit_sausage: ['#c2410c', '#e8590c'], outfit_hair: ['#111111', '#c92a2a']
 };
 const player = { x: POI.hideout.x, z: POI.hideout.z + 1, y: 0, vy: 0, h: Math.PI, car: null, mesh: null, phase: 0, stun: 0 };
 function dressPlayer() {
   if (player.mesh) scene.remove(player.mesh);
   const [shirt, pants] = OUTFIT_COLORS[save.outfit] || OUTFIT_COLORS.outfit_street;
-  player.mesh = makePerson(shirt, pants, '#ffc89a', '#7a3b12', save.hat, { tie: save.outfit === 'outfit_tux', bag: save.outfit === 'outfit_street' ? '#e64980' : '', face: save.outfit === 'outfit_disco' ? 'shades' : '', shoes: '#e03131' });
+  player.mesh = makePerson(shirt, pants, '#ffc89a', '#7a3b12', save.hat, { tie: ['outfit_tux', 'outfit_hair'].includes(save.outfit), bag: { outfit_street: '#e64980', outfit_robot: '#ffd43b', outfit_king: '#f8f9fa' }[save.outfit] || '', face: ['outfit_disco', 'outfit_hair'].includes(save.outfit) ? 'shades' : save.outfit === 'outfit_king' ? 'moustache' : '', shoes: '#e03131' });
+  if (save.outfit === 'outfit_cow') { const B = new Batch(); for (let i = 0; i < 9; i++) B.add('orb', Math.sin(i * 2.4) * 0.36, 1.1 + (i % 4) * 0.2, Math.cos(i * 2.4) * 0.23, 0.26, 0.24, 0.16, '#212529', i * 2.4); B.add('orb', 0, 0.98, 0.3, 0.34, 0.2, 0.16, '#ffa8c5'); player.mesh.add(batchMesh(B)); }
   scene.add(player.mesh);
 }
 const pos = () => player.car || player;
@@ -1437,7 +1775,7 @@ function spawnTraffic(far = true) {
     const s = lanePoint(a, b, false), e = lanePoint(a, b, true), t = rand(0.1, 0.9);
     x = lerp(s.x, e.x, t); z = lerp(s.z, e.z, t);
   } while (++tries < 40 && (dist2D(x, z, p.x, p.z) < (far ? 80 : 20) || vehicles.some(v => dist2D(v.x, v.z, x, z) < 10)));
-  const type = pick(['compact', 'compact', 'sedan', 'sedan', 'sedan', 'sport', 'taxi', 'taxi', 'truck', 'bus', 'icecream', 'clown', 'hotdog', 'scooter', 'bike']);
+  const type = pick(['compact', 'compact', 'sedan', 'sedan', 'sedan', 'sport', 'taxi', 'taxi', 'truck', 'bus', 'icecream', 'clown', 'hotdog', 'scooter', 'bike', 'tractor', 'couch']);
   const h = Math.atan2(b[0] - a[0], b[1] - a[1]);
   const v = makeVehicle(type, x, z, h);
   v.ai = { a, b, stuck: 0, cruise: Math.min(VTYPES[type].max * 0.45, rand(8, 13)), honk: 0, reverse: 0 };
@@ -1554,8 +1892,12 @@ const TOYS = {
   toy_confetti: { name: ['Confetti Cannon', 'Confettikanon'], icon: '🎉', price: 400, cd: 0.7, speed: 26, color: 'multi', size: 0.3, life: 0.9, grav: 9, count: 14 },
   toy_banana: { name: ['Banana Peels', 'Bananenschillen'], icon: '🍌', price: 320, cd: 0.8, speed: 9, color: '#ffe135', size: 0.8, life: 14, grav: 20, stays: true },
   toy_bubble: { name: ['Bubble Blaster', 'Bellenblazer'], icon: '🫧', price: 550, cd: 0.25, speed: 16, color: '#d0f4ff', size: 0.9, life: 2.2, grav: -1.5 },
-  toy_glove: { name: ['Boing Glove', 'Boing-bokshandschoen'], icon: '🥊', price: 700, cd: 0.9, speed: 45, color: '#e03131', size: 1.1, life: 0.5, grav: 0 }
+  toy_glove: { name: ['Boing Glove', 'Boing-bokshandschoen'], icon: '🥊', price: 700, cd: 0.9, speed: 45, color: '#e03131', size: 1.1, life: 0.5, grav: 0 },
+  toy_cheese: { name: ['Cheese Wheel', 'Rollende kaas'], icon: '🧀', price: 450, cd: 0.7, speed: 27, color: '#ffc93c', size: 0.9, life: 2.6, grav: 24, rolls: true },
+  toy_pillow: { name: ['Pillow Cannon', 'Kussenkanon'], icon: '🛏️', price: 600, cd: 0.5, speed: 30, color: '#ffffff', size: 0.9, life: 0.9, grav: 6 },
+  toy_fish: { name: ['Slapping Herring', 'Meppende haring'], icon: '🐟', price: 380, cd: 0.45, speed: 30, color: '#74c0fc', size: 0.7, life: 0.7, grav: 4 }
 };
+const KNOCKERS = new Set(['toy_glove', 'toy_banana', 'toy_cheese', 'toy_pillow', 'toy_fish']), STUNNERS = new Set(['toy_glove', 'toy_duck', 'toy_bubble', 'toy_cheese', 'toy_pillow', 'toy_fish']);
 const shots = [], particles = [];
 const partGeo = new THREE.BoxGeometry(1, 1, 1);
 const partMat = c => { const k = 'p' + c; if (!matCache.has(k)) matCache.set(k, new THREE.MeshBasicMaterial({ color: c })); return matCache.get(k); };
@@ -1649,6 +1991,19 @@ const audio = {
       case 'toy_banana': T_(500, 0.2, 'sine', 0.2, 0, -300); break;
       case 'toy_bubble': T_(rand(500, 800), 0.1, 'sine', 0.14, 0, 500); break;
       case 'toy_glove': T_(120, 0.35, 'triangle', 0.35, 0, 420); break;
+      case 'toy_cheese': T_(160, 0.3, 'triangle', 0.3, 0, -70); this.hiss(0.25, 400, 0.2); break;
+      case 'toy_pillow': this.hiss(0.16, 900, 0.4); break;
+      case 'toy_fish': this.hiss(0.07, 2600, 0.4); T_(300, 0.09, 'square', 0.12, 0.03, -120); break;
+      case 'horn_moo': T_(170, 0.9, 'sawtooth', 0.2, 0, -50); T_(172, 0.9, 'triangle', 0.2, 0, -48); break;
+      case 'horn_ship': T_(98, 1.1, 'sawtooth', 0.24); T_(147, 1.1, 'sawtooth', 0.16); break;
+      case 'horn_fan': [523, 523, 523, 659, 784].forEach((f, i) => T_(f, i > 2 ? 0.3 : 0.1, 'sawtooth', 0.15, [0, 0.12, 0.24, 0.36, 0.62][i])); break;
+      case 'horn_goose': T_(520, 0.18, 'sawtooth', 0.24, 0, -200); T_(480, 0.24, 'sawtooth', 0.24, 0.2, -240); T_(540, 0.2, 'sawtooth', 0.2, 0.5, -220); break;
+      case 'eat': for (let i = 0; i < 4; i++) this.hiss(0.07, 1400, 0.25, i * 0.13); T_(180, 0.25, 'sine', 0.2, 0.6, 60); break;
+      case 'wrench': for (let i = 0; i < 4; i++) T_(1500 + i * 90, 0.06, 'square', 0.08, i * 0.12); this.hiss(0.3, 3000, 0.15, 0.5); break;
+      case 'meow': T_(620, 0.35, 'triangle', 0.16, 0, 260); break;
+      case 'baa': for (let i = 0; i < 5; i++) T_(330 + (i % 2) * 40, 0.09, 'sawtooth', 0.09, i * 0.08); break;
+      case 'woof': T_(260, 0.1, 'sawtooth', 0.2, 0, -90); T_(250, 0.12, 'sawtooth', 0.2, 0.18, -90); break;
+      case 'hum': T_(210, 1.2, 'sine', 0.12, 0, 120); T_(316, 1.2, 'sine', 0.08, 0.1, 160); break;
     }
   },
   talk(pitch) { if (settings.sound) this.tone(pitch * rand(0.85, 1.2), 0.06, 'square', 0.035); },
@@ -1701,13 +2056,14 @@ function boss(cat, prio = false, cooldown = 14) {
   if (first) i = 0;
   bossMsg = { list, i }; bossTimer = 5.5;
   renderBoss(); $('boss').classList.remove('hidden');
-  for (let k = 0; k < 5; k++) setTimeout(() => audio.talk(CHARS.barry.pitch), k * 90);
+  for (let k = 0; k < 5; k++) setTimeout(() => audio.talk(CHARS[list[i][2] || 'barry'].pitch), k * 90);
 }
 function renderBoss() {
   if (!bossMsg) return;
-  $('bossWho').textContent = T(CHARS.barry.name);
-  $('bossText').textContent = T(bossMsg.list[bossMsg.i]);
-  drawFace($('bossFace'), 'barry', true);
+  const line = bossMsg.list[bossMsg.i], who = line[2] || 'barry'; // somebody else may grab the phone
+  $('bossWho').textContent = T(CHARS[who].name);
+  $('bossText').textContent = T(line);
+  drawFace($('bossFace'), who, true);
 }
 function toast(text) {
   const d = document.createElement('div'); d.className = 'toast'; d.textContent = text;
@@ -1719,7 +2075,51 @@ function banner(main, sub = '', time = 2.8) {
   const b = $('banner'); b.textContent = main;
   const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); bannerT = time;
 }
+/* Snacks give a short boost; everything you tuned counts for every vehicle you drive. */
+const buffs = {};
+const SNACKS = {
+  coffee: { icon: '☕', price: 15, name: ['Triple Coffee', 'Driedubbele koffie'], desc: ['Run much faster for 90 s', '90 s veel harder rennen'] },
+  waffle: { icon: '🧇', price: 25, name: ['Golden Waffle', 'Gouden wafel'], desc: ['Double score for 60 s', '60 s dubbele score'] },
+  cheese: { icon: '🧀', price: 30, name: ['Invisible Cheese', 'Onzichtbare kaas'], desc: ['Police see badly for 90 s', 'Politie ziet slecht, 90 s lang'] },
+  fries: { icon: '🍟', price: 35, name: ['Spicy Fries', 'Pittige friet'], desc: ['Your car goes faster for 60 s', 'Je auto gaat 60 s harder'] },
+  donut: { icon: '🍩', price: 45, name: ['Peace Doughnut', 'Vredesdonut'], desc: ['The police forget one star', 'De politie vergeet één ster'] },
+  herring: { icon: '🐟', price: 10, name: ['Raw Herring', 'Haring met uitjes'], desc: ['Does nothing. Very Dutch.', 'Doet niks. Heel Hollands.'] }
+};
+const BUFF_TIME = { coffee: 90, waffle: 60, cheese: 90, fries: 60 };
+function eatSnack(id) {
+  audio.sfx('eat'); boss('snack', true); save.eaten[id] = 1; persist();
+  if (Object.keys(SNACKS).every(k => save.eaten[k])) achieve('gourmet');
+  if (BUFF_TIME[id]) buffs[id] = BUFF_TIME[id];
+  if (id === 'donut' && game.wanted) { const lv = game.wanted - 1; if (lv) { game.wanted = lv; game.heat = HEAT[lv]; } else clearWanted(); }
+  toast(`${SNACKS[id].icon} ${T(SNACKS[id].desc)}`);
+}
+const power = v => !v.rider ? 1 : (1 + save.tune.engine * 0.07) * (buffs.fries > 0 ? 1.15 : 1);
+
+/* Missions of the kind "do this n times" and Barry's dares both listen here. */
+function note(kind) {
+  const m = game.mission, d = game.dare;
+  if (m && m.s && m.s.k === 'do' && m.s.what === kind) { m.count++; audio.sfx('coin'); }
+  if (d && d.what === kind && ++d.count >= d.n) {
+    addMoney(d.reward); addScore(d.reward * 2, UI.dare); audio.sfx('win'); boss('dareWin', true); burst(pos().x, 4, pos().z, 'multi', 25, 12, 0.35);
+    game.dare = null; game.dareT = rand(50, 90); save.dares++; persist(); if (save.dares >= 5) achieve('dares');
+  }
+}
+const DARES = [
+  { what: 'drift', n: 2, car: true, text: ['Drift twice', 'Drift twee keer'] }, { what: 'jump', n: 1, car: true, text: ['Make one big jump', 'Maak één grote sprong'] }, { what: 'horn', n: 8, car: true, text: ['Honk 8 times. Loudly.', 'Toeter 8 keer. Hard.'] },
+  { what: 'smash', n: 5, car: true, text: ['Knock over 5 things', 'Rij 5 dingen omver'] }, { what: 'red', n: 2, car: true, text: ['Run 2 red lights', 'Rij 2 keer door rood'] }, { what: 'talk', n: 2, car: false, text: ['Chat with 2 strangers', 'Klets met 2 vreemden'] },
+  { what: 'splash', n: 3, car: false, text: ['Surprise 3 people with your toy', 'Verras 3 mensen met je speelgoed'] }, { what: 'pigeon', n: 1, text: ['Break up a pigeon meeting', 'Verstoor een duivenvergadering'] }
+];
+function updateDares(dt) {
+  for (const k in buffs) if (buffs[k] > 0) buffs[k] -= dt;
+  if (game.mission) { game.dare = null; game.dareT = Math.max(game.dareT || 0, 40); return; }
+  if (game.dare) { if ((game.dare.t -= dt) <= 0) { game.dare = null; game.dareT = rand(50, 90); boss('dareFail', true); audio.sfx('fail'); } return; }
+  game.dareT = (game.dareT ?? 45) - dt;
+  if (game.dareT > 0 || game.wanted) return;
+  const d = pick(DARES.filter(q => q.car === undefined || q.car === !!(player.car && !player.car.t.two)));
+  game.dare = { ...d, count: 0, t: 60, reward: irand(3, 8) * 10 }; boss('dare', true); audio.sfx('star');
+}
 function addScore(n, label) {
+  if (buffs.waffle > 0) n *= 2;
   game.score += Math.round(n);
   if (label) toast(`+${Math.round(n)} ${T(label)}`);
   if (game.score > save.hi) {
@@ -1740,7 +2140,7 @@ const ACH = {
   splash: ['Soaked 20 citizens', '20 burgers natgespoten'], swim: ['Went for a swim', 'Zwemles gehad'], party: ['Life of the party', 'Feestbeest'], allducks: ['All 20 golden ducks', 'Alle 20 gouden eenden'],
   duck1: ['Quack finder', 'Kwakvinder'], rich: ['Rich-ish (€2000)', 'Rijk-achtig (€2000)'], score5k: ['5000 points', '5000 punten'], fashion: ['Fashion victim', 'Modeslachtoffer'],
   red: ['Ran 10 red lights', '10 keer door rood'], talk: ['Chatted with 15 citizens', 'Met 15 burgers gekletst'], pigeon: ['Enemy of pigeons', 'Vijand van de duiven'], tramp: ['Car on a trampoline', 'Auto op een trampoline'], combo: ['Combo x8', 'Combo x8'],
-  story: ['Finished the story', 'Verhaal uitgespeeld'], honk: ['Honked 50 times', '50 keer getoeterd'], hotdog: ['Drove the Hot Dog Mobile', 'In de Worstmobiel gereden']
+  story: ['Finished part one of the story', 'Deel één van het verhaal uitgespeeld'], story2: ['The Golden Moustache', 'De Gouden Snor'], pet: ['Best friends', 'Beste vrienden'], tuned: ['Fully tuned engine', 'Volledig opgevoerde motor'], dares: ['Won 5 dares', '5 uitdagingen gewonnen'], goose: ['Enemy of the geese', 'Vijand van de ganzen'], ufo: ['Saw the UFO up close', 'De ufo van dichtbij gezien'], gourmet: ['Ate every snack', 'Alle snacks geproefd'], shops: ['Visited every shop', 'Alle winkels bezocht'], honk: ['Honked 50 times', '50 keer getoeterd'], hotdog: ['Drove the Hot Dog Mobile', 'In de Worstmobiel gereden']
 };
 function achieve(id) {
   if (save.ach[id]) return;
@@ -1829,7 +2229,7 @@ function updateHeli(dt) {
 
 function driveCop(c, dt) {
   const p = pos(), k = c.cop, d = dist2D(c.x, c.z, p.x, p.z);
-  k.sees = d < (game.weather === 'fog' ? 35 : 60) && !game.hidden && lineOfSight(c.x, c.z, p.x, p.z);
+  k.sees = d < (game.weather === 'fog' ? 35 : 60) * (buffs.cheese > 0 ? 0.5 : 1) && !game.hidden && lineOfSight(c.x, c.z, p.x, p.z);
   if (k.stun > 0) { k.stun -= dt; c.h += c.spin * dt; physicsStep(c, dt, 0, 0, false); return; }
   let tx, tz;
   if (k.sees && d < 45) { tx = p.x; tz = p.z; k.target = [nearestNode(c.x), nearestNode(c.z)]; }
@@ -2009,7 +2409,57 @@ const STORY = [
     steps: [{ k: 'collect', items: [at(0, 7, 0), at(5, 3, 0), at(8, 4, 2), at(7, 1, 0)], look: 'party', text: ['Collect everything for the city party', 'Haal alles op voor het stadsfeest'] },
       { k: 'style', n: 250, text: ['Warm up the crowd with stunts', 'Maak het publiek warm met stunts'] },
       { k: 'lose', stars: 5, text: ['Five-star exit: escape!', 'Vijfsterrenaftocht: ontsnap!'] },
-      { k: 'go', to: at(4, 4, 2), text: ['Drive to the party on the town square', 'Rij naar het feest op het stadsplein'] }] }
+      { k: 'go', to: at(4, 4, 2), text: ['Drive to the party on the town square', 'Rij naar het feest op het stadsplein'] }] },
+  // ---- Part two: the Slick Sjaak affair ----
+  { id: 'm21', icon: '🎓', title: ['Gerrit Learns to Drive', 'Gerrit leert rijden'], who: 'gerrit', reward: 700, time: 260,
+    intro: [L('gerrit', 'Barry says you drive best. I want to learn! I brought a helmet. It\'s a colander.', 'Barry zegt dat jij het beste rijdt. Ik wil het leren! Ik heb een helm. Het is een vergiet.'), L('you', 'Okay. Lesson one: what does a red light mean?', 'Goed. Les één: wat betekent een rood licht?'), L('gerrit', 'Christmas?', 'Kerstmis?'), L('you', '...You\'re a natural.', '...Jij bent een natuurtalent.')],
+    outro: [L('gerrit', 'I learned so much! Mostly about screaming.', 'Ik heb zo veel geleerd! Vooral over gillen.')],
+    steps: [{ k: 'do', what: 'red', n: 3, text: ['Teach Gerrit "Christmas": run red lights', 'Leer Gerrit "Kerstmis": rij door rood'] }, { k: 'do', what: 'drift', n: 2, text: ['Show him a drift (handbrake!)', 'Laat hem een drift zien (handrem!)'] }, { k: 'go', to: at(4, 0, 0), text: ['Drop Gerrit at the driving test', 'Zet Gerrit af bij het rijexamen'] }] },
+  { id: 'm22', icon: '🧀', title: ['The Ticking Cheese', 'De tikkende kaas'], who: 'prof', reward: 800, time: 210,
+    intro: [L('prof', 'I invented a cheese that explodes when it gets bored.', 'Ik heb een kaas uitgevonden die ontploft als hij zich verveelt.'), L('you', 'WHY?', 'WAAROM?'), L('prof', 'Science doesn\'t ask why. Science asks "where is my eyebrow".', 'De wetenschap vraagt niet waarom. De wetenschap vraagt "waar is mijn wenkbrauw".'), L('prof', 'Keep it above 40 kilometres per hour until it falls asleep!', 'Blijf boven de 40 kilometer per uur tot hij slaapt!')],
+    outro: [L('prof', 'It\'s snoring! Brie-lliant!', 'Hij snurkt! Brie-ljant!')],
+    steps: [{ k: 'go', to: at(8, 4, 3), text: ['Pick up the cheese', 'Haal de kaas op'] }, { k: 'speed', n: 30, min: 11, text: ['Stay above 40 km/h or the cheese gets bored', 'Blijf boven 40 km/u, anders verveelt de kaas zich'] }, { k: 'go', to: at(5, 6, 0), text: ['Deliver the sleeping cheese', 'Bezorg de slapende kaas'] }] },
+  { id: 'm23', icon: '🕶️', title: ['Follow That Hair', 'Volg dat kapsel'], who: 'barry', reward: 900, time: 220,
+    intro: [L('barry', 'There\'s a new boss in town. Slick Sjaak. He sells HAIR GEL to my customers.', 'Er is een nieuwe baas in de stad. Gladde Sjaak. Hij verkoopt HAARGEL aan mijn klanten.'), L('you', 'You sell flowers.', 'Jij verkoopt bloemen.'), L('barry', 'Exactly! Their hair is now shinier than my roses!', 'Precies! Hun haar glimt nu meer dan mijn rozen!'), L('barry', 'Follow his car. Not too close. He has mirrors. Many mirrors.', 'Volg zijn auto. Niet te dicht. Hij heeft spiegels. Veel spiegels.')],
+    outro: [L('barry', 'He went to the harbour? With forty buckets? Nobody has that much fringe.', 'Hij ging naar de haven? Met veertig emmers? Zo veel kuif heeft niemand.')],
+    steps: [{ k: 'tail', type: 'sport', n: 40, from: at(4, 4, 0), text: ['Follow Sjaak, but keep your distance', 'Volg Sjaak, maar hou afstand'] }] },
+  { id: 'm24', icon: '🗣️', title: ['A Very Loud Secret', 'Een heel luid geheim'], who: 'oma', reward: 650, time: 200,
+    intro: [L('oma', 'If you want a secret to spread, tell it to strangers.', 'Als je een geheim wil verspreiden, vertel het dan aan vreemden.'), L('you', 'What secret?', 'Welk geheim?'), L('oma', 'That Sjaak wears a wig. Made of hamster.', 'Dat Sjaak een pruik draagt. Van hamster.'), L('you', 'Is that true?', 'Is dat waar?'), L('oma', 'It will be by Thursday, dear.', 'Donderdag wel, lieverd.')],
+    outro: [L('oma', 'My bingo club already knew. They\'ve met the hamster.', 'Mijn bingoclub wist het al. Ze kennen de hamster.')],
+    steps: [{ k: 'do', what: 'talk', n: 5, text: ['Gossip with citizens (walk up, E)', 'Roddel met burgers (loop erheen, E)'] }] },
+  { id: 'm25', icon: '👵', title: ['Granny\'s Getaway', 'Oma\'s ontsnapping'], who: 'oma', reward: 1000, time: 280,
+    intro: [L('oma', 'I borrowed something from the museum.', 'Ik heb iets geleend van het museum.'), L('you', 'What did you borrow?', 'Wat heb je geleend?'), L('oma', 'The museum cat. And a small painting. And the guard\'s lunch.', 'De museumkat. En een klein schilderij. En de lunch van de bewaker.'), L('oma', 'Drive, child. DRIVE!', 'Rijden, kind. RIJDEN!')],
+    outro: [L('oma', 'The cat is staying. The painting was ugly. The lunch was lovely.', 'De kat blijft. Het schilderij was lelijk. De lunch was heerlijk.')],
+    steps: [{ k: 'ride', from: at(1, 6, 0), to: at(6, 3, 0), who: ['Granny Gerda', 'Oma Gerda'], stars: 2, text: ['Drive Granny to her hiding place', 'Breng oma naar haar schuilplek'] }, { k: 'lose', stars: 2, text: ['Shake off the museum police', 'Schud de museumpolitie af'] }] },
+  { id: 'm26', icon: '🚀', title: ['Flying Car, Sort Of', 'Vliegende auto, zo\'n beetje'], who: 'prof', reward: 950, time: 260,
+    intro: [L('prof', 'I built a flying car! It only misses the flying.', 'Ik heb een vliegende auto gebouwd! Alleen het vliegen ontbreekt nog.'), L('you', 'So it\'s a car.', 'Dus het is een auto.'), L('prof', 'Not with that attitude! Jump off ramps. I will take notes.', 'Niet met die houding! Spring van schansen. Ik maak aantekeningen.')],
+    outro: [L('prof', 'Conclusion: what goes up, comes down, and then needs a garage.', 'Conclusie: wat omhoog gaat, komt omlaag, en moet dan naar de garage.')],
+    steps: [{ k: 'do', what: 'tramp', n: 1, text: ['Bounce on a garden trampoline (suburbs)', 'Stuiter op een tuintrampoline (Slaapwijk)'] }, { k: 'do', what: 'jump', n: 3, text: ['Make big jumps (ramps: harbour and mall)', 'Maak grote sprongen (schansen: haven en winkelcentrum)'] }] },
+  { id: 'm27', icon: '🐟', title: ['Fish Express', 'Visexpres'], who: 'herring', reward: 900, time: 260,
+    intro: [L('herring', 'Me fish truck spilled. Sixty herrings, all over town. Some took the bus.', 'Mijn viswagen is gekanteld. Zestig haringen, door de hele stad. Sommige namen de bus.'), L('you', 'What do I collect them in?', 'Waar verzamel ik ze in?'), L('herring', 'An ice cream van. Nobody will notice until Tuesday.', 'Een ijscowagen. Dat merkt niemand tot dinsdag.')],
+    outro: [L('herring', 'All fish aboard! New flavour too: herring ripple.', 'Alle vis aan boord! En meteen een nieuwe smaak: haring-stracciatella.')],
+    steps: [{ k: 'go', to: at(4, 8, 2), spawn: 'icecream', car: 'icecream', grab: true, text: ['Get the ice cream van', 'Pak de ijscowagen'] }, { k: 'collect', items: [at(2, 8, 2), at(3, 6, 0), at(5, 5, 0), at(7, 5, 1), at(6, 7, 0)], look: 'fish', text: ['Collect the runaway herrings', 'Verzamel de ontsnapte haringen'] }, { k: 'go', to: at(5, 9, 0), car: 'icecream', text: ['Bring the fish to the pier', 'Breng de vis naar de pier'] }] },
+  { id: 'm28', icon: '🪩', title: ['Flash Mob of One', 'Flashmob van één'], who: 'disco', reward: 850, time: 260,
+    intro: [L('disco', 'I organised a flash mob! Four hundred people said yes!', 'Ik heb een flashmob geregeld! Vierhonderd mensen zeiden ja!'), L('you', 'And how many are coming?', 'En hoeveel komen er?'), L('disco', 'You.', 'Jij.'), L('disco', 'Make noise, then stand on the square and be FABULOUS.', 'Maak herrie, ga dan op het plein staan en wees FANTASTISCH.')],
+    outro: [L('disco', 'The goose statue moved! I saw it! Encore!', 'Het ganzenbeeld bewoog! Ik zag het! Toegift!')],
+    steps: [{ k: 'do', what: 'horn', n: 12, text: ['Announce the party: honk!', 'Kondig het feest aan: toeter!'] }, { k: 'wait', to: at(4, 4, 0), n: 8, text: ['Stand on the square and look fabulous', 'Sta op het plein en wees fantastisch'] }, { k: 'wait', to: at(8, 3, 0), n: 8, text: ['Second show: the Ferris wheel', 'Tweede show: het reuzenrad'] }] },
+  { id: 'm29', icon: '🚧', title: ['Gerrit\'s Redecoration', 'Gerrit richt opnieuw in'], who: 'gerrit', reward: 800, time: 170,
+    intro: [L('gerrit', 'I put Barry\'s secret letters in a street bin. I forgot which one.', 'Ik heb Barry\'s geheime brieven in een prullenbak gestopt. Ik weet niet meer welke.'), L('you', 'There are hundreds of bins.', 'Er zijn honderden prullenbakken.'), L('gerrit', 'It might also have been a bench. Or a flamingo.', 'Het kan ook een bankje zijn geweest. Of een flamingo.')],
+    outro: [L('gerrit', 'Found them! They were in my shoe. Sorry about the street.', 'Gevonden! Ze zaten in mijn schoen. Sorry van de straat.')],
+    steps: [{ k: 'do', what: 'smash', n: 14, text: ['Knock over street furniture', 'Rij straatmeubilair omver'] }] },
+  { id: 'm30', icon: '🤝', title: ['An Offer You Can Forget', 'Een bod om te vergeten'], who: 'sjaak', reward: 1100, time: 230,
+    intro: [L('sjaak', 'Well, well. Barry\'s little delivery muffin.', 'Kijk eens aan. Barry\'s kleine bezorgmuffin.'), L('you', 'Your hair is blinding me.', 'Je haar verblindt me.'), L('sjaak', 'Thank you. Work for me! Dental plan. Free gel. No Gerrit.', 'Dank je. Kom voor mij werken! Tandartsverzekering. Gratis gel. Geen Gerrit.'), L('sjaak', 'Prove yourself: carry my gel. Do NOT shake it.', 'Bewijs je maar: vervoer mijn gel. NIET schudden.'), L('you', '(This gel is going straight to Barry.)', '(Deze gel gaat regelrecht naar Barry.)')], fragile: true,
+    outro: [L('barry', 'You stole his gel? I could kiss you. I won\'t. But I could.', 'Je hebt zijn gel gestolen? Ik kan je wel zoenen. Doe ik niet. Maar het kan.')],
+    steps: [{ k: 'go', to: at(7, 9, 2), text: ['Pick up the barrel of gel', 'Haal het vat gel op'] }, { k: 'go', to: at(1, 1, 0), cargo: true, text: ['Smuggle the gel to Barry. Gently!', 'Smokkel de gel naar Barry. Voorzichtig!'] }] },
+  { id: 'm31', icon: '💥', title: ['Bumper to Bumper', 'Bumper aan bumper'], who: 'barry', reward: 1300, time: 200,
+    intro: [L('barry', 'Sjaak stole my moustache comb. This is WAR.', 'Sjaak heeft mijn snorrenkam gestolen. Dit is OORLOG.'), L('you', 'Real war?', 'Echte oorlog?'), L('barry', 'Bumper car war. Hit his shiny car five times. Scratch the shine!', 'Botsautootjesoorlog. Raak zijn glimmende auto vijf keer. Kras die glans eraf!')],
+    outro: [L('sjaak', 'My PAINT! My beautiful PAINT! Take the comb! TAKE IT!', 'Mijn LAK! Mijn prachtige LAK! Neem die kam! NEEM HEM!')],
+    steps: [{ k: 'catch', type: 'sport', hits: 5, from: at(6, 4, 0), text: ['Bump Sjaak\'s shiny car', 'Bots tegen Sjaaks glimmende auto'] }] },
+  { id: 'm32', icon: '🥸', title: ['The Moustache Heist', 'De snorrenroof'], who: 'barry', reward: 5000, time: 480,
+    intro: [L('barry', 'The Golden Moustache. Worn by the first king of crime. Sjaak wants it. I want it MORE.', 'De Gouden Snor. Gedragen door de eerste misdaadkoning. Sjaak wil hem. Ik wil hem MEER.'), L('gerrit', 'I made a plan! I drew it! There\'s a horse in it!', 'Ik heb een plan gemaakt! Getekend! Er zit een paard in!'), L('you', 'We don\'t have a horse.', 'We hebben geen paard.'), L('gerrit', 'Then it\'s a police car. I can\'t draw horses.', 'Dan is het een politieauto. Ik kan geen paarden tekenen.'), L('barry', 'Disguise. Tools. Moustache. Run. Four steps. What can go wrong?', 'Vermomming. Gereedschap. Snor. Rennen. Vier stappen. Wat kan er misgaan?')],
+    outro: [L('barry', 'Look at me. LOOK AT ME. Two moustaches!', 'Kijk naar mij. KIJK NAAR MIJ. Twee snorren!'), L('sjaak', 'Can I work for you? I bring my own gel.', 'Mag ik voor jou werken? Ik neem mijn eigen gel mee.'), L('cop', 'I\'m off duty, and frankly: well done.', 'Ik heb geen dienst, en eerlijk: knap gedaan.'), L('you', 'Am I a BIG crook now?', 'Ben ik nu een GROTE boef?'), L('barry', 'You\'re family. That\'s bigger. And it pays worse.', 'Je bent familie. Dat is groter. En het betaalt slechter.')],
+    steps: [{ k: 'collect', items: [at(3, 3, 0, 8), at(4, 6, 0, 8), at(7, 6, 0, 8)], look: 'party', text: ['Collect disguises and tools', 'Haal vermommingen en gereedschap'] }, { k: 'go', to: at(4, 1, 1), spawn: 'police', car: 'police', grab: true, text: ['"Borrow" the horse. I mean the police car', '"Leen" het paard. Ik bedoel de politieauto'] },
+      { k: 'wait', to: at(5, 4, 1), n: 6, car: 'police', text: ['Look official while Gerrit grabs the moustache', 'Kijk officieel terwijl Gerrit de snor pakt'] }, { k: 'lose', stars: 4, text: ['They noticed! Escape!', 'Ze hebben het door! Ontsnap!'] }, { k: 'go', to: at(1, 1, 0), text: ['Bring the Golden Moustache home', 'Breng de Gouden Snor thuis'] }] }
 ];
 
 const rndSpot = (avoid, min = 110) => { let s, t = 0; do { s = at(irand(0, 9), irand(0, 9), irand(0, 3), rand(-10, 10)); } while (avoid && ++t < 40 && dist2D(s.x, s.z, avoid.x, avoid.z) < min); return s; };
@@ -2035,7 +2485,15 @@ const SIDE = [
   { id: 's_splash', icon: '🔫', title: ['Free Shower Service', 'Gratis doucheservice'], reward: 110, desc: ['The citizens are dry. Too dry.', 'De burgers zijn droog. Te droog.'], make() { return { time: 80, steps: [{ k: 'soak', n: 6, text: ['Splash citizens (click / F)', 'Spuit burgers nat (klik / F)'] }] }; } },
   { id: 's_clown', icon: '🤡', title: ['Catch the Clown', 'Vang de clown'], reward: 200, desc: ['He sold bad balloons. Tap his tiny car.', 'Hij verkocht slechte ballonnen. Tik zijn autootje aan.'], make() { return { time: 130, steps: [{ k: 'catch', type: 'clown', hits: 3, from: at(irand(3, 6), irand(3, 6), 0), text: ['Bump the clown car', 'Tik de clownswagen aan'] }] }; } },
   { id: 's_escape', icon: '🚁', title: ['Hide and Shriek', 'Verstoppertje extreem'], reward: 220, desc: ['Three stars. One helicopter. No plan.', 'Drie sterren. Eén helikopter. Geen plan.'], make() { return { time: 200, steps: [{ k: 'lose', stars: 3, text: ['Escape the police', 'Ontsnap aan de politie'] }] }; } },
-  { id: 's_pigeon', icon: '🐦', title: ['Pigeon Patrol', 'Duivenpatrouille'], reward: 120, desc: ['They sit there. Judging. End it.', 'Ze zitten daar maar. Te oordelen. Maak er een eind aan.'], make() { return { time: 150, steps: [{ k: 'scare', n: 3, text: ['Scatter the pigeons', 'Jaag de duiven weg'] }] }; } }
+  { id: 's_pigeon', icon: '🐦', title: ['Pigeon Patrol', 'Duivenpatrouille'], reward: 120, desc: ['They sit there. Judging. End it.', 'Ze zitten daar maar. Te oordelen. Maak er een eind aan.'], make() { return { time: 150, steps: [{ k: 'scare', n: 3, text: ['Scatter the pigeons', 'Jaag de duiven weg'] }] }; } },
+  { id: 's_gossip', icon: '🗣️', title: ['Gossip Round', 'Roddelronde'], reward: 130, desc: ['Somebody must spread the news. Or make it up.', 'Iemand moet het nieuws verspreiden. Of verzinnen.'], make() { return { time: 130, steps: [{ k: 'do', what: 'talk', n: 4, text: ['Talk to citizens (E)', 'Praat met burgers (E)'] }] }; } },
+  { id: 's_smash', icon: '🗑️', title: ['Spring Cleaning', 'Grote schoonmaak'], reward: 140, desc: ['The street is too tidy. Help.', 'De straat is te netjes. Help.'], make() { return { time: 100, steps: [{ k: 'do', what: 'smash', n: 10, text: ['Knock over street furniture', 'Rij straatmeubilair omver'] }] }; } },
+  { id: 's_tail', icon: '🕵️', title: ['Private Detective', 'Privédetective'], reward: 220, desc: ['Follow the taxi. Act natural. You have never done that.', 'Volg de taxi. Doe normaal. Dat heb je nog nooit gedaan.'], make() { return { time: 170, steps: [{ k: 'tail', type: 'taxi', n: 30, from: at(irand(2, 6), irand(2, 6), 0), text: ['Follow the taxi at a distance', 'Volg de taxi op afstand'] }] }; } },
+  { id: 's_speed', icon: '💣', title: ['Nervous Yoghurt', 'Zenuwachtige yoghurt'], reward: 210, desc: ['It curdles below 40 km/h. Loudly.', 'Onder de 40 km/u schift hij. Met een knal.'], make() { return { time: 120, steps: [{ k: 'speed', n: 25, min: 11, text: ['Stay above 40 km/h', 'Blijf boven 40 km/u'] }] }; } },
+  { id: 's_jump', icon: '🦘', title: ['Kangaroo Contract', 'Kangoeroecontract'], reward: 200, desc: ['Somebody pays you to leave the ground.', 'Iemand betaalt jou om van de grond te komen.'], make() { return { time: 170, steps: [{ k: 'do', what: 'jump', n: 2, text: ['Make big jumps', 'Maak grote sprongen'] }] }; } },
+  { id: 's_tour', icon: '📸', title: ['Tourist Guide', 'Reisgids'], reward: 230, desc: ['Show a lost tourist three sights. Invent the history.', 'Laat een toerist drie bezienswaardigheden zien. Verzin de geschiedenis.'], make() { return { time: 300, steps: [[at(4, 4, 0), ['Pose at the Great Goose', 'Poseer bij de Grote Gans']], [at(8, 3, 0), ['Pose at the Ferris wheel', 'Poseer bij het reuzenrad']], [at(7, 9, 0), ['Pose near the lighthouse', 'Poseer bij de vuurtoren']]].map(([to, text]) => ({ k: 'wait', to, n: 4, text })) }; } },
+  { id: 's_sofa', icon: '🛋️', title: ['Sofa Delivery', 'Bankbezorging'], reward: 190, desc: ['The sofa delivers itself. You only steer.', 'De bank bezorgt zichzelf. Jij stuurt alleen.'], make() { const p = pos(), a = rndSpot(p, 160); return { time: 150, steps: [{ k: 'go', to: nearSpot(p), spawn: 'couch', car: 'couch', grab: true, text: ['Sit down on the sofa', 'Ga op de bank zitten'] }, { k: 'go', to: a, car: 'couch', text: ['Drive the sofa to its new home', 'Rij de bank naar zijn nieuwe huis'] }] }; } },
+  { id: 's_soup', icon: '🍲', title: ['Hot Soup, Cold Nerves', 'Hete soep, koud bloed'], reward: 210, desc: ['A full pot. No lid. Good luck.', 'Een volle pan. Geen deksel. Succes.'], fragile: true, make() { const a = rndSpot(pos(), 40), b = rndSpot(a, 180); return { time: 160, steps: [{ k: 'go', to: a, text: ['Pick up the soup', 'Haal de soep op'] }, { k: 'go', to: b, cargo: true, text: ['Deliver the soup without bumping', 'Bezorg de soep zonder te botsen'] }] }; } }
 ];
 function nearSpot(p) { // a road spot close to the player, for vehicles that a job provides
   const bi = clamp(Math.floor((p.x + HALF) / CELL), 0, 9), bj = clamp(Math.floor((p.z + HALF) / CELL), 0, 9);
@@ -2083,6 +2541,7 @@ function nextStep(m) {
   if (s.k === 'collect') m.left = s.items.map(p => {
     let obj;
     if (s.look === 'duck') { obj = duckMesh('#ffe066', 1.3); obj.position.set(p.x, 1.5, p.z); scene.add(obj); }
+    else if (s.look === 'fish') { const B = new Batch(); B.add('orb', 0, 1.6, 0, 0.9, 1.2, 3, '#74c0fc'); B.add('orb', 0, 1.4, 0.1, 0.8, 0.9, 2.6, '#e7f5ff'); B.add('cone', 0, 1.6, -1.8, 0.2, 1.4, 1.3, '#4dabf7', 0, Math.PI / 2); for (const q of [-1, 1]) { B.add('orb', q * 0.36, 1.85, 1, 0.2, 0.34, 0.34, '#fff'); B.add('orb', q * 0.43, 1.85, 1.05, 0.12, 0.18, 0.18, '#111'); } obj = batchMesh(B); obj.position.set(p.x, 0, p.z); scene.add(obj); }
     else { const B = new Batch(); B.add('cyl', 0, 0.5, 0, 1.6, 0.8, 1.6, '#f783ac'); B.add('cyl', 0, 1.1, 0, 1.1, 0.5, 1.1, '#fff'); for (let i = 0; i < 3; i++) { B.add('ball', (i - 1) * 0.9, 3 + (i % 2) * 0.5, 0, 0.9, 1.1, 0.9, BRIGHT[i * 3]); B.add('cyl', (i - 1) * 0.6, 2, 0, 0.05, 1.8, 0.05, '#fff'); } obj = batchMesh(B); obj.position.set(p.x, 0.2, p.z); scene.add(obj); }
     missionObjs.push(obj); missionMarks.push(p);
     return { p, obj };
@@ -2099,12 +2558,14 @@ function nextStep(m) {
     person.position.set(s.from.x, 0, s.from.z); scene.add(person); missionObjs.push(person); m.person = person;
     m.personMark = placeMarker(s.from, '#69db7c', 4);
   }
-  if (s.k === 'catch') {
+  if (s.k === 'wait') placeMarker(s.to, '#69db7c', 6);
+  if (s.k === 'do' && (s.what === 'tramp' || s.what === 'jump')) missionMarks.push(...(s.what === 'tramp' ? trampolines : ramps)); // so the GPS knows where to go
+  if (s.k === 'catch' || s.k === 'tail') {
     const v = spawnForMission(m, s.type, s.from);
     const a = [nearestNode(s.from.x), nearestNode(s.from.z)]; const i = clamp(a[0], 0, N - 1), j = clamp(a[1], 0, N);
     v.x = nodePos(i) + 14; v.z = nodePos(j) + LANE; v.h = Math.PI / 2; syncVehicle(v);
-    v.ai = { a: [i, j], b: [i + 1, j], stuck: 0, cruise: 17, honk: 0, reverse: 0, flee: true };
-    m.target = v; m.lost = 0;
+    v.ai = { a: [i, j], b: [i + 1, j], stuck: 0, cruise: s.k === 'tail' ? 9 : 17, honk: 0, reverse: 0, flee: s.k === 'catch' };
+    m.target = v; m.lost = 0; m.sus = 0; m.met = false;
   }
   if (s.stars && game.wanted < s.stars && s.k !== 'lose') setWanted(s.stars);
   if (s.k === 'lose' && game.wanted < s.stars && !m.skipStars) setWanted(s.stars);
@@ -2149,9 +2610,30 @@ function updateMission(dt) {
           m.state = 1; m.person.visible = false; audio.sfx('door'); speechBubble(player.car, T(pick([['Step on it!', 'Gas erop!'], ['I left the stove on!', 'Het gas staat nog aan!'], ['Nice smell in here.', 'Lekker luchtje hier.']])));
           clearScene(m.personMark); missionMarks.length = 0; placeMarker(s.to, '#ffe14d', 4);
         }
-      } else if (four && near(s.to, 6) && spd < 6) {
+      } else if (player.car && (m.chatT = (m.chatT ?? 5) - dt) <= 0) { m.chatT = rand(7, 11); speechBubble(player.car, T(pick(RIDE_CHAT))); audio.talk(rand(250, 650)); }
+      if (m.s === s && m.state === 1 && four && near(s.to, 6) && spd < 6) {
         audio.sfx('coin'); addScore(120, ['Passenger delivered', 'Klant afgezet']); addMoney(25); nextStep(m);
       }
+      break;
+    }
+    case 'do': if (m.count >= s.n) { addScore(60); nextStep(m); } break;
+    case 'speed': // keep moving! Slowing down costs you the seconds you earned
+      m.slow = !player.car || Math.abs(player.car.speed) < s.min;
+      m.count = Math.max(0, m.count + (m.slow ? -dt * 1.5 : dt));
+      if (m.count >= s.n) nextStep(m);
+      break;
+    case 'wait':
+      m.slow = !(near(s.to, 7) && inCar); m.count = Math.max(0, m.count + (m.slow ? -dt : dt));
+      if (!m.slow && Math.random() < dt * 2) burst(p.x, 3.5, p.z, 'multi', 3, 6, 0.25);
+      if (m.count >= s.n) { audio.sfx('coin'); addScore(60); nextStep(m); }
+      break;
+    case 'tail': {
+      const v = m.target, d = dist2D(p.x, p.z, v.x, v.z); m.dist = d;
+      if (player.car === v || m.sus > 5) return failMission(UI.fTail);
+      if (d < 75) m.met = true;
+      if (d < 11) { m.sus += dt; if (m.sus > 1.5 && !m.warned) { m.warned = true; speechBubble(v, T(['Is somebody following me?', 'Word ik gevolgd?'])); } } else { m.sus = Math.max(0, m.sus - dt); m.warned = m.sus > 1; if (d < 75) m.count += dt; }
+      if (m.met && d > 130) { m.lost += dt; if (m.lost > 12) return failMission(UI.fGone); } else m.lost = 0;
+      if (m.count >= s.n) { addScore(200, ['Master detective', 'Meesterspeurder']); nextStep(m); }
       break;
     }
     case 'soak': if (m.count >= s.n) nextStep(m); break;
@@ -2160,8 +2642,8 @@ function updateMission(dt) {
     case 'catch': {
       const v = m.target, d = dist2D(p.x, p.z, v.x, v.z);
       if (d > 150) { m.lost += dt; if (m.lost > 8) return failMission(UI.fGone); } else m.lost = 0;
-      if (Math.random() < dt * 0.25 && d < 60) audio.sfx('jingle');
-      if (m.count >= s.hits) { v.ai = null; v.vx = v.vz = 0; addScore(200, ['Ice cream justice', 'IJsgerechtigheid']); nextStep(m); }
+      if (s.type === 'icecream' && Math.random() < dt * 0.25 && d < 60) audio.sfx('jingle');
+      if (m.count >= s.hits) { v.ai = null; v.vx = v.vz = 0; addScore(200, s.type === 'icecream' ? ['Ice cream justice', 'IJsgerechtigheid'] : ['Bumper justice', 'Bumpergerechtigheid']); nextStep(m); }
       break;
     }
   }
@@ -2183,6 +2665,7 @@ function completeMission(m) {
   audio.sfx('win'); burst(pos().x, 4, pos().z, 'multi', 40, 14, 0.4);
   if (def.id === 's_party' || def.id === 'm3') achieve('party');
   if (def.id === 'm20') { achieve('story'); fireworks = 25; game.tod = 21; }
+  if (def.id === 'm32') { achieve('story2'); fireworks = 45; game.tod = 21; }
   if (def.outro && first) setTimeout(() => { if (!game.mission && !game.paused) cutscene(def.outro, () => boss('win', true)); else boss('win', true); }, 1600);
   else boss('win', true);
 }
@@ -2201,6 +2684,7 @@ const scene_ = { lines: null, i: 0, shown: 0, done: null, who: '', t: 0, actor: 
 const ACTOR_LOOK = {
   barry: ['hat_bowler', { face: 'moustache', tie: true, shoes: '#111111' }, [1.35, 1.02, 1.4]], oma: ['hat_none', { face: 'glasses', style: 1, skirt: true }, [1, 0.86, 1]],
   herring: ['hat_captain', { face: 'beard', shoes: '#111111' }, [1.1, 1.05, 1.1]], disco: ['hat_none', { face: 'shades', style: 4, shoes: '#ffd43b' }, [0.9, 1.1, 0.9]],
+  gerrit: ['hat_beanie', { bag: '#ffd43b' }, [0.95, 1.18, 0.95]], prof: ['hat_none', { face: 'glasses', style: 1, skirt: true }, [0.9, 0.95, 0.9]], sjaak: ['hat_none', { face: 'shades', tie: true, shoes: '#111111' }, [1, 1.1, 1]],
   mayor: ['hat_top', { tie: true, style: 3, shoes: '#111111' }, [1.2, 0.95, 1.2]], cop: ['hat_police', { face: 'moustache', shoes: '#111111' }, [1, 1.06, 1]]
 };
 // The person you are talking to really stands in front of you.
@@ -2369,16 +2853,16 @@ function physicsStep(v, dt, gas, steer, handbrake) {
   const air = v.y > 0.05 && !rampAt(v.x, v.z);
   const slippery = game.weather === 'rain' || game.weather === 'storm' ? 0.6 : game.weather === 'snow' ? 0.42 : 1;
   if (!air) {
-    if (gas > 0) fwd += t.acc * gas * dt * (fwd < 0 ? 2 : 1);
+    if (gas > 0) fwd += t.acc * power(v) * gas * dt * (fwd < 0 ? 2 : 1);
     else if (gas < 0) fwd += t.acc * gas * dt * (fwd > 0.5 ? 2.2 : 0.7);
     else fwd -= Math.sign(fwd) * Math.min(Math.abs(fwd), 5 * dt);
     fwd *= 1 - (handbrake ? 0.9 : 0.12) * dt;
-    const max = v.boost ? t.max * 1.25 : t.max;
+    const max = (v.boost ? t.max * 1.25 : t.max) * power(v), tyres = v.rider ? save.tune.tyres : 0;
     fwd = clamp(fwd, -t.max * 0.35, Math.max(max, fwd - 20 * dt));
-    const grip = (handbrake ? 1.3 : 8) * slippery * (v.slide > 0 ? 0.1 : 1);
+    const grip = (handbrake ? 1.3 : 8 + tyres * 1.4) * (slippery + (1 - slippery) * tyres * 0.2) * (v.slide > 0 ? 0.1 : 1);
     lat *= Math.exp(-grip * dt);
     const turnAmt = clamp(Math.abs(fwd) / 8, 0, 1) * (1 - clamp((Math.abs(fwd) - 20) / 80, 0, 0.35));
-    v.h += steer * t.turn * turnAmt * (handbrake ? 1.45 : 1) * Math.sign(fwd || 1) * dt;
+    v.h += steer * t.turn * (1 + tyres * 0.05) * turnAmt * (handbrake ? 1.45 : 1) * Math.sign(fwd || 1) * dt;
   }
   if (v.slide > 0) { v.slide -= dt; v.h += v.spin * dt; }
   v.vx = fx * fwd + rx * lat; v.vz = fz * fwd + rz * lat;
@@ -2426,7 +2910,7 @@ function crash(v, force) {
 }
 function landed(v) {
   const pts = Math.round(v.airT * 180);
-  stunt(pts, ['Airtime!', 'Luchttijd!']); style(pts); boss('jump', false, 20); achieve('air');
+  note('jump'); stunt(pts, ['Airtime!', 'Luchttijd!']); style(pts); boss('jump', false, 20); achieve('air');
   game.shake = 0.4; audio.sfx('bonk');
 }
 function style(pts) { const m = game.mission; if (m && m.s && m.s.k === 'style') m.count += pts; }
@@ -2459,7 +2943,7 @@ function updatePlayer(dt) {
     if (skidding && !v.t.two && Math.random() < dt * 30) burst(v.x - Math.sin(v.h) * v.t.len / 2, 0.3, v.z - Math.cos(v.h) * v.t.len / 2, '#e9ecef', 1, 2, 0.6);
     if (v.y < 0.1 && Math.abs(v.lat) > 6 && Math.abs(v.speed) > 10) v.driftT = (v.driftT || 0) + dt;
     else {
-      if (v.driftT > 0.6) { const pts = Math.round(v.driftT * 80); stunt(pts, ['Drift', 'Drift']); style(pts); boss('drift', false, 25); achieve('drift'); }
+      if (v.driftT > 0.6) { note('drift'); const pts = Math.round(v.driftT * 80); stunt(pts, ['Drift', 'Drift']); style(pts); boss('drift', false, 25); achieve('drift'); }
       v.driftT = 0;
     }
     if (Math.abs(v.speed) > 36) boss('fast', false, 30);
@@ -2479,7 +2963,7 @@ function updatePlayer(dt) {
     // running a red light? Say cheese!
     const ni = nearestNode(v.x), nj = nearestNode(v.z), inside = Math.abs(v.x - nodePos(ni)) < 7 && Math.abs(v.z - nodePos(nj)) < 7;
     if (inside && !v.inCross && !v.t.two && Math.abs(v.speed) > 8 && game.time > (v.redT || 0) && lightState(ni, nj, Math.abs(v.vx) > Math.abs(v.vz)) === 0) {
-      v.redT = game.time + 4; flashV = 0.4; audio.sfx('camera'); stunt(10, ['Red light!', 'Door rood!']); addHeat(2.5); boss('red', false, 25);
+      v.redT = game.time + 4; flashV = 0.4; audio.sfx('camera'); note('red'); stunt(10, ['Red light!', 'Door rood!']); addHeat(2.5); boss('red', false, 25);
       if (++counters.red >= 10) achieve('red');
     }
     v.inCross = inside;
@@ -2488,7 +2972,7 @@ function updatePlayer(dt) {
     const len = Math.hypot(ax.x, ax.y);
     player.stun = Math.max(0, player.stun - dt);
     if (len > 0.08 && player.stun <= 0) {
-      const f = Math.min(1, len), sp = (shift || (settings.mobile && len > 0.92) ? 12 : 7) * f;
+      const f = Math.min(1, len), sp = (shift || (settings.mobile && len > 0.92) ? 12 : 7) * f * (buffs.coffee > 0 ? 1.5 : 1);
       const cy = game.camYaw, mx = (Math.sin(cy) * ax.y - Math.cos(cy) * ax.x) / len, mz = (Math.cos(cy) * ax.y + Math.sin(cy) * ax.x) / len;
       player.x += mx * sp * dt; player.z += mz * sp * dt;
       player.h += angDiff(Math.atan2(mx, mz), player.h) * Math.min(1, dt * 12);
@@ -2507,7 +2991,7 @@ function updatePlayer(dt) {
   for (const t of trampolines) if (Math.abs(t.x - player.x) < 2.3 && Math.abs(t.z - player.z) < 2.3 && player.y < 0.5 && (player.car ? player.car.vy : player.vy) <= 0) {
     audio.sfx('toy_glove'); boss('tramp', false, 40);
     if (player.car) { player.car.vy = 14; player.car.y = 0.9; achieve('tramp'); } else { player.vy = 15; player.y = 0.9; }
-    if (game.time > (t.cd || 0)) { t.cd = game.time + 6; stunt(20, ['Boing!', 'Boing!']); }
+    if (game.time > (t.cd || 0)) { t.cd = game.time + 6; note('tramp'); stunt(20, ['Boing!', 'Boing!']); }
   }
   if (keys.has('KeyF') || (settings.mobile && touch.toy)) useToy();
   // swimming lesson
@@ -2580,6 +3064,8 @@ function exitVehicle() {
 function context() {
   const p = pos(), near = (q, r = 6) => dist2D(p.x, p.z, q.x, q.z) < r;
   if (near(POI.shop)) return { text: T(UI.pShop), run: () => openMenu('shop') };
+  const shop = KIOSKS.find(k => near(POI[k.id], 5));
+  if (shop && (!player.car || Math.abs(player.car.speed) < 14)) return { text: T(UI.pVisit) + T(shop.name), run: () => visitShop(shop) };
   if (near(POI.spray) || near(POI.spray2)) return { text: T(UI.pSpray), run: respray };
   if (!game.mission) {
     const m = nextStory();
@@ -2596,7 +3082,7 @@ function chat(q) {
   q.talkT = 2 + line.length * 0.045; speechBubble(q, line);
   for (let k = 0; k < 6; k++) setTimeout(() => audio.talk(300 + q.speed * 110), k * 80);
   if (!q.chatted) {
-    q.chatted = true; addScore(10); if (++counters.talk >= 15) achieve('talk');
+    q.chatted = true; note('talk'); addScore(10); if (++counters.talk >= 15) achieve('talk');
     if (Math.random() < 0.2) { addMoney(10); toast(T(['+€10: they felt sorry for you', '+€10: ze hadden medelijden'])); audio.sfx('coin'); }
   }
   boss('chat', false, 60);
@@ -2616,7 +3102,8 @@ function respray() {
 }
 function horn() {
   const v = player.car;
-  audio.sfx(v && (v.type === 'bike' || v.type === 'skate') ? 'bell' : v && v.type === 'icecream' ? 'jingle' : v && v.type === 'clown' ? 'quack' : 'horn');
+  note('horn');
+  audio.sfx(v && save.tune.horn !== 'horn_std' ? save.tune.horn : v && (v.type === 'bike' || v.type === 'skate') ? 'bell' : v && v.type === 'icecream' ? 'jingle' : v && v.type === 'clown' ? 'quack' : 'horn');
   if (++counters.honk >= 50) achieve('honk');
   if (Math.random() < 0.3) boss('horn', false, 20);
   const p = pos();
@@ -2642,6 +3129,13 @@ function useToy() {
     const color = t.color === 'multi' ? pick(BRIGHT) : t.color;
     let m;
     if (save.toy === 'toy_duck') { m = duckMesh('#ffd43b', 0.5); scene.add(m); }
+    else if (['toy_cheese', 'toy_pillow', 'toy_fish'].includes(save.toy)) {
+      const B = new Batch(), q = Math.PI / 2;
+      if (save.toy === 'toy_cheese') { B.add('disc', 0, 0, 0, 1.1, 0.5, 1.1, '#e03131', 0, 0, q); B.add('disc', 0, 0, 0, 0.98, 0.54, 0.98, '#ffc93c', 0, 0, q); for (let i = 0; i < 4; i++) B.add('ball', 0.26, Math.cos(i * 1.7) * 0.28, Math.sin(i * 1.7) * 0.28, 0.12, 0.2, 0.2, '#d9a400'); }
+      if (save.toy === 'toy_pillow') { B.add('orb', 0, 0, 0, 1.3, 0.55, 1, '#ffffff'); for (const a of [-1, 1]) for (const b of [-1, 1]) B.add('cone', a * 0.5, 0, b * 0.38, 0.26, 0.36, 0.26, '#d0ebff', 0, b * q, 0); }
+      if (save.toy === 'toy_fish') { B.add('orb', 0, 0, 0, 0.35, 0.5, 1.3, '#74c0fc'); B.add('cone', 0, 0, -0.8, 0.1, 0.5, 0.6, '#4dabf7', 0, q); for (const a of [-1, 1]) B.add('orb', a * 0.15, 0.1, 0.42, 0.1, 0.16, 0.16, '#fff'); }
+      m = batchMesh(B); m.rotation.order = 'YXZ'; scene.add(m);
+    }
     else {
       m = new THREE.Mesh(save.toy === 'toy_banana' ? SHAPES.cone : SHAPES.ball, save.toy === 'toy_bubble' ? new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5 }) : partMat(color));
       m.scale.set(t.size, save.toy === 'toy_banana' ? t.size * 0.5 : t.size, t.size); scene.add(m);
@@ -2699,6 +3193,7 @@ function updateTraffic(dt) {
       if (ahead(p.x, p.z, 7)) { blocked = true; if (ai.honk <= 0 && d < 14) { audio.sfx('beep'); ai.honk = 4; } }
       if (!blocked && d < 90) for (const q of peds) if (q.fly <= 0 && ahead(q.x, q.z, 4)) { blocked = true; break; }
       if (!blocked) for (const o of vehicles) if (o !== v && ahead(o.x, o.z, 6)) { blocked = true; break; }
+      if (!blocked && geese.on) for (const g of geese.list) if (!g.fly && ahead(g.x, g.z, 6)) { blocked = true; break; }
     }
     ai.honk -= dt;
     ai.stuck = blocked ? ai.stuck + dt : 0;
@@ -2745,7 +3240,7 @@ function vehicleCollisions() {
           crash(me, -rel);
           addHeat(other.cop || other.type === 'police' ? 14 : other.ai ? 4 : 0);
           const m = game.mission;
-          if (m && m.s.k === 'catch' && other === m.target) { m.count++; toast(`🍦 ${m.count}/${m.s.hits}`); audio.sfx('jingle'); other.slide = 0.5; other.spin = rand(-2, 2); me.hitCd = 1.5; }
+          if (m && m.s.k === 'catch' && other === m.target) { m.count++; toast(`${m.def.icon} ${m.count}/${m.s.hits}`); audio.sfx(m.s.type === 'icecream' ? 'jingle' : 'coin'); other.slide = 0.5; other.spin = rand(-2, 2); me.hitCd = 1.5; }
         }
         if (other.ai && !other.ai.flee) { other.slide = 0.7; other.spin = rand(-3, 3); speechBubble(other, T(pick(SHOUTS))); }
       }
@@ -2785,7 +3280,11 @@ function updatePeds(dt) {
       }
       const dx = tx - q.x, dz = tz - q.z, len = Math.hypot(dx, dz) || 1;
       q.x += dx / len * speed * dt; q.z += dz / len * speed * dt;
-      if (d < 120) { collideCircle(q, 0.5); q.phase += dt * speed * 1.7; animPerson(q.mesh, q.phase, 0.7); q.mesh.rotation.y = Math.atan2(dx, dz); if (q.dog) q.dog.position.y = Math.abs(Math.sin(q.phase)) * 0.1; }
+      if (d < 120) {
+        const n = collideCircle(q, 0.5); // bumped into something? Slide around it instead of pushing on forever
+        if (n && n.x * dx + n.z * dz < -0.6 * len) { q.side = q.side || (Math.random() < 0.5 ? 1 : -1); q.sideT = 0.7; }
+        if (q.sideT > 0) { q.sideT -= dt; const s = q.side * speed * dt * 1.2; q.x += dz / len * s; q.z -= dx / len * s; if (q.sideT <= 0) q.side = 0; }
+        q.phase += dt * speed * 1.7; animPerson(q.mesh, q.phase, 0.7); q.mesh.rotation.y = Math.atan2(dx, dz); if (q.dog) q.dog.position.y = Math.abs(Math.sin(q.phase)) * 0.1; }
       if (v && q.y < 1) {
         const dv = dist2D(q.x, q.z, v.x, v.z), r = v.t.w / 2 + 0.6, sp = Math.abs(v.speed);
         const along = Math.abs((q.x - v.x) * Math.sin(v.h) + (q.z - v.z) * Math.cos(v.h));
@@ -2816,7 +3315,7 @@ function updateProps(dt) {
         const dx = o.x - v.x, dz = o.z - v.z, f = dx * Math.sin(v.h) + dz * Math.cos(v.h), s = dx * Math.cos(v.h) - dz * Math.sin(v.h);
         if (Math.abs(f) < v.t.len / 2 + 0.6 && Math.abs(s) < v.t.w / 2 + 0.6 && Math.abs(v.speed) > 3) {
           o.hit = true; o.t = 6; o.vx = v.vx * 1.1 + rand(-4, 4); o.vz = v.vz * 1.1 + rand(-4, 4); o.vy = rand(7, 13);
-          audio.sfx(o.sp.type === 'hydrant' ? 'splash' : 'bonk'); stunt(10); addHeat(1.5);
+          audio.sfx(o.sp.type === 'hydrant' ? 'splash' : 'bonk'); note('smash'); stunt(10); addHeat(1.5);
           if (o.sp.type === 'news') burst(o.x, 1.5, o.z, '#f8f9fa', 16, 12, 0.5);
           if (o.sp.type === 'plant') burst(o.x, 1.5, o.z, 'multi', 12, 9, 0.3);
           if (o.sp.type === 'hydrant') burst(o.x, 1, o.z, '#74c0fc', 30, 16, 0.5);
@@ -2842,16 +3341,18 @@ function updateShots(dt) {
     s.t -= dt;
     s.vy -= t.grav * dt; s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt;
     if (t.stays && s.y <= 0.3) { s.y = 0.3; s.vy = s.vx = s.vz = 0; }
+    if (t.rolls) { if (s.y <= 0.5) { s.y = 0.5; s.vy = 0; } s.m.rotation.x += dt * 22; }
+    if (s.type === 'toy_pillow' || s.type === 'toy_fish') s.m.rotation.x += dt * 13;
     s.m.position.set(s.x, s.y, s.z);
     let used = false;
     if (!t.stays || s.y < 1) {
       for (const q of peds) {
         if (q.fly > 0 || Math.abs(s.x - q.x) > 2 || dist2D(s.x, s.z, q.x, q.z) > 0.6 + t.size || Math.abs(s.y - 1.4) > 2) continue;
-        if (s.type === 'toy_glove' || s.type === 'toy_banana') knockPed(q, s.vx * 0.3, s.vz * 0.3 + 1);
+        if (KNOCKERS.has(s.type)) knockPed(q, s.vx * 0.3, s.vz * 0.3 + 1);
         else if (s.type === 'toy_bubble') { q.fly = 3.5; q.vy = 13; q.vx = q.vz = 0; speechBubble(q, T(['I\'m floating!', 'Ik zweef!'])); }
         else { q.flee = 2; if (!q.soakT || game.time > q.soakT) speechBubble(q, T(pick(WET))); }
         if (!q.soakT || game.time > q.soakT) {
-          q.soakT = game.time + 8; addScore(8);
+          q.soakT = game.time + 8; addScore(8); note('splash');
           const m = game.mission; if (m && m.s.k === 'soak') m.count++;
           else addHeat(1.5);
           if (++counters.splash >= 20) achieve('splash');
@@ -2861,7 +3362,7 @@ function updateShots(dt) {
       if (!used) for (const v of vehicles) {
         if (v === player.car || Math.abs(s.x - v.x) > 5 || dist2D(s.x, s.z, v.x, v.z) > v.t.w / 2 + t.size * 0.5 || s.y > 3.5) continue;
         if (s.type === 'toy_banana' && Math.abs(v.speed) > 2) { v.slide = 1.6; v.spin = rand(4, 7) * (Math.random() < 0.5 ? -1 : 1); if (v.cop) { v.cop.stun = 2.5; addScore(60, ['Banana justice', 'Bananenrecht']); } used = true; }
-        else if (s.type === 'toy_glove' || s.type === 'toy_duck' || s.type === 'toy_bubble') {
+        else if (STUNNERS.has(s.type)) {
           if (v.cop) { v.cop.stun = 1.8; v.spin = s.type === 'toy_glove' ? 6 : 0; v.vx *= 0.2; v.vz *= 0.2; if (s.type === 'toy_bubble') v.vy = 8; addScore(30, ['Cop confused', 'Agent in de war']); addHeat(6); }
           else { v.slide = 0.6; v.spin = rand(-3, 3); speechBubble(v, T(pick(WET))); }
           used = true;
@@ -2914,7 +3415,7 @@ function updateBirds(dt) {
   flocks.forEach((f, i) => {
     const d = dist2D(p.x, p.z, f.x, f.z);
     if (!f.gull) {
-      if (!f.away && d < (v ? 10 : 4.5)) { f.away = true; f.t = 0; audio.sfx('flap'); stunt(15, ['Pigeon panic', 'Duivenpaniek']); style(15); boss('pigeon', false, 30); f.n = (f.n || 0) + 1; if (++pigeonCount >= 10) achieve('pigeon'); }
+      if (!f.away && d < (v ? 10 : 4.5)) { f.away = true; f.t = 0; audio.sfx('flap'); note('pigeon'); stunt(15, ['Pigeon panic', 'Duivenpaniek']); style(15); boss('pigeon', false, 30); f.n = (f.n || 0) + 1; if (++pigeonCount >= 10) achieve('pigeon'); }
       if (f.away) { f.t += dt; if (f.t > 6 && d > 45) f.away = false; }
     }
     if (d > 190 && f.drawn) return; f.drawn = true;
@@ -2935,26 +3436,46 @@ function currentTarget() {
   const m = game.mission, p = pos(), nearest = list => list.reduce((a, b) => !a || dist2D(b.x, b.z, p.x, p.z) < dist2D(a.x, a.z, p.x, p.z) ? b : a, null);
   if (!m) { const n = nextStory(); return n ? POI[n.who] : null; }
   const s = m.s; if (!s) return null;
-  if (s.k === 'catch') return m.target;
+  if (s.k === 'catch' || s.k === 'tail') return m.target;
   if (s.car && !(player.car && player.car.type === s.car)) { const v = nearest(vehicles.filter(o => o.type === s.car)); if (v) return v; }
   return s.k === 'race' ? missionMarks[0] : nearest(missionMarks);
 }
+// Puts a point on the middle of the nearest street and tells which crossings that street piece runs between.
+function roadSnap(q) {
+  const i = nearestNode(q.x), j = nearestNode(q.z), dx = Math.abs(q.x - nodePos(i)), dz = Math.abs(q.z - nodePos(j));
+  if (dx <= dz) { const z = clamp(q.z, -HALF, HALF), k = clamp(Math.floor((z + HALF) / CELL), 0, N - 1); return { x: nodePos(i), z, off: dx, ends: [[i, k], [i, k + 1]] }; }
+  const x = clamp(q.x, -HALF, HALF), k = clamp(Math.floor((x + HALF) / CELL), 0, N - 1); return { x, z: nodePos(j), off: dz, ends: [[k, j], [k + 1, j]] };
+}
+// The route follows the middle of the streets, with a right angle at every crossing where you turn.
 function gpsRoute(p, t) {
-  const cand = q => {
-    const i = clamp(Math.floor((q.x + HALF) / CELL), 0, N - 1), j = clamp(Math.floor((q.z + HALF) / CELL), 0, N - 1);
-    const all = [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]], on = all.filter(([a, b]) => Math.abs(nodePos(a) - q.x) < 9 || Math.abs(nodePos(b) - q.z) < 9);
-    return on.length ? on : all;
+  const S = roadSnap(p), E = roadSnap(t), P = n => ({ x: nodePos(n[0]), z: nodePos(n[1]) });
+  const tidy = list => { // drop double points and points halfway a straight piece
+    const r = [];
+    for (const q of list) {
+      const a = r[r.length - 1], b = r[r.length - 2];
+      if (a && dist2D(a.x, a.z, q.x, q.z) < 0.5) continue;
+      if (b && ((Math.abs(a.x - b.x) < 0.1 && Math.abs(q.x - a.x) < 0.1 && (a.z - b.z) * (q.z - a.z) > 0) || (Math.abs(a.z - b.z) < 0.1 && Math.abs(q.z - a.z) < 0.1 && (a.x - b.x) * (q.x - a.x) > 0))) r.pop();
+      r.push({ x: q.x, z: q.z });
+    }
+    return r;
   };
-  const P = n => ({ x: nodePos(n[0]), z: nodePos(n[1]) });
-  const street = (a, b) => { for (const k of ['x', 'z']) { const o = nodePos(nearestNode(a[k])); if (Math.abs(a[k] - o) < 9 && Math.abs(b[k] - o) < 9) return true; } return false; };
-  if (street(p, t)) return [p, t];
+  const price = r => { // metres, plus a bit extra for every corner and a lot for turning round
+    let c = 0, px = Math.sin(p.h || 0), pz = Math.cos(p.h || 0);
+    for (let i = 1; i < r.length; i++) {
+      const dx = r[i].x - r[i - 1].x, dz = r[i].z - r[i - 1].z, l = Math.hypot(dx, dz), dot = (dx * px + dz * pz) / l;
+      c += l; if (i > 1 || player.car) c += dot < -0.5 ? 70 : dot < 0.5 ? 9 : 0;
+      px = dx / l; pz = dz / l;
+    }
+    return c;
+  };
   let best = null, cost = 1e9;
-  for (const a of cand(p)) for (const b of cand(t)) {
-    const A = P(a), C = P(b), c = dist2D(p.x, p.z, A.x, A.z) + Math.abs(A.x - C.x) + Math.abs(A.z - C.z) + dist2D(C.x, C.z, t.x, t.z);
-    if (c < cost) { cost = c; best = [a, b]; }
-  }
-  const [a, b] = best, corner = Math.abs(Math.sin(p.h)) > 0.7 ? [b[0], a[1]] : [a[0], b[1]];
-  return [p, P(a), P(corner), P(b), t];
+  const consider = list => { const r = tidy(list), c = price(r); if (c < cost - 0.01) { cost = c; best = r; } };
+  if ((Math.abs(S.x - E.x) < 0.1 && S.x === nodePos(nearestNode(S.x))) || (Math.abs(S.z - E.z) < 0.1 && S.z === nodePos(nearestNode(S.z)))) consider([S, E]);
+  for (const a of S.ends) for (const b of E.ends) for (const c of [[a[0], b[1]], [b[0], a[1]]]) consider([S, P(a), P(c), P(b), E]);
+  if (S.off > 9) best.unshift({ x: p.x, z: p.z });
+  if (E.off > 6) best.push({ x: t.x, z: t.z }); // the last steps away from the street
+  if (best.length < 2) best.push({ x: t.x, z: t.z });
+  return best;
 }
 const routeLength = r => r.reduce((s, q, i) => i ? s + dist2D(q.x, q.z, r[i - 1].x, r[i - 1].z) : 0, 0);
 const navArrow = new THREE.Group(), navTip = new THREE.Group(); let route = null; navArrow.add(navTip); navArrow.rotation.order = 'YXZ';
@@ -2962,13 +3483,54 @@ const navArrow = new THREE.Group(), navTip = new THREE.Group(); let route = null
   const B = new Batch(); B.add(profileGeo([[-0.9, 0], [0.1, 0], [0.1, 0.3], [-0.9, 0.3]], 0.6, 0.05), 0, 0, 0, 1, 1, 1, '#ffe14d'); B.add('cone', 0, 0.15, 0.75, 1.7, 1.4, 0.45, '#ffe14d', 0, Math.PI / 2);
   navTip.add(new THREE.Mesh(B.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }))); navArrow.visible = false; scene.add(navArrow);
 }
+let navTurn = null;
 function updateNav() {
   const p = pos(), t = currentTarget();
   route = t ? gpsRoute(p, t) : null;
-  navArrow.visible = !!t && dist2D(p.x, p.z, t.x, t.z) > 12;
+  navArrow.visible = !!t && dist2D(p.x, p.z, t.x, t.z) > 12; navTurn = null;
   if (!t) return;
   const next = route.slice(1).find(q => dist2D(q.x, q.z, p.x, p.z) > 13) || t;
   navArrow.userData.h = Math.atan2(next.x - p.x, next.z - p.z);
+  // turn by turn: which way, how far and into which street?
+  const total = routeLength(route), name = (a, b) => Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? STREETS_H[nearestNode(a.z)] : STREETS_V[nearestNode(a.x)];
+  const d0 = { x: route[1].x - route[0].x, z: route[1].z - route[0].z }, l0 = Math.hypot(d0.x, d0.z) || 1;
+  if (player.car && (d0.x * Math.sin(p.h) + d0.z * Math.cos(p.h)) / l0 < -0.5 && l0 > 8) navTurn = { icon: '↩️', d: 0, text: ['turn around', 'keer om'], total };
+  else if (route.length > 2) {
+    const a = route[0], b = route[1], c = route[2], right = (c.x - b.x) * -(b.z - a.z) + (c.z - b.z) * (b.x - a.x) > 0;
+    navTurn = { icon: right ? '➡️' : '⬅️', d: l0, text: name(b, c), total };
+  } else navTurn = { icon: '⬆️', d: l0, text: name(route[0], route[1]), total };
+}
+// Arrows painted on the right-hand lane, all the way along the route.
+const ROAD_ARROWS = 30, ARROW_GAP = 5;
+const roadArrows = (() => {
+  const p = [], c = [], tri = (pts, a) => { for (const [x, z] of pts) { p.push(x, 0, z); c.push(1, 1, 1, a); } }, quad = (a, b, d, e, o) => { tri([a, b, d], o); tri([a, d, e], o); };
+  quad([-1.5, -2.5], [1.5, -2.5], [1.5, 2.5], [-1.5, 2.5], 0.3);                                          // the glowing strip
+  for (const s of [-1, 1]) quad([0, 1.7], [0, 0.5], [s * 1.25, -0.9], [s * 1.25, 0.3], 0.95);             // the arrow itself
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4));
+  const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false }), ROAD_ARROWS);
+  m.frustumCulled = false; m.visible = false; m.renderOrder = 2; scene.add(m); return m;
+})();
+// Point on the route, d metres before the end.
+function routeAt(r, d) {
+  for (let i = r.length - 1; i > 0; i--) {
+    const a = r[i - 1], b = r[i], l = dist2D(a.x, a.z, b.x, b.z);
+    if (d <= l || i === 1) { const k = clamp(d / (l || 1), 0, 1), dx = (b.x - a.x) / (l || 1), dz = (b.z - a.z) / (l || 1); return { x: b.x + (a.x - b.x) * k, z: b.z + (a.z - b.z) * k, dx, dz }; }
+    d -= l;
+  }
+  return { x: r[0].x, z: r[0].z, dx: 0, dz: 1 };
+}
+function updateRoadArrows() {
+  roadArrows.visible = !!route && !game.paused; if (!roadArrows.visible) return;
+  const total = routeLength(route), phase = (game.time * 7) % ARROW_GAP; let n = 0;
+  roadArrows.material.color.set(game.mission ? '#ffe14d' : '#e599f7');
+  for (let k = Math.floor((total - 5 + phase) / ARROW_GAP); k > 0 && n < ROAD_ARROWS; k--) {
+    const d = k * ARROW_GAP - phase; if (d < 3) break;
+    const a = routeAt(route, Math.max(0, d - 3)), b = routeAt(route, Math.min(total, d + 3)); // look a little ahead and back: round corners
+    const dx = a.dx + b.dx, dz = a.dz + b.dz, l = Math.hypot(dx, dz) || 1;
+    const x = (a.x + b.x) / 2 - dz / l * LANE, z = (a.z + b.z) / 2 + dx / l * LANE;
+    tmpM.compose(tmpV.set(x, 0.16, z), tmpQ.setFromEuler(tmpE.set(0, Math.atan2(dx, dz), 0)), tmpS.set(1, 1, 1)); roadArrows.setMatrixAt(n++, tmpM);
+  }
+  roadArrows.count = n; roadArrows.instanceMatrix.needsUpdate = true;
 }
 
 function updateEffects(dt) {
@@ -3130,27 +3692,46 @@ function updateSky(dt) {
 /* =========================================================================
    22. MINIMAP AND BIG MAP
    ========================================================================= */
-const MAP_PX = 1000, MAP_MIN = -HALF - 30, MAP_SPAN = HALF * 2 + 90;
+const MAP_PX = 1600, MAP_MIN = -HALF - 30, MAP_SPAN = HALF * 2 + 90;
 const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = MAP_PX;
 const mx = x => (x + MAP_SPAN / 2) / MAP_SPAN * MAP_PX;
 const mz = z => (z - MAP_MIN) / MAP_SPAN * MAP_PX;
 function buildMapImage() {
-  const g = mapBase.getContext('2d'), s = MAP_PX / MAP_SPAN;
-  g.fillStyle = '#6fbf5a'; g.fillRect(0, 0, MAP_PX, MAP_PX);
-  g.fillStyle = '#1fa7d6'; g.fillRect(0, mz(WATER_Z), MAP_PX, MAP_PX);
-  g.fillStyle = '#565d6b'; g.fillRect(mx(-HALF - 7), mz(-HALF - 7), (HALF * 2 + 14) * s, (WATER_Z + HALF + 7) * s);
-  const col = { harbor: '#b0a695', park: '#37b24d', mall: '#f783ac', downtown: '#74c0fc', fun: '#ffa94d', industry: '#b197fc', market: '#e8a06a', suburb: '#c0eb75' };
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    g.fillStyle = col[districtOf(i, j)];
-    g.fillRect(mx(nodePos(i) + 7), mz(nodePos(j) + 7), (CELL - ROAD) * s, (CELL - ROAD) * s);
+  const g = mapBase.getContext('2d'), s = MAP_PX / MAP_SPAN, box = (x, z, w, d, c) => { g.fillStyle = c; g.fillRect(mx(x - w / 2), mz(z - d / 2), w * s, d * s); };
+  g.fillStyle = '#7cc968'; g.fillRect(0, 0, MAP_PX, MAP_PX);
+  for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? '#6db95a' : '#8cd678'; g.beginPath(); g.arc(rand(0, MAP_PX), rand(0, mz(WATER_Z)), rand(3, 16), 0, 7); g.fill(); }
+  g.fillStyle = '#2aa5d8'; g.fillRect(0, mz(WATER_Z), MAP_PX, MAP_PX);
+  g.strokeStyle = '#7fd3f0'; g.lineWidth = 3; for (let i = 0; i < 60; i++) { const x = rand(0, MAP_PX), y = mz(WATER_Z) + 14 + rand(0, 90); g.beginPath(); g.arc(x, y, 9, 3.5, 5.9); g.arc(x + 16, y, 9, 3.5, 5.9); g.stroke(); }
+  // streets: light kerb, dark asphalt, dashed middle line
+  box(0, (WATER_Z - HALF - 8) / 2, HALF * 2 + 18, WATER_Z + HALF + 10, '#e9ecef'); box(0, (WATER_Z - HALF - 7) / 2, HALF * 2 + 14, WATER_Z + HALF + 7, '#5b6372');
+  g.strokeStyle = '#ffe066'; g.lineWidth = 2.4; g.setLineDash([9, 8]);
+  for (let i = 0; i <= N; i++) { g.beginPath(); g.moveTo(mx(nodePos(i)), mz(-HALF)); g.lineTo(mx(nodePos(i)), mz(HALF)); g.moveTo(mx(-HALF), mz(nodePos(i))); g.lineTo(mx(HALF), mz(nodePos(i))); g.stroke(); }
+  g.setLineDash([]);
+  const col = { harbor: '#cbbfa9', park: '#4fc25f', mall: '#f9b4cf', downtown: '#b5dcf9', fun: '#ffc98f', industry: '#cdbdf5', market: '#f0c3a0', suburb: '#c9ec90' };
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const x = blockCenter(i), z = blockCenter(j); box(x, z, 42, 42, '#eee8da'); box(x, z, 36, 36, col[districtOf(i, j)]); if (districtOf(i, j) === 'park') { g.fillStyle = '#4dabf7'; g.beginPath(); g.arc(mx(x), mz(z), 6 * s, 0, 7); g.fill(); } }
+  // every building and every tree
+  for (const c of colliders) {
+    const w = c.x1 - c.x0, d = c.z1 - c.z0, x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2;
+    if (Math.abs(x) > HALF || w > 100) continue;
+    if (c.h > 3) { box(x + 1, z + 1, w, d, 'rgba(40,30,70,.3)'); box(x, z, w, d, c.h > 20 ? '#7d8bb0' : '#a08f9c'); box(x, z, w - 1.6, d - 1.6, c.h > 20 ? '#a9b8dc' : '#d8c3c0'); }
+    else if (c.h === 2 && w > 0.5 && w < 1.2 && Math.abs(w - d) < 0.01) { g.fillStyle = '#2b8a3e'; g.beginPath(); g.arc(mx(x), mz(z), 2 * s, 0, 7); g.fill(); g.fillStyle = '#51cf66'; g.beginPath(); g.arc(mx(x) - 1, mz(z) - 1, 1.3 * s, 0, 7); g.fill(); }
   }
-  g.fillStyle = '#a0764a'; for (const px of [-170, 40, 190]) g.fillRect(mx(px - 5), mz(WATER_Z), 10 * s, 45 * s);
+  for (const px of [-170, 40, 190]) box(px, WATER_Z + 22, 10, 46, '#a0764a');
+  for (const r of ramps) { const a = Math.abs(Math.sin(r.dir)) > 0.5; box(r.x, r.z, a ? r.len : r.w, a ? r.w : r.len, '#ff922b'); }
 }
-function drawRoute(g, width) {
+// The route is drawn as a real road: as wide as the street itself, with a dark edge and moving arrows.
+function drawRoute(g) {
   if (!route) return;
+  const s = MAP_PX / MAP_SPAN, main = game.mission ? '#ffd43b' : '#da77f2';
   g.lineJoin = g.lineCap = 'round';
-  for (const [w, c] of [[width * 1.7, 'rgba(27,16,53,.8)'], [width, game.mission ? '#ffe14d' : '#da77f2']]) {
-    g.strokeStyle = c; g.lineWidth = w; g.beginPath(); route.forEach((q, i) => i ? g.lineTo(mx(q.x), mz(q.z)) : g.moveTo(mx(q.x), mz(q.z))); g.stroke();
+  for (const [w, c] of [[14, 'rgba(27,16,53,.9)'], [11.4, '#ffffff'], [10, main]]) {
+    g.strokeStyle = c; g.lineWidth = w * s; g.beginPath(); route.forEach((q, i) => i ? g.lineTo(mx(q.x), mz(q.z)) : g.moveTo(mx(q.x), mz(q.z))); g.stroke();
+  }
+  const total = routeLength(route), gap = 13, from = gap - (performance.now() / 70) % gap;
+  g.strokeStyle = '#3b1d5e'; g.lineWidth = 2.1 * s;
+  for (let d = from; d < total - 3; d += gap) {
+    const q = routeAt(route, d), x = mx(q.x), y = mz(q.z), k = 2.6 * s, nx = -q.dz, nz = q.dx;
+    g.beginPath(); g.moveTo(x - q.dx * k + nx * k, y - q.dz * k + nz * k); g.lineTo(x + q.dx * k * 0.7, y + q.dz * k * 0.7); g.lineTo(x - q.dx * k - nx * k, y - q.dz * k - nz * k); g.stroke();
   }
 }
 function drawIcons(g, scale, clampTo) {
@@ -3164,6 +3745,7 @@ function drawIcons(g, scale, clampTo) {
     if (clampTo && keep) { const dx = x - clampTo.x, dy = y - clampTo.y, d = Math.hypot(dx, dy); if (d > clampTo.r) { x = clampTo.x + dx / d * clampTo.r; y = clampTo.y + dy / d * clampTo.r; } }
     g.fillStyle = color; g.strokeStyle = '#111'; g.lineWidth = 2 / scale; g.beginPath(); g.arc(x, y, r / scale, 0, 7); g.fill(); g.stroke();
   };
+  for (const k of KIOSKS) icon(POI[k.id], k.icon, 20);
   icon(POI.shop, '🛍️'); icon(POI.spray, '🎨'); icon(POI.spray2, '🎨'); icon(POI.police, '🚓', 18);
   for (const h of hideSpots) icon(h, '🌳', 16);
   for (const d of duckMeshes) if (!clampTo) icon(d.m.position, '🦆', 16);
@@ -3171,7 +3753,7 @@ function drawIcons(g, scale, clampTo) {
   for (const v of vehicles) if (v.cop) dot(v, Math.floor(game.time * 4) % 2 ? '#3b82f6' : '#ef4444', 7);
   if (heli.on) { g.fillStyle = 'rgba(255,246,150,.45)'; g.beginPath(); g.arc(mx(heli.x), mz(heli.z), SPOT_R * MAP_PX / MAP_SPAN, 0, 7); g.fill(); }
   if (!game.mission) { const m = nextStory(); if (m) dot(POI[m.who], '#cc5de8', 9, true); }
-  else { for (const p of missionMarks) dot(p, '#ffe14d', 8, true); if (game.mission.target && game.mission.s.k === 'catch') dot(game.mission.target, '#ff5fb0', 9, true); }
+  else { for (const p of missionMarks) dot(p, '#ffe14d', 8, true); if (game.mission.target && (game.mission.s.k === 'catch' || game.mission.s.k === 'tail')) dot(game.mission.target, '#ff5fb0', 9, true); }
 }
 function drawArrow(g, x, y, h, size) {
   g.save(); g.translate(x, y); g.rotate(-h);
@@ -3180,23 +3762,27 @@ function drawArrow(g, x, y, h, size) {
   g.restore();
 }
 function drawMinimap() {
-  const c = $('minimap'), g = c.getContext('2d'), p = pos(), zoom = 1.7, R = c.width / 2;
+  const c = $('minimap'), g = c.getContext('2d'), p = pos(), zoom = 1700 / MAP_PX, R = c.width / 2;
   g.save(); g.clearRect(0, 0, c.width, c.height);
   g.beginPath(); g.arc(R, R, R, 0, 7); g.clip();
   g.fillStyle = '#6fbf5a'; g.fillRect(0, 0, c.width, c.height);
   g.translate(R, R); g.scale(zoom, zoom); g.translate(-mx(p.x), -mz(p.z));
-  g.drawImage(mapBase, 0, 0); drawRoute(g, 6);
+  g.drawImage(mapBase, 0, 0); drawRoute(g);
   drawIcons(g, zoom, { x: mx(p.x), y: mz(p.z), r: (R - 16) / zoom });
   g.restore();
   drawArrow(g, R, R, p.h, 15);
 }
 function drawBigMap() {
-  const c = $('bigCanvas'), g = c.getContext('2d'), s = c.width / MAP_PX;
-  g.save(); g.scale(s, s); g.drawImage(mapBase, 0, 0); updateNav(); drawRoute(g, 6); drawIcons(g, s, null);
-  drawArrow(g, mx(pos().x), mz(pos().z), pos().h, 18);
-  g.fillStyle = '#111'; g.font = 'bold 22px Trebuchet MS'; g.textAlign = 'center';
-  const names = { downtown: [4.5, 2.6], park: [2, 4.9], mall: [8, 1.4], harbor: [5, 9], fun: [8.5, 4.1], industry: [8.5, 6.6], market: [1.5, 7], suburb: [3.5, 0.7] };
-  for (const k in names) g.fillText(T(DISTRICT_NAMES[k]), mx(-HALF + names[k][0] * CELL), mz(-HALF + names[k][1] * CELL));
+  const c = $('bigCanvas'), g = c.getContext('2d'), s = c.width / MAP_PX, u = 2 / s; // u: one pixel of a 760-pixel map
+  g.save(); g.scale(s, s); g.drawImage(mapBase, 0, 0); updateNav(); drawRoute(g);
+  const label = (text, x, y, size, color, turn = 0) => { g.save(); g.translate(x, y); g.rotate(turn); g.font = `bold ${size * u}px Trebuchet MS`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * u * 0.28; g.strokeStyle = 'rgba(27,16,53,.85)'; g.strokeText(text, 0, 0); g.fillStyle = color; g.fillText(text, 0, 0); g.restore(); };
+  for (let i = 0; i <= N; i++) { // street names
+    label(T(STREETS_H[i]), mx(blockCenter(i % 2 ? 2 : 7)), mz(nodePos(i)), 9.5, '#fff'); label(T(STREETS_V[i]), mx(nodePos(i)), mz(blockCenter(i % 2 ? 3 : 6)), 9.5, '#fff', -Math.PI / 2);
+  }
+  drawIcons(g, s / 2, null);
+  drawArrow(g, mx(pos().x), mz(pos().z), pos().h, 14 * u);
+  const names = { downtown: [4.5, 2.6], park: [2, 4.8], mall: [8, 1.4], harbor: [5, 9.2], fun: [8.5, 4.1], industry: [8.5, 6.5], market: [1.5, 7.2], suburb: [3.5, 0.6] };
+  for (const k in names) label(T(DISTRICT_NAMES[k]), mx(-HALF + names[k][0] * CELL), mz(-HALF + names[k][1] * CELL), 17, '#ffe14d');
   g.restore();
 }
 
@@ -3205,16 +3791,44 @@ function drawBigMap() {
    ========================================================================= */
 const SHOP = {
   clothes: [['outfit_street', ['Street Hoodie', 'Straathoodie'], '🧥', 0], ['outfit_hawaii', ['Holiday Shirt', 'Hawaïhemd'], '🌺', 150], ['outfit_orange', ['Orange Jumpsuit (ironic)', 'Oranje overall (ironisch)'], '🧡', 200],
-    ['outfit_banana', ['Banana Suit', 'Bananenpak'], '🍌', 350], ['outfit_ninja', ['Budget Ninja', 'Budgetninja'], '🥷', 400], ['outfit_tulip', ['Tulip Couture', 'Tulpencouture'], '🌷', 500], ['outfit_disco', ['Disco Fever', 'Discokoorts'], '🪩', 600], ['outfit_tux', ['Fancy Tuxedo', 'Deftige smoking'], '🤵', 900]],
+    ['outfit_banana', ['Banana Suit', 'Bananenpak'], '🍌', 350], ['outfit_ninja', ['Budget Ninja', 'Budgetninja'], '🥷', 400], ['outfit_tulip', ['Tulip Couture', 'Tulpencouture'], '🌷', 500], ['outfit_disco', ['Disco Fever', 'Discokoorts'], '🪩', 600], ['outfit_tux', ['Fancy Tuxedo', 'Deftige smoking'], '🤵', 900],
+    ['outfit_cow', ['Cow Onesie', 'Koeienpak'], '🐄', 450], ['outfit_sausage', ['Sausage Suit', 'Worstenpak'], '🌭', 380], ['outfit_robot', ['Cardboard Robot', 'Kartonnen robot'], '🤖', 650], ['outfit_hair', ['Slick Sjaak Suit', 'Gladde Sjaak-pak'], '🕶️', 1200], ['outfit_king', ['King for a Day', 'Koning voor één dag'], '🤴', 1800]],
   hats: [['hat_none', ['No hat', 'Geen hoed'], '🙂', 0], ['hat_cap', ['Cool Cap', 'Stoere pet'], '🧢', 80], ['hat_cone', ['Traffic Cone', 'Verkeerskegel'], '🚧', 120], ['hat_chef', ['Chef Hat', 'Koksmuts'], '👨‍🍳', 180], ['hat_cheese', ['Cheese Hat', 'Kaashoed'], '🧀', 220],
-    ['hat_bunny', ['Bunny Ears', 'Konijnenoren'], '🐰', 260], ['hat_prop', ['Propeller Cap', 'Propellerpet'], '🚁', 300], ['hat_duck', ['Head Duck', 'Hoofdeend'], '🦆', 500], ['hat_bowler', ['Boss Bowler', 'Bolhoed van de baas'], '🎩', 700], ['hat_captain', ['Captain Cap', 'Kapiteinspet'], '⚓', 450], ['hat_crown', ['Crown', 'Kroon'], '👑', 2000]],
+    ['hat_bunny', ['Bunny Ears', 'Konijnenoren'], '🐰', 260], ['hat_prop', ['Propeller Cap', 'Propellerpet'], '🚁', 300], ['hat_duck', ['Head Duck', 'Hoofdeend'], '🦆', 500], ['hat_bowler', ['Boss Bowler', 'Bolhoed van de baas'], '🎩', 700], ['hat_captain', ['Captain Cap', 'Kapiteinspet'], '⚓', 450], ['hat_crown', ['Crown', 'Kroon'], '👑', 2000],
+    ['hat_beanie', ['Gerrit\'s Beanie', 'Gerrits muts'], '🧶', 140], ['hat_pot', ['Saucepan', 'Steelpan'], '🍳', 160], ['hat_fish', ['Head Herring', 'Hoofdharing'], '🐟', 280], ['hat_viking', ['Viking Helmet', 'Vikinghelm'], '🪓', 420], ['hat_mill', ['Windmill Hat', 'Molenhoed'], '🌬️', 550], ['hat_ufo', ['Tiny UFO', 'Mini-ufo'], '🛸', 900]],
   cars: [['ride_skate', 'skate', '🛹', 60], ['ride_bike', 'bike', '🚲', 100], ['ride_scooter', 'scooter', '🛵', 250], ['ride_compact', 'compact', '🚗', 400], ['ride_clown', 'clown', '🤡', 600], ['ride_taxi', 'taxi', '🚕', 650], ['ride_icecream', 'icecream', '🍦', 800],
-    ['ride_hotdog', 'hotdog', '🌭', 1100], ['ride_sport', 'sport', '🏎️', 1500], ['ride_bus', 'bus', '🚌', 1600], ['ride_gold', 'gold', '🛁', 4000]]
+    ['ride_hotdog', 'hotdog', '🌭', 1100], ['ride_sport', 'sport', '🏎️', 1500], ['ride_bus', 'bus', '🚌', 1600], ['ride_gold', 'gold', '🛁', 4000],
+    ['ride_tractor', 'tractor', '🚜', 500], ['ride_couch', 'couch', '🛋️', 900], ['ride_ducky', 'ducky', '🦆', 2400]]
 };
+const TUNING = {
+  horns: [['horn_std', ['Normal Horn', 'Gewone toeter'], '📯', 0], ['horn_moo', ['Moo Horn', 'Boe-toeter'], '🐄', 120], ['horn_goose', ['Angry Goose Horn', 'Boze-gans-toeter'], '🪿', 160], ['horn_ship', ['Ship Horn', 'Scheepstoeter'], '🚢', 220], ['horn_fan', ['Royal Fanfare', 'Koninklijke fanfare'], '🎺', 300]],
+  neon: [['neon_off', ['No Glow', 'Geen gloed'], '🌑', 0], ['neon_pink', ['Pink Glow', 'Roze gloed'], '🩷', 250], ['neon_blue', ['Blue Glow', 'Blauwe gloed'], '🩵', 250], ['neon_green', ['Slime Glow', 'Slijmgloed'], '💚', 250], ['neon_rainbow', ['Rainbow Glow', 'Regenbooggloed'], '🌈', 700]]
+};
+const PARTS = { engine: ['🔥', ['Engine', 'Motor'], ['+7% speed and pull', '+7% snelheid en trekkracht'], [300, 700, 1500]], tyres: ['🛞', ['Tyres', 'Banden'], ['More grip, also in rain and snow', 'Meer grip, ook in regen en sneeuw'], [250, 600, 1200]] };
+const PETS = {
+  pet_none: { icon: '🚶', price: 0, name: ['Just me', 'Alleen ik'] }, pet_dog: { icon: '🐕', price: 250, name: ['Dog called Boss', 'Hond genaamd Baas'], sound: 'woof', roofY: 0 }, pet_cat: { icon: '🐈', price: 300, name: ['Museum Cat', 'Museumkat'], sound: 'meow' },
+  pet_goose: { icon: '🪿', price: 450, name: ['Goose with Issues', 'Gans met problemen'], sound: 'horn_goose' }, pet_sheep: { icon: '🐑', price: 500, name: ['Emergency Sheep', 'Noodschaap'], sound: 'baa' }, pet_cow: { icon: '🐄', price: 900, name: ['Pocket Cow', 'Zakkoe'], sound: 'horn_moo' }, pet_duck: { icon: '🦆', price: 350, name: ['Intern Duck', 'Stagiair-eend'], sound: 'quack' }
+};
+let shopHere = null; // the little shop you are standing in front of, if any
+function visitShop(k) {
+  save.visited[k.id] = 1; persist(); if (KIOSKS.every(q => save.visited[q.id])) achieve('shops');
+  shopTab = k.tabs[0]; openMenu('shop', k); boss('s_' + k.id, true); audio.sfx('door');
+}
+function shopItems(tab) {
+  const flag = (list, key) => list.map(([id, name, icon, price]) => ({ id, name, icon, price, own: !price || save.owned[id], using: save.tune[key] === id, use: () => { save.tune[key] = id; if (key === 'horn') audio.sfx(id === 'horn_std' ? 'horn' : id); } }));
+  if (tab === 'tuning') return Object.entries(PARTS).map(([id, [icon, name, desc, prices]]) => { const lv = save.tune[id]; return { id, name, icon, desc: `${T(desc)}<br>${T(UI.level)} ${lv}/3`, price: prices[lv], repeat: true, maxed: lv >= 3, use: () => { save.tune[id]++; audio.sfx('wrench'); boss('tune', true); if (id === 'engine' && save.tune.engine >= 3) achieve('tuned'); } }; })
+    .concat(flag(TUNING.horns, 'horn'), flag(TUNING.neon, 'neon'));
+  if (tab === 'snacks') return Object.entries(SNACKS).map(([id, s]) => ({ id, name: s.name, icon: s.icon, desc: T(s.desc), price: s.price, repeat: true, label: UI.eat, use: () => eatSnack(id) }));
+  if (tab === 'pets') return Object.entries(PETS).map(([id, p]) => ({ id, name: p.name, icon: p.icon, price: p.price, own: !p.price || save.owned[id], using: save.pet === id, use: () => { save.pet = id; dressPet(); if (p.sound) { audio.sfx(p.sound); boss('pet', true); achieve('pet'); } } }));
+  if (tab === 'cars') return SHOP.cars.map(([id, type, icon, price]) => ({ id, name: VTYPES[type].name, icon, price, own: save.owned[id], label: save.owned[id] && UI.deliver, use: () => shopClick(id, price, type) }));
+  const list = tab === 'toys' ? Object.entries(TOYS).map(([id, t]) => [id, t.name, t.icon, t.price]) : SHOP[tab];
+  return list.map(([id, name, icon, price]) => ({ id, name, icon, price, own: save.owned[id], using: id === save.outfit || id === save.hat || id === save.toy, use: () => shopClick(id, price) }));
+}
 let menuTab = 'jobs', shopTab = 'clothes', resetArmed = false;
 
-function openMenu(tab = 'jobs') {
+function openMenu(tab = 'jobs', shop = null) {
   if (scene_.lines) return;
+  shopHere = shop;
   menuTab = tab; game.paused = true; keys.clear(); mouseDown = null;
   $('bigmap').classList.add('hidden'); $('menu').classList.remove('hidden'); $('touch').classList.add('hidden');
   if (tab === 'shop') boss('mall', false, 30);
@@ -3257,17 +3871,24 @@ function renderMenu() {
   if (menuTab === 'shop') {
     P.appendChild(el('h2', '', `💶 €${save.money}`));
     const sub = el('div', 'tabs');
-    for (const id of ['clothes', 'hats', 'cars', 'toys']) sub.appendChild(button(T(UI[id]), () => { shopTab = id; renderMenu(); }, 'btn' + (shopTab === id ? ' sel' : '')));
+    if (shopHere) P.lastChild.innerHTML = `${shopHere.icon} ${T(shopHere.name)} · €${save.money}`;
+    for (const id of ['clothes', 'hats', 'cars', 'toys', 'tuning', 'snacks', 'pets']) sub.appendChild(button(T(UI[id]), () => { shopTab = id; renderMenu(); }, 'btn' + (shopTab === id ? ' sel' : '')));
     P.appendChild(sub);
     const g = el('div', 'cards');
-    const items = shopTab === 'toys' ? Object.entries(TOYS).map(([id, t]) => [id, t.name, t.icon, t.price])
-      : shopTab === 'cars' ? SHOP.cars.map(([id, type, icon, price]) => [id, VTYPES[type].name, icon, price, type]) : SHOP[shopTab];
-    for (const [id, name, icon, price, type] of items) {
-      const own = save.owned[id];
-      const c = el('div', 'card' + (own ? ' done' : ''), `<div class="ic">${icon}</div><h3>${T(name)}</h3><p>${own ? T(UI.owned) : '€' + price}</p>`);
-      const using = id === save.outfit || id === save.hat || id === save.toy;
-      const b = button(T(!own ? UI.buy : type ? UI.deliver : using ? UI.equipped : UI.equip), () => shopClick(id, price, type));
-      if ((!own && save.money < price) || (using && !type)) b.disabled = true;
+    const deal = !!shopHere && shopHere.tabs.includes(shopTab), known = KIOSKS.some(k => k.tabs.includes(shopTab));
+    if (known) P.appendChild(el('p', '', deal ? '🤝 ' + T(UI.deal) : T(UI.noDeal)));
+    for (const it of shopItems(shopTab)) {
+      const price = deal ? Math.round((it.price || 0) * 0.8) : it.price, must = it.repeat || !it.own;
+      const c = el('div', 'card' + (it.own || it.maxed ? ' done' : ''), `<div class="ic">${it.icon}</div><h3>${T(it.name)}</h3>${it.desc ? `<p>${it.desc}</p>` : ''}<p>${it.maxed ? '⭐⭐⭐' : it.own ? T(UI.owned) : (deal ? `<s>€${it.price}</s> ` : '') + '€' + price}</p>`);
+      const b = button(T(it.maxed ? UI.maxed : it.label || (must ? UI.buy : it.using ? UI.equipped : UI.equip)), () => {
+        if (must) {
+          if (save.money < price) { boss('poor', true); return; }
+          addMoney(-price); audio.sfx('coin'); addScore(50);
+          if (!it.repeat) { save.owned[it.id] = 1; boss('buy', true); if (/^(outfit|hat)_/.test(it.id)) achieve('fashion'); }
+        }
+        it.use(); persist(); if (!$('menu').classList.contains('hidden')) renderMenu();
+      });
+      if (it.maxed || it.using || (must && save.money < price)) b.disabled = true;
       c.appendChild(b); g.appendChild(c);
     }
     P.appendChild(g);
@@ -3292,7 +3913,7 @@ function renderMenu() {
     P.appendChild(button(T(UI.toTitle), () => { if (player.car) exitVehicle(); clearWanted(); failMission(UI.fCancel, true); teleport(POI.hideout); closeScreens(); }, 'btn alt'));
     P.appendChild(button(T(resetArmed ? UI.sure : UI.reset), () => {
       if (!resetArmed) { resetArmed = true; renderMenu(); return; }
-      for (const k of ['hi', 'money', 'best', 'done', 'owned', 'outfit', 'hat', 'toy', 'ducks', 'ach']) { try { localStorage.removeItem('stc_' + k); } catch { /* ignore */ } }
+      for (const k in save) { try { localStorage.removeItem('stc_' + k); } catch { /* ignore */ } }
       location.reload();
     }, 'btn alt'));
   }
@@ -3300,11 +3921,6 @@ function renderMenu() {
 }
 
 function shopClick(id, price, type) {
-  if (!save.owned[id]) {
-    if (save.money < price) { boss('poor', true); return; }
-    addMoney(-price); save.owned[id] = 1; audio.sfx('coin'); boss('buy', true); addScore(50);
-    if (id.startsWith('outfit_') || id.startsWith('hat_')) achieve('fashion');
-  }
   if (id.startsWith('outfit_')) { save.outfit = id; dressPlayer(); }
   if (id.startsWith('hat_')) { save.hat = id; dressPlayer(); }
   if (id.startsWith('toy_')) save.toy = id;
@@ -3327,6 +3943,7 @@ function renderTitle() {
   const P = $('titlePanel');
   P.innerHTML = `<h1>${T(UI.gameName)}</h1><p><b>${T(UI.tagline)}</b></p>`;
   P.appendChild(button(T(UI.play), startGame)); // above the help text, so it is always in view
+  P.appendChild(el('p', '', '💡 ' + T(TIPS[tipI])));
   P.insertAdjacentHTML('beforeend', helpList() + `<p>🏆 ${T(UI.highscore)}: ${save.hi} · 💶 €${save.money} · 🦆 ${Object.keys(save.ducks).length}/20</p>`);
 }
 
@@ -3369,6 +3986,7 @@ function toggleMusic() {
   refreshTopbar();
 }
 let autoRes = 1, baseFov = 62;
+const tipI = irand(0, TIPS.length - 1);
 function applyQuality() {
   const q = settings.quality, dpr = window.devicePixelRatio || 1;
   renderer.setPixelRatio((q === 'low' ? Math.min(dpr, 1) * 0.7 : q === 'medium' ? Math.min(dpr, 1.25) : Math.min(dpr, 2)) * autoRes);
@@ -3424,7 +4042,7 @@ function setHtml(id, v) { const e = $(id); if (e._h !== v) { e._h = v; e.innerHT
 
 function updateHud() {
   setText('vScore', game.score); setText('vHi', save.hi); setText('vMoney', '€' + save.money);
-  setText('vDucks', Object.keys(save.ducks).length + '/20');
+  setText('vDucks', Object.keys(save.ducks).length + '/20' + Object.keys(buffs).filter(k => buffs[k] > 0).map(k => ` ${SNACKS[k].icon}${Math.ceil(buffs[k])}`).join(''));
   setHtml('stars', [1, 2, 3, 4, 5].map(i => `<span class="${i <= game.wanted ? 'on' : ''}">★</span>`).join(''));
   $('stars').classList.toggle('search', game.wanted > 0 && !game.seen);
   const r = rankIndex();
@@ -3435,7 +4053,8 @@ function updateHud() {
   setText('vClock', `${game.night && game.weather === 'sunny' ? '🌙' : WEATHER[game.weather].icon} ${h}:${String(m).padStart(2, '0')} · ${T(DISTRICT_NAMES[districtAt(pos().x, pos().z)])}`);
   setText('vToy', `${TOYS[save.toy].icon} ${T(TOYS[save.toy].name)}`);
 
-  const ms = game.mission;
+  const ms = game.mission, n_ = navTurn, tens = m => Math.round(m / 10) * 10;
+  const gps = n_ ? `<div class="gps"><b>${n_.icon}${n_.d ? ' ' + tens(n_.d) + ' m' : ''}</b> ${T(n_.text)} <i>🏁 ${tens(n_.total)} m</i></div>` : '';
   if (ms) {
     const left = Math.max(0, ms.limit - ms.t), s = ms.s;
     let extra = '';
@@ -3445,12 +4064,15 @@ function updateHud() {
     if (s.k === 'style') extra = ` (${Math.round(ms.count)}/${s.n})`;
     if (s.k === 'catch') extra = ` (${ms.count}/${s.hits})`;
     if (s.k === 'scare') extra = ` (${s.n - ms.flocks.length}/${s.n})`;
-    if (route) extra += ` · 📍 ${Math.round(routeLength(route) / 10) * 10} m`;
+    if (s.k === 'do') extra = ` (${Math.min(ms.count, s.n)}/${s.n})`;
+    if (s.k === 'speed' || s.k === 'wait' || s.k === 'tail') extra = ` (${Math.floor(ms.count)}/${s.n} s)${s.k !== 'tail' && ms.slow && ms.count > 0 ? ' ⚠️' : s.k === 'tail' && ms.sus > 0.5 ? ' 👀' : ''}`;
     if (ms.def.fragile && s.cargo) extra += `<br>🎂 ${T(UI.cargo)}: ${Math.max(0, Math.round(ms.cargo))}%`;
-    setHtml('objective', `<div class="mt">${ms.def.icon} ${T(ms.def.title)}</div>${T(s.text)}${extra}<div id="timer" class="${left < 20 ? 'low' : ''}">⏱ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</div>`);
+    setHtml('objective', `<div class="mt">${ms.def.icon} ${T(ms.def.title)}</div>${T(s.text)}${extra}${gps}<div id="timer" class="${left < 20 ? 'low' : ''}">⏱ ${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}</div>`);
   } else {
     const n = nextStory();
-    setHtml('objective', (n ? `<div class="mt">🟣 ${T(n.title)}</div>` : '') + T(settings.mobile ? UI.freeRoamT : UI.freeRoam));
+    const d = game.dare;
+    if (d) setHtml('objective', `<div class="mt">🎲 ${T(UI.dare)} · €${d.reward}</div>${T(d.text)} (${d.count}/${d.n})<div id="timer" class="${d.t < 15 ? 'low' : ''}">⏱ ${Math.ceil(d.t)} s</div>`);
+    else setHtml('objective', (n ? `<div class="mt">🟣 ${T(n.title)}</div>` : '') + (gps || T(settings.mobile ? UI.freeRoamT : UI.freeRoam)));
   }
   const c = context();
   let prompt = game.hidden && game.wanted ? T(UI.hiding) : c && !c.quiet ? c.text : '';
@@ -3516,7 +4138,7 @@ function ambientComments(dt) {
   }
 }
 
-let last = performance.now(), hudT = 0, slowT = 0, frames = 0;
+let mapT = 0, last = performance.now(), hudT = 0, slowT = 0, frames = 0;
 function loop(now) {
   requestAnimationFrame(loop);
   const real = (now - last) / 1000, dt = Math.min(0.05, real); last = now;
@@ -3524,7 +4146,9 @@ function loop(now) {
   if (!game.paused && real < 0.5) { slowT += real; if (++frames >= 90) { if (slowT / frames > 1 / 30 && autoRes > 0.55) { autoRes *= 0.85; applyQuality(); } slowT = frames = 0; } }
   step(dt);
   skyDome.position.copy(camera.position);
+  updateExtras(game.paused && game.started ? 0 : dt);
   renderer.render(scene, camera);
+  if (!$('bigmap').classList.contains('hidden') && (mapT -= real) <= 0) { mapT = 0.08; drawBigMap(); } // the arrows on the map keep moving
 }
 function step(dt) {
   if (scene_.lines) updateCutscene(dt);
@@ -3533,12 +4157,14 @@ function step(dt) {
     updatePlayer(dt);
     updateTraffic(dt);
     updatePeds(dt);
+    updateDares(dt); updatePet(dt); updateGeese(dt); updateRoadArrows();
     updatePolice(dt);
     if (game.wanted === 0 && heli.on) updateHeli(dt);
     updateProps(dt);
     updateShots(dt);
     updateEffects(dt);
     updateBirds(dt);
+    updateNeon(); updateKeepers();
     updateMission(dt);
     updateSky(dt);
     updateCamera(dt);
@@ -3582,6 +4208,8 @@ function startGame() {
 buildCity();
 propSpawns.forEach(makeProp);
 buildDucks();
+buildKeepers();
+dressPet();
 buildHeli();
 buildBirds();
 buildMapImage();
@@ -3610,7 +4238,7 @@ applyMobile();
 applyLanguage();
 requestAnimationFrame(loop);
 // small hook for testing from the browser console
-window.stc = { THREE, renderer, scene, camera, lightState, gpsRoute, routeLength, blocks, flocks, trampolines, groundFx, VTYPES, makeVehicle, gameStep: step, game, player, save, settings, STORY, SIDE, vehicles, cops, peds, scene_, step, startMission, endCutscene, addHeat, teleport, interact, openMenu, closeScreens };
+window.stc = { THREE, colliders, POI, KIOSKS, SNACKS, buffs, geese, sky, visitShop, shopItems, note, openMap, updateNav, nextStory, audio, getRoute: () => [route, navTurn], renderer, scene, camera, lightState, gpsRoute, routeLength, blocks, flocks, trampolines, groundFx, VTYPES, makeVehicle, gameStep: step, game, player, save, settings, STORY, SIDE, vehicles, cops, peds, scene_, step, startMission, endCutscene, addHeat, teleport, interact, openMenu, closeScreens };
 </script>
 </body>
 </html>
