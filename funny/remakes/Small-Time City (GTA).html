@@ -273,7 +273,7 @@ const settings = {
   sound: store.get('sound', true),
   music: store.get('music', true),
   quality: store.get('quality', 'medium'),
-  station: store.get('station', 0)
+  radio: store.get('radio', -1) // -1: the music fits the place you are in
 };
 
 const save = {
@@ -291,7 +291,8 @@ const save = {
   pet: store.get('pet', 'pet_none'),
   dares: store.get('dares', 0),
   visited: store.get('visited', {}),
-  eaten: store.get('eaten', {})
+  eaten: store.get('eaten', {}),
+  places: store.get('places', {})
 };
 function persist() { for (const k in save) store.set(k, save[k]); }
 
@@ -322,7 +323,7 @@ const UI = {
   dare: ['Barry\'s dare', 'Barry\'s uitdaging'],
   clothes: ['Clothes', 'Kleding'], hats: ['Hats', 'Hoedjes'], cars: ['Rides', 'Voertuigen'], toys: ['Toy weapons', 'Speelgoedwapens'],
   quality: ['Graphics quality', 'Grafische kwaliteit'], low: ['Low', 'Laag'], medium: ['Medium', 'Middel'], high: ['High', 'Hoog'],
-  radio: ['Radio station', 'Radiozender'], reset: ['Reset all progress', 'Alle voortgang wissen'], sure: ['Click again to really erase everything', 'Klik nog eens om echt alles te wissen'],
+  radio: ['Music', 'Muziek'], reset: ['Reset all progress', 'Alle voortgang wissen'], sure: ['Click again to really erase everything', 'Klik nog eens om echt alles te wissen'],
   toTitle: ['Unstuck me (back to hideout)', 'Ik zit vast (terug naar schuilplaats)'],
   mobileOn: ['📱 Touch: ON', '📱 Touch: AAN'], mobileOff: ['📱 Touch: OFF', '📱 Touch: UIT'],
   gas: ['GAS', 'GAS'], brake: ['BRAKE', 'REM'],
@@ -447,6 +448,14 @@ const SAY = {
   day: [['Good morning! Did you sleep in the getaway car again?', 'Goedemorgen! Heb je weer in de vluchtauto geslapen?']],
   park: [['That\'s a park. The ducks are pressing charges.', 'Dat is een park. De eenden doen aangifte.'], ['Lawn mowing with a car. Innovative.', 'Gras maaien met een auto. Vernieuwend.']],
   mall: [['The mall! Buy me something. Anything shiny.', 'Het winkelcentrum! Koop iets voor mij. Iets glimmends.']],
+  forest: [['A forest. Nature\'s way of hiding more bears.', 'Een bos. Zo verstopt de natuur nog meer beren.'], ['Do not trust the mushrooms. Especially the purple one.', 'Vertrouw de paddenstoelen niet. Vooral die paarse niet.'], ['I once got lost in there. The squirrels elected me.', 'Ik ben daar eens verdwaald. De eekhoorns hebben me gekozen.'], ['So many trees, and not one parking meter. Paradise.', 'Zoveel bomen, en geen enkele parkeermeter. Het paradijs.']],
+  peaks: [['The mountains! If you see a yeti, say he still owes me ten euros.', 'De bergen! Zie je een yeti? Ik krijg nog tien euro van hem.'], ['My moustache is now an icicle.', 'Mijn snor is nu een ijspegel.'], ['Careful, the road is slippery. Like my lawyer.', 'Pas op, de weg is glad. Net als mijn advocaat.']],
+  brrgen: [['Brrgen. Where even the snowmen wear a scarf to bed.', 'Brrgen. Waar zelfs sneeuwpoppen met een sjaal slapen.'], ['It has been Christmas here since 1974. Nobody dares to stop.', 'Het is hier al sinds 1974 Kerstmis. Niemand durft te stoppen.'], ['The local thief stole a fridge here. To warm up.', 'De dief hier stal een koelkast. Om op te warmen.']],
+  desert: [['The desert. I packed you water. I drank it.', 'De woestijn. Ik had water voor je ingepakt. Opgedronken.'], ['That dinosaur had a parking ticket too.', 'Die dinosaurus had ook een parkeerboete.'], ['If you see an oasis, it is probably a postcard.', 'Zie je een oase? Dan is het vast een ansichtkaart.'], ['Sand. Everywhere. Even in this phone call.', 'Zand. Overal. Zelfs in dit telefoontje.']],
+  cheesas: [['Las Cheesas! The only city where the hotel melts at noon.', 'Las Kazas! De enige stad waar het hotel smelt om twaalf uur.'], ['So much neon. My sunglasses need sunglasses.', 'Zoveel neon. Mijn zonnebril heeft een zonnebril nodig.'], ['I got married here. Twice. To the same buffet.', 'Ik ben hier getrouwd. Twee keer. Met hetzelfde buffet.']],
+  lake: [['Loch Mess. The monster is friendly, but very needy.', 'Loch Mess. Het monster is lief, maar wel aanhankelijk.'], ['Those sheep are voting on something. Look innocent.', 'Die schapen stemmen ergens over. Kijk onschuldig.'], ['Fresh air! Quick, close the window.', 'Frisse lucht! Snel, raampje dicht.']],
+  bridge: [['The mayor finally built a bridge. He forgot the toll booth. Drive!', 'De burgemeester heeft eindelijk een brug gebouwd. Zonder tolpoort. Rijden!'], ['Wave at the dolphins. They gossip if you don\'t.', 'Zwaai naar de dolfijnen. Anders roddelen ze.']],
+  isle: [['Flip-Flop Bay! Crime is illegal here. Also shoes.', 'Slipperbaai! Misdaad is hier verboden. Schoenen ook.'], ['That volcano only has hiccups. Probably.', 'Die vulkaan heeft alleen de hik. Waarschijnlijk.'], ['Bring me back a coconut. Or a hotel.', 'Neem een kokosnoot voor me mee. Of een hotel.']],
   harbor: [['The harbour. Smells of fish and unpaid invoices.', 'De haven. Ruikt naar vis en onbetaalde rekeningen.']],
   downtown: [['Downtown. All those windows, all those witnesses.', 'Het centrum. Al die ramen, al die getuigen.']],
   fun: [['The funfair! I once lost a shoe in that wheel.', 'De kermis! Ik ben in dat rad ooit een schoen verloren.']],
@@ -530,6 +539,9 @@ const MORE2 = {
   tune: [['More power! What could go wrong? Everything. Lovely.', 'Meer vermogen! Wat kan er misgaan? Alles. Heerlijk.', 'prof'], ['It now goes faster than your common sense.', 'Hij gaat nu sneller dan je gezonde verstand.']],
   snack: [['Chew! We\'re criminals, not animals.', 'Kauwen! We zijn boeven, geen beesten.'], ['Crumbs are evidence!', 'Kruimels zijn bewijs!', 'cop']],
   toy_cheese: [['Cheese! The wheel of justice!', 'Kaas! Het wiel der gerechtigheid!']], toy_pillow: [['Pillow fight! Everybody wins! Except the pillow.', 'Kussengevecht! Iedereen wint! Behalve het kussen.']], toy_fish: [['Slapped with a herring. A classic Dutch greeting.', 'Een klap met een haring. Een echte Hollandse groet.']],
+  s_neon: [['Everything here shines, except the quality.', 'Alles glimt hier, behalve de kwaliteit.', 'sjaak'], ['Real fake gold, my friend. Only the best fake.', 'Echt nepgoud, vriend. Alleen het beste nep.', 'sjaak']],
+  s_ski: [['I knitted this myself, dear. With my eyes closed. It shows.', 'Zelf gebreid, lieverd. Met mijn ogen dicht. Dat zie je.', 'oma'], ['Take a pet. They are cheaper than heating.', 'Neem een huisdier. Goedkoper dan de verwarming.', 'oma']],
+  s_surf: [['Fresh coconuts! They fell on me personally!', 'Verse kokosnoten! Persoonlijk op mijn hoofd gevallen!', 'disco'], ['Beach rule one: dance first, pay immediately after.', 'Strandregel één: eerst dansen, dan meteen betalen.', 'disco']],
   s_fashion: [['Welcome to Pants on Fire! Everything is 100% possibly wool.', 'Welkom bij Broek in Brand! Alles is 100% misschien wol.', 'disco'], ['That jacket says "innocent". In a whisper.', 'Dat jasje zegt "onschuldig". Fluisterend.', 'disco']],
   s_toys: [['Careful! The bananas are loaded.', 'Voorzichtig! De bananen zijn geladen.', 'prof'], ['All weapons tested on my brother. He giggles now.', 'Alle wapens getest op mijn broer. Hij giechelt nu.', 'prof']],
   s_garage: [['I fix cars! Sometimes the same one, for years.', 'Ik repareer auto\'s! Soms jarenlang dezelfde.', 'gerrit'], ['I had one screw left over. That\'s good, right?', 'Ik had één schroef over. Dat is goed, toch?', 'gerrit']],
@@ -549,6 +561,12 @@ const RIDE_CHAT = [['Are we there yet?', 'Zijn we er al?'], ['Your radio only pl
 const TIPS = [['Tip: geese always have right of way.', 'Tip: ganzen hebben altijd voorrang.'], ['Tip: the brake is the other one.', 'Tip: de rem is die andere.'], ['Tip: a pet on the roof does not make the car faster. Still, do it.', 'Tip: een huisdier op het dak maakt de auto niet sneller. Toch doen.'], ['Tip: police officers cannot see bushes that believe in themselves.', 'Tip: agenten zien geen struiken die in zichzelf geloven.'], ['Tip: look up at midnight.', 'Tip: kijk om middernacht omhoog.'], ['Tip: follow the arrows on the road. Or don\'t. You\'re a criminal.', 'Tip: volg de pijlen op de weg. Of niet. Je bent een boef.']];
 // Street names, west to east and north to south.
 const STREETS_V = [['West Wall', 'Westwal'], ['Cheese Street', 'Kaasstraat'], ['Clog Lane', 'Klompenlaan'], ['Waffle Way', 'Wafelweg'], ['Moustache Avenue', 'Snorrenlaan'], ['Goose Street', 'Ganzenstraat'], ['Pancake Road', 'Pannenkoekweg'], ['Mustard Lane', 'Mosterdlaan'], ['Disco Drive', 'Discodreef'], ['Sausage Street', 'Worststraat'], ['East Wall', 'Oostwal']];
+const ROAD_NAMES = { forest: ['Squirrel Highway', 'Eekhoornsnelweg'], peaks: ['Frostbite Pass', 'Bevriespas'], brrgen: ['Frostbite Pass', 'Bevriespas'], desert: ['Route 66 and a Half', 'Route 66 en een half'], cheesas: ['Route 66 and a Half', 'Route 66 en een half'], lake: ['Monster Loop', 'Monsterrondweg'], bridge: ['Seagull Bridge', 'Meeuwenbrug'], isle: ['Seagull Bridge', 'Meeuwenbrug'] };
+const TOWN_STREETS = {
+  cheesas: [['Cheddar Boulevard', 'Cheddarboulevard'], ['Gouda Strip', 'Goudastrip'], ['Brie Street', 'Briestraat'], ['Jackpot Lane', 'Jackpotlaan'], ['Fondue Avenue', 'Fonduelaan'], ['Parmesan Parkway', 'Parmezaanweg'], ['Glitter Road', 'Glitterweg'], ['Elbow-Pads Street', 'Elleboogstraat'], ['Neon Alley', 'Neonsteeg'], ['Wig Street', 'Pruikenstraat'], ['Limo Lane', 'Limolaan'], ['Encore Road', 'Toegiftweg']],
+  brrgen: [['Icicle Street', 'IJspegelstraat'], ['Mitten Lane', 'Wantenlaan'], ['Cocoa Road', 'Chocomelweg'], ['Snowball Street', 'Sneeuwbalstraat'], ['Scarf Alley', 'Sjaalsteeg'], ['Penguin Parade', 'Pinguïnpad'], ['Sledge Street', 'Sleestraat'], ['Frozen Nose Road', 'Bevroren-Neusweg'], ['Thermos Street', 'Thermosstraat'], ['Warm Socks Way', 'Warme-Sokkenweg']],
+  isle: [['Sandal Street', 'Sandaalstraat'], ['Coconut Coast', 'Kokoskust'], ['Sunburn Avenue', 'Zonnebrandlaan'], ['Hammock Road', 'Hangmatweg'], ['Pineapple Lane', 'Ananaslaan'], ['Crab Street', 'Krabstraat'], ['Surfboard Way', 'Surfplankweg'], ['Parrot Road', 'Papegaaienweg'], ['Nap Beach Road', 'Dutjesstrandweg']]
+};
 const STREETS_H = [['North Wall', 'Noordwal'], ['Tulip Street', 'Tulpenstraat'], ['Sock Alley', 'Sokkensteeg'], ['Mayor\'s Mile', 'Burgemeesterslaan'], ['Pigeon Parade', 'Duivenplein'], ['Bicycle Street', 'Fietsstraat'], ['Liquorice Lane', 'Droplaan'], ['Market Street', 'Marktstraat'], ['Fish Street', 'Visstraat'], ['Anchor Road', 'Ankerweg'], ['Harbour Quay', 'Havenkade']];
 
 const CHATS = [
@@ -710,6 +728,38 @@ const WATER_Z = HALF + 26;
 const nodePos = i => -HALF + i * CELL;
 const blockCenter = b => -HALF + b * CELL + CELL / 2;
 const nearestNode = v => clamp(Math.round((v + HALF) / CELL), 0, N);
+/* The whole world uses one grid of crossings. Cities are rectangles of it, long roads are straight lines between them. */
+const CITIES = [{ id: 'main', i0: 0, i1: 10, j0: 0, j1: 10 }, { id: 'cheesas', i0: 17, i1: 22, j0: 3, j1: 8 }, { id: 'brrgen', i0: 3, i1: 7, j0: -13, j1: -9 }, { id: 'isle', i0: 3, i1: 7, j0: 16, j1: 19 }];
+const HIGHWAYS = [['desert', 10, 5, 17, 5], ['forest', 5, -9, 5, 0], ['lake', -4, 5, 0, 5], ['lake', -8, 3, -4, 3], ['lake', -8, 7, -4, 7], ['lake', -8, 3, -8, 7], ['lake', -4, 3, -4, 7], ['bridge', 5, 10, 5, 16]];
+const NODES = new Map(), EDGES = [], nodeKey = (i, j) => (i + 60) * 1000 + j + 60;
+function addNode(i, j, city) { const k = nodeKey(i, j); if (!NODES.has(k)) NODES.set(k, { i, j, x: nodePos(i), z: nodePos(j), city, n: [] }); return NODES.get(k); }
+function addEdge(i, j, a, b, city) {
+  const p = addNode(i, j, city), q = addNode(a, b, city); if (p.n.some(o => o[0] === a && o[1] === b)) return;
+  p.n.push([a, b]); q.n.push([i, j]); const v = i === a; EDGES.push({ ends: [[i, j], [a, b]], v, fix: v ? nodePos(i) : nodePos(j), mid: v ? nodePos(j) + CELL / 2 : nodePos(i) + CELL / 2, city });
+}
+for (const c of CITIES) for (let i = c.i0; i <= c.i1; i++) for (let j = c.j0; j <= c.j1; j++) { if (i < c.i1) addEdge(i, j, i + 1, j, c.id); if (j < c.j1) addEdge(i, j, i, j + 1, c.id); }
+for (const [, i0, j0, i1, j1] of HIGHWAYS) { for (let i = i0; i < i1; i++) addEdge(i, j0, i + 1, j0, ''); for (let j = j0; j < j1; j++) addEdge(i0, j, i0, j + 1, ''); }
+const NODE_LIST = [...NODES.values()], nodeAt = (i, j) => NODES.get(nodeKey(i, j)), gridNode = v => Math.round((v + HALF) / CELL);
+const hasLight = (i, j) => { const n = nodeAt(i, j); return !!n && !!n.city; };
+function nearNode(x, z) { let best = null, bd = 1e9; for (const n of NODE_LIST) { const d = dist2D(n.x, n.z, x, z); if (d < bd) { bd = d; best = n; } } return [best.i, best.j]; }
+const BLOCKS = CITIES.flatMap(c => { const r = []; for (let i = c.i0; i < c.i1; i++) for (let j = c.j0; j < c.j1; j++) r.push({ i, j, city: c.id, x: blockCenter(i), z: blockCenter(j) }); return r; });
+const cityAt = p => CITIES.find(c => p.x > nodePos(c.i0) - 12 && p.x < nodePos(c.i1) + 12 && p.z > nodePos(c.j0) - 12 && p.z < nodePos(c.j1) + 12);
+// Water: the sea, with piers, a bridge and an island in it, and the lake.
+const ISLE = { x: 0, z: 700, rx: 205, rz: 150 }, LAKE = { x: -616, z: 0, rx: 88, rz: 82 }, WORLD = { x0: -1000, x1: 1150, z0: -1230, z1: 960 };
+const onIsle = (x, z, k = 1) => ((x - ISLE.x) / ISLE.rx) ** 4 + ((z - ISLE.z) / ISLE.rz) ** 4 < k, inLake = (x, z, e = 0) => Math.hypot((x - LAKE.x) / (LAKE.rx + e), (z - LAKE.z) / (LAKE.rz + e)) < 1;
+function isWater(x, z) {
+  if (inLake(x, z)) return !(Math.abs(z - 30) < 4 && x > -560);
+  if (z <= WATER_Z + 1 || onIsle(x, z) || (Math.abs(x) < 9 && z < 600)) return false;
+  return !([-170, 40, 190].some(px => Math.abs(x - px) < 5.5) && z < WATER_Z + 46);
+}
+// Which part of the world is this? null means the old city, with its own districts.
+function areaAt(x, z) {
+  const ax = Math.abs(x);
+  if (z > 560) return 'isle'; if (z > WATER_Z + 54 || (z > WATER_Z + 4 && ax < 12)) return 'bridge';
+  if (ax <= HALF + 14 && z >= -HALF - 14) return null;
+  if (-z > ax) return z < -760 ? 'brrgen' : z < -530 ? 'peaks' : 'forest';
+  return x > 0 ? x > 655 ? 'cheesas' : 'desert' : 'lake';
+}
 
 const grid = new Map(), HS = 16;
 const gkey = (i, j) => i * 1000 + j, colliders = [];
@@ -760,8 +810,10 @@ function districtOf(bi, bj) {
   if (bj >= 6) return 'market';
   return 'suburb';
 }
-const districtAt = (x, z) => districtOf(clamp(Math.floor((x + HALF) / CELL), 0, 9), clamp(Math.floor((z + HALF) / CELL), 0, 9));
+const districtAt = (x, z) => areaAt(x, z) || districtOf(clamp(Math.floor((x + HALF) / CELL), 0, 9), clamp(Math.floor((z + HALF) / CELL), 0, 9));
 const DISTRICT_NAMES = {
+  forest: ['Whispering Woods', 'Fluisterbos'], peaks: ['Mount Brrr', 'Bibberbergen'], brrgen: ['Brrgen', 'Brrgen'], desert: ['Dry Throat Desert', 'Droge-Keelwoestijn'], cheesas: ['Las Cheesas', 'Las Kazas'],
+  lake: ['Loch Mess', 'Loch Mess'], bridge: ['Seagull Bridge', 'Meeuwenbrug'], isle: ['Flip-Flop Bay', 'Slipperbaai'],
   harbor: ['Herring Harbour', 'Haringhaven'], park: ['Goose Park', 'Ganzenpark'], mall: ['MegaMall Plaza', 'MegaMall-plein'],
   downtown: ['Downtown', 'Centrum'], fun: ['Funfair', 'Kermis'], industry: ['Sausage Works', 'Worstenwijk'], market: ['Old Market', 'Oude Markt'], suburb: ['Sleepy Suburbs', 'Slaapwijk']
 };
@@ -775,6 +827,7 @@ function spot(bi, bj, side = 0, along = 0) {
 const POI = {
   hideout: spot(1, 1, 0), shop: spot(7, 1, 0), police: spot(4, 1, 0), spray: spot(8, 6, 3), spray2: spot(0, 3, 1),
   fashion: spot(3, 3, 0), toys: spot(4, 6, 0), garage: spot(7, 6, 0), snack: spot(5, 8, 0), pets: spot(2, 2, 0),
+  neon: spot(18, 4, 0), ski: spot(4, -10, 0), surf: spot(4, 16, 0),
   gerrit: spot(6, 1, 0), prof: spot(9, 5, 3), sjaak: spot(9, 9, 3),
   barry: spot(1, 1, 0, 8), oma: spot(0, 6, 1), herring: spot(3, 8, 0), disco: spot(5, 3, 0), mayor: spot(4, 4, 2), cop: spot(4, 1, 0, -10)
 };
@@ -784,7 +837,10 @@ const KIOSKS = [
   { id: 'toys', tabs: ['toys'], icon: '🧸', who: 'prof', sign: 11, color: '#4263eb', name: ['Boing & Co Toys', 'Speelgoed Boing & Co'] },
   { id: 'garage', tabs: ['tuning', 'cars'], icon: '🔧', who: 'gerrit', sign: 12, color: '#2b8a3e', name: ['Gerrit\'s Garage', 'Gerrits Garage'] },
   { id: 'snack', tabs: ['snacks'], icon: '🐟', who: 'herring', sign: 13, color: '#0b7285', name: ['The Salty Herring', 'De Zoute Haring'] },
-  { id: 'pets', tabs: ['pets'], icon: '🐾', who: 'oma', sign: 14, color: '#f08c00', name: ['Granny\'s Pet Corner', 'Oma\'s Dierenhoek'] }
+  { id: 'pets', tabs: ['pets'], icon: '🐾', who: 'oma', sign: 14, color: '#f08c00', name: ['Granny\'s Pet Corner', 'Oma\'s Dierenhoek'] },
+  { id: 'neon', tabs: ['hats', 'toys'], icon: '🎩', who: 'sjaak', sign: 26, color: '#9c36b5', name: ['Tacky & Shiny', 'Fout & Glimmend'] },
+  { id: 'ski', tabs: ['clothes', 'pets'], icon: '🧣', who: 'oma', sign: 27, color: '#1971c2', name: ['The Woolly Yeti', 'De Wollige Yeti'] },
+  { id: 'surf', tabs: ['snacks', 'cars'], icon: '🍍', who: 'disco', sign: 28, color: '#f76707', name: ['Coco Loco', 'Kokosnoot Loco'] }
 ];
 const hideSpots = [];
 const ramps = [];
@@ -798,7 +854,11 @@ const SIGN_TEXT = [
   [['FRIES', 'with too much mayo'], ['PATAT', 'met te veel mayo']], [['LOST: moustache', 'Reward: €2'], ['KWIJT: snor', 'Beloning: €2']],
   [['PANTS ON FIRE', 'Hot clothes, cold tea'], ['BROEK IN BRAND', 'Hete kleding, koude thee']], [['BOING & CO', 'Toys for tall children'], ['BOING & CO', 'Speelgoed voor lange kinderen']], [['GERRIT\'S GARAGE', 'Mostly repaired'], ['GERRITS GARAGE', 'Grotendeels gerepareerd']],
   [['THE SALTY HERRING', 'Fresh since Tuesday'], ['DE ZOUTE HARING', 'Vers sinds dinsdag']], [['GRANNY\'S PETS', 'Please do not feed Gerrit'], ['OMA\'S DIEREN', 'Gerrit niet voeren a.u.b.']],
-  [['SLICK SJAAK GEL', 'Hold everything'], ['GLADDE SJAAK GEL', 'Houdt alles vast']], [['BEWARE OF GEESE', 'They know your name'], ['PAS OP: GANZEN', 'Ze kennen je naam']], [['MISSING: cow', 'Last seen going up'], ['VERMIST: koe', 'Voor het laatst omhoog gezien']]
+  [['SLICK SJAAK GEL', 'Hold everything'], ['GLADDE SJAAK GEL', 'Houdt alles vast']], [['BEWARE OF GEESE', 'They know your name'], ['PAS OP: GANZEN', 'Ze kennen je naam']], [['MISSING: cow', 'Last seen going up'], ['VERMIST: koe', 'Voor het laatst omhoog gezien']],
+  [['LAS CHEESAS', 'The hotel is edible'], ['LAS KAZAS', 'Het hotel is eetbaar']],
+  [['WHISPERING WOODS', 'Shhh. The trees gossip.'], ['FLUISTERBOS', 'Ssst. De bomen roddelen.']], [['MOUNT BRRR', 'Did you bring a sweater?'], ['BIBBERBERGEN', 'Heb je een trui bij je?']], [['DRY THROAT DESERT', 'Next toilet: 3 days'], ['DROGE-KEELWOESTIJN', 'Volgend toilet: 3 dagen']],
+  [['LAS CHEESAS', 'What melts here, stays here'], ['LAS KAZAS', 'Wat hier smelt, blijft hier']], [['LOCH MESS', 'Do not feed the monster'], ['LOCH MESS', 'Monster niet voeren']], [['FLIP-FLOP BAY', 'Socks forbidden'], ['SLIPPERBAAI', 'Verboden voor sokken']],
+  [['BRRGEN', 'Population: shivering'], ['BRRGEN', 'Inwoners: bibberend']], [['TACKY & SHINY', 'Taste costs extra'], ['FOUT & GLIMMEND', 'Smaak kost extra']], [['THE WOOLLY YETI', 'Itches like home'], ['DE WOLLIGE YETI', 'Kriebelt als thuis']], [['COCO LOCO', 'Nuts about nuts'], ['KOKOSNOOT LOCO', 'Helemaal noot']]
 ];
 function drawBillboard(b) {
   const g = b.canvas.getContext('2d'), txt = T(SIGN_TEXT[b.i]);
@@ -1132,7 +1192,7 @@ function buildBlock(bi, bj) {
   scene.add(m1, m2); blocks.push({ m1, m2, x: cx, z: cz });
 }
 
-const groundMats = []; let waterTex = null;
+const groundMats = []; let waterTex = null, waterMat = null, asphaltMat = null;
 function speckleTexture(base, cols, n, r) {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
   g.fillStyle = base; g.fillRect(0, 0, 256, 256);
@@ -1150,13 +1210,14 @@ function waveTexture() {
 const lightPoles = []; let lightMesh = null, lightSig = '';
 const LIGHT_T = 8;
 function lightState(i, j, alongX) { // 0 red, 1 green, 2 orange
-  const t = game.time + ((i + j) % 2) * LIGHT_T, green = (Math.floor(t / LIGHT_T) % 2 === 0) === alongX;
+  if (!hasLight(i, j)) return 1; // long roads have no traffic lights
+  const t = game.time + (Math.abs(i + j) % 2) * LIGHT_T, green = (Math.floor(t / LIGHT_T) % 2 === 0) === alongX;
   return !green ? 0 : t % LIGHT_T > LIGHT_T - 1.6 ? 2 : 1;
 }
 function buildTrafficLights() {
   const B = new Batch();
-  for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
-    if (i - dx < 0 || i - dx > N || j - dz < 0 || j - dz > N) continue;
+  for (const { i, j, city, n } of NODE_LIST) if (city) for (const [dx, dz] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) {
+    if (!n.some(o => o[0] === i - dx && o[1] === j - dz)) continue;
     const x = nodePos(i) - dx * 11.6 - dz * 7.7, z = nodePos(j) - dz * 11.6 + dx * 7.7, ry = Math.atan2(-dx, -dz);
     B.add('box', x, 2.6, z, 0.2, 5.2, 0.2, '#3d4757'); B.add('box', x, 4.6, z, 0.7, 2, 0.5, '#1f2430', ry); B.add('box', x, 5.65, z, 0.85, 0.12, 0.9, '#1f2430', ry);
     for (let k = 0; k < 3; k++) B.add('quad', x - dx * 0.27, 5.2 - k * 0.6, z - dz * 0.27, 0.42, 0.42, 1, ['#5c1a1a', '#5c4a12', '#14451f'][k], ry);
@@ -1197,7 +1258,7 @@ function buildShadows() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#000'; g.fillRect(9, 9, 46, 46);
   const soft = new THREE.CanvasTexture(c), p = [], uv = [], lone = { transparent: true, depthWrite: false, color: 0x1b1035 };
   for (const q of colliders) {
-    const w = q.x1 - q.x0, d = q.z1 - q.z0; if (q.h <= 2.5 || w > 100) continue;
+    const w = q.x1 - q.x0, d = q.z1 - q.z0; if (q.h <= 2.5 || w > 100 || q.kind === 'hill') continue;
     const e = 1.6 + Math.min(w, d) * 0.06, x0 = q.x0 - e, x1 = q.x1 + e, z0 = q.z0 - e, z1 = q.z1 + e;
     for (const [x, z, u, v] of [[x0, z1, 0, 0], [x1, z1, 1, 0], [x1, z0, 1, 1], [x0, z1, 0, 0], [x1, z0, 1, 1], [x0, z0, 0, 1]]) { p.push(x, 0.145, z); uv.push(u, v); }
   }
@@ -1217,12 +1278,19 @@ function buildGround() {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshLambertMaterial({ color }));
     m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; scene.add(m); return m;
   };
-  groundMats.push([flat(0, (WATER_Z - HALF - 400) / 2, HALF * 2 + 800, WATER_Z + HALF + 400, '#6fbf5a', -0.2).material, new THREE.Color('#6fbf5a')]); // countryside
-  const road = flat(0, (WATER_Z - HALF - ROAD) / 2, HALF * 2 + ROAD + 6, WATER_Z + HALF + ROAD, '#626977', -0.05).material; // asphalt
+  { // countryside: grass, forest floor, sand and snow flow into each other
+    const x0 = -1500, x1 = 1660, z0 = -1720, w = x1 - x0, d = WATER_Z - z0, m = flat((x0 + x1) / 2, (z0 + WATER_Z) / 2, w, d, '#ffffff', -0.2), g = new THREE.PlaneGeometry(w, d, Math.round(w / 20), Math.round(d / 20)), P = g.attributes.position, C = new Float32Array(P.count * 3);
+    const tint = { forest: '#57a648', peaks: '#eaf1fb', brrgen: '#f1f6fd', desert: '#e6bb78', cheesas: '#e3b36c', lake: '#79c765' }, c = new THREE.Color();
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i) + (x0 + x1) / 2, z = (z0 + WATER_Z) / 2 - P.getY(i), a = areaAt(x + Math.sin(z * 0.05) * 16 + Math.sin(x * 0.13) * 6, Math.min(WATER_Z, z + Math.sin(x * 0.045) * 18)); c.set(tint[a] || '#6fbf5a').multiplyScalar(1 + Math.sin(x * 0.7 + z * 1.3) * 0.035); C.set([c.r, c.g, c.b], i * 3); }
+    g.setAttribute('color', new THREE.BufferAttribute(C, 3)); m.geometry = g; m.material.vertexColors = true; groundMats.push([m.material, new THREE.Color('#ffffff')]);
+    const shape = k => { const s = new THREE.Shape(); for (let i = 0; i < 64; i++) { const a = i / 64 * 6.2832, p = Math.cos(a), q = Math.sin(a); s[i ? 'lineTo' : 'moveTo'](Math.sign(p) * Math.sqrt(Math.abs(p)) * (ISLE.rx + k), Math.sign(q) * Math.sqrt(Math.abs(q)) * (ISLE.rz + k)); } return s; };
+    for (const [k, col, y] of [[14, '#8ce4ee', -0.28], [0, '#f3dda2', -0.16]]) { const q = new THREE.Mesh(new THREE.ShapeGeometry(shape(k)), new THREE.MeshLambertMaterial({ color: col })); q.rotation.x = -Math.PI / 2; q.position.set(ISLE.x, y, ISLE.z); q.receiveShadow = true; scene.add(q); }
+  }
+  const road = asphaltMat = flat(0, (WATER_Z - HALF - ROAD) / 2, HALF * 2 + ROAD + 6, WATER_Z + HALF + ROAD, '#626977', -0.05).material; // asphalt
   road.map = speckleTexture('#ffffff', ['#e4e4ea', '#d2d2da', '#f4f4f4'], 900, 2); road.map.repeat.set(60, 60); groundMats.push([road, new THREE.Color('#626977')]);
-  const water = flat(0, WATER_Z + 300, HALF * 2 + 900, 600, '#ffffff', -0.08);
-  waterTex = waveTexture(); waterTex.repeat.set(90, 38); water.receiveShadow = false;
-  water.material = new THREE.MeshPhongMaterial({ map: waterTex, bumpMap: waterTex, bumpScale: 6, shininess: 70, specular: 0x9fd8ff });
+  const water = flat(80, WATER_Z + 700, 3160, 1400, '#ffffff', -0.4);
+  waterTex = waveTexture(); waterTex.repeat.set(195, 89); water.receiveShadow = false;
+  water.material = waterMat = new THREE.MeshPhongMaterial({ map: waterTex, bumpMap: waterTex, bumpScale: 6, shininess: 70, specular: 0x9fd8ff });
 
   const B = new Batch();
   for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
@@ -1240,7 +1308,7 @@ function buildGround() {
   }
   // harbour quay, piers, cranes and boats
   B.add('box', 0, 0.2, WATER_Z - 1, HALF * 2 + 30, 0.4, 2, '#868e96');
-  for (let x = -HALF; x <= HALF; x += 14) B.add('cyl', x, 0.9, WATER_Z - 1.2, 1, 1.2, 1, '#343a40');
+  for (let x = -HALF; x <= HALF; x += 14) if (Math.abs(x) > 8) B.add('cyl', x, 0.9, WATER_Z - 1.2, 1, 1.2, 1, '#343a40');
   for (const px of [-170, 40, 190]) {
     B.add('box', px, 0.05, WATER_Z + 22, 10, 0.3, 46, '#a0764a');
     for (let k = 0; k < 6; k++) for (const s of [-1, 1]) B.add('cyl', px + s * 5, -0.3, WATER_Z + 4 + k * 8, 0.8, 2.4, 0.8, '#6b4226');
@@ -1250,7 +1318,7 @@ function buildGround() {
     B.add('box', px, 24, WATER_Z + 4, 14, 2, 34, '#ffd43b'); B.add('box', px, 16, WATER_Z + 16, 0.2, 16, 0.2, '#212529'); B.add('box', px, 7, WATER_Z + 16, 6, 3, 3.6, '#e03131');
     addCollider(px - 6, WATER_Z - 10, 1.4, 1.4, 20); addCollider(px + 6, WATER_Z - 10, 1.4, 1.4, 20);
   }
-  for (const [x, z, c] of [[-240, 60, '#e03131'], [-20, 75, '#1c7ed6'], [120, 55, '#f08c00'], [250, 90, '#9c36b5']]) {
+  for (const [x, z, c] of [[-240, 60, '#e03131'], [-64, 75, '#1c7ed6'], [120, 55, '#f08c00'], [250, 90, '#9c36b5']]) {
     const S = new Batch();
     S.add(profileGeo([[-13, 0], [13, 0], [17, 3.2], [-13.6, 3]], 9, 0.2), 0, 0, 0, 1, 1, 1, c, Math.PI / 2); S.add('box', 1, 3.1, 0, 27, 0.3, 8.4, '#c9a06a');
     S.add('box', -6, 4.8, 0, 8, 3.2, 6, '#f8f9fa'); S.add('box', -6, 6.8, 0, 6, 1.6, 5, '#f8f9fa'); S.add('box', -2.95, 7, 0, 0.1, 0.9, 4.4, '#4a8db8'); S.add('box', -6, 5.2, 0, 8.1, 0.8, 5, '#74c0fc');
@@ -1265,7 +1333,8 @@ function buildGround() {
     const x = side === 0 ? -HALF - srand(45, 120) : side === 1 ? HALF + srand(45, 120) : t;
     const z = side === 2 ? -HALF - srand(45, 120) : t;
     const r = srand(20, 60);
-    B.add('ball', x, -r * 0.2, z, r, r * 0.8, r, spick(['#51a84a', '#6fbf5a', '#3f9142']));
+    const hc = spick(['#51a84a', '#6fbf5a', '#3f9142']), a = side === 2 ? x : z; if (Math.abs(a) < r * 0.5 + 24 || x > 250 || z > WATER_Z - r || LANDMARKS.some(l => l.r && dist2D(l.x, l.z, x, z) < l.r + r * 0.5)) continue; // keep the long roads free
+    B.add('ball', x, -r * 0.2, z, r, r * 0.8, r, hc); hillSpots.push({ x, z, r: r * 0.5, c: hc, cap: '#7ccc66' }); addCollider(x, z, r * 0.6, r * 0.6, 4, { kind: 'hill' });
   }
   scene.add(batchMesh(B, solidMat, false));
 }
@@ -1287,13 +1356,259 @@ function rampAt(x, z) {
   return null;
 }
 
+/* =========================================================================
+   7B. THE REST OF THE WORLD: THREE MORE CITIES AND A LOT OF NATURE
+   ========================================================================= */
+// Places worth a visit. r is the space they need, so no tree grows through them.
+const LANDMARKS = [
+  { id: 'camp', x: 40, z: -362, r: 17, icon: '⛺', name: ['Camp Soggy Sock', 'Camping Natte Sok'] }, { id: 'shrooms', x: -36, z: -410, r: 14, icon: '🍄', name: ['Mushroom Ring', 'Paddenstoelenkring'] },
+  { id: 'oak', x: 0, z: -470, r: 22, icon: '🌳', name: ['Drive-Through Oak', 'Doorrij-eik'] }, { id: 'bears', x: 34, z: -508, r: 13, icon: '🐻', name: ['Bear Picnic', 'Berenpicknick'] },
+  { id: 'yeti', x: -30, z: -640, r: 13, icon: '🦶', name: ['Yeti Selfie Spot', 'Yeti-selfieplek'] }, { id: 'lift', x: 46, z: -690, r: 12, icon: '🚡', name: ['Ski Lift to Nowhere', 'Skilift naar nergens'] },
+  { id: 'monster', x: -616, z: 0, r: 60, icon: '🦕', name: ['Loch Mess', 'Loch Mess'] }, { id: 'falls', x: -800, z: 0, r: 46, icon: '🏞️', name: ['Oops Falls', 'Oepswaterval'] }, { id: 'picnic', x: -400, z: 36, r: 18, icon: '🧺', name: ['Picnic Meadow', 'Picknickweide'] },
+  { id: 'sheep', x: -400, z: -44, r: 22, icon: '🐑', name: ['Sheep Parliament', 'Schapenparlement'] },
+  { id: 'gas', x: 378, z: -24, r: 18, icon: '⛽', name: ['Last Gas, Probably', 'Laatste pomp, denken we'] }, { id: 'dino', x: 430, z: 42, r: 22, icon: '🦖', name: ['Old Bones Rex', 'Ouwe Botten Rex'] }, { id: 'arch', x: 504, z: 0, r: 26, icon: '🪨', name: ['Wobbly Arch', 'Wiebelboog'] },
+  { id: 'oasis', x: 566, z: -62, r: 30, icon: '🌴', name: ['Oasis, Not a Mirage', 'Oase, geen luchtspiegeling'] }, { id: 'saucer', x: 600, z: 48, r: 18, icon: '🛸', name: ['Parking Mistake', 'Parkeerfoutje'] },
+  { id: 'bridgeTop', x: 0, z: 448, r: 0, icon: '🌉', name: ['Seagull Bridge', 'Meeuwenbrug'] }, { id: 'hotel', x: blockCenter(19), z: blockCenter(5), r: 0, icon: '🧀', name: ['Cheese Wedge Hotel', 'Kaaspunthotel'] }, { id: 'sphinx', x: blockCenter(18), z: blockCenter(6), r: 0, icon: '🪿', name: ['The Great Gooseking', 'De Grote Gansfinx'] },
+  { id: 'fountain', x: blockCenter(19), z: blockCenter(4), r: 0, icon: '⛲', name: ['Dancing Fondue', 'Dansende fondue'] }, { id: 'diner', x: blockCenter(20), z: blockCenter(3), r: 0, icon: '🍔', name: ['Flying Saucer Diner', 'Vliegende-schoteldiner'] },
+  { id: 'rink', x: blockCenter(5), z: blockCenter(-11), r: 0, icon: '⛸️', name: ['Slippery Square', 'Glibberplein'] }, { id: 'snowman', x: blockCenter(3), z: blockCenter(-12), r: 0, icon: '⛄', name: ['Mister Melt', 'Meneer Smelt'] }, { id: 'xmas', x: blockCenter(4), z: blockCenter(-11), r: 0, icon: '🎄', name: ['Forever Christmas Market', 'Eeuwige kerstmarkt'] }, { id: 'palace', x: blockCenter(5), z: blockCenter(-13), r: 0, icon: '🧊', name: ['Ice Palace', 'IJspaleis'] },
+  { id: 'volcano', x: blockCenter(5), z: blockCenter(17), r: 0, icon: '🌋', name: ['Mount Hiccup', 'De Hikvulkaan'] }, { id: 'flamingo', x: blockCenter(3), z: blockCenter(17), r: 0, icon: '🦩', name: ['Big Pink Brenda', 'Grote Roze Brenda'] }, { id: 'sandcastle', x: blockCenter(6), z: blockCenter(16), r: 0, icon: '🏰', name: ['Five-Star Sandcastle', 'Vijfsterrenzandkasteel'] }
+];
+for (const l of LANDMARKS) l.p = { x: l.x, z: l.z };
+const AREA_ICON = { forest: '🌲', peaks: '🏔️', brrgen: '❄️', desert: '🌵', cheesas: '🎰', lake: '🏞️', bridge: '🌉', isle: '🏝️' };
+const AREA_LABEL = { forest: [0, -420], peaks: [0, -640], brrgen: [0, -1150], desert: [480, 150], cheesas: [820, -165], lake: [-620, -150], isle: [0, 875] };
+const AREA_POINT = { forest: [0, -360], peaks: [0, -640], brrgen: [0, -800], desert: [440, 0], cheesas: [784, 0], lake: [-504, 56], isle: [0, 640] };
+const hillSpots = []; // for the map
+// A piece of the world: everything in it is merged into two meshes and hidden when it is far away.
+function chunk(x, z, r, fn) {
+  const B = new Batch(), G = new Batch(); fn(B, G); const m1 = batchMesh(B), m2 = G.p.length ? batchMesh(G, glowMat, false) : m1;
+  scene.add(m1); if (m2 !== m1) scene.add(m2); blocks.push({ m1, m2, x, z, r });
+}
+function cullBlocks() { const c = camera.position; for (const b of blocks) b.m1.visible = b.m2.visible = dist2D(b.x, b.z, c.x, c.z) < game.drawDist + (b.r || 45); }
+// Light-weight plants, drawn by the hundred.
+const PLANTS = {
+  fir: ['#2b8a3e', B => { B.add('cyl', 0, 0.9, 0, 0.5, 1.8, 0.5, '#7a4a20'); for (let i = 0; i < 4; i++) B.add('cone', 0, 2.3 + i * 1.4, 0, 4 - i * 0.85, 2.3, 4 - i * 0.85, i % 2 ? '#2b8a3e' : '#237032'); }],
+  oak: ['#51cf66', B => { B.add('cyl', 0, 1.4, 0, 0.7, 2.8, 0.7, '#8d5524'); for (const [x, y, z, s, c] of [[0, 4.4, 0, 4, '#2fb344'], [1.2, 3.7, 0.5, 2.6, '#46c95b'], [-1.1, 3.9, -0.6, 2.7, '#37b24d'], [0.1, 5.5, -0.4, 2.6, '#69db7c']]) B.add('ball', x, y, z, s, s * 0.9, s, c); }],
+  autumn: ['#ffa94d', B => { B.add('cyl', 0, 1.4, 0, 0.6, 2.8, 0.6, '#6b3e1f'); for (const [x, y, z, s, c] of [[0, 4.2, 0, 3.6, '#f08c00'], [1, 3.6, 0.5, 2.4, '#ffa94d'], [-1, 4.8, -0.5, 2.3, '#e8590c']]) B.add('ball', x, y, z, s, s, s, c); }],
+  snowfir: ['#e7f0fb', B => { B.add('cyl', 0, 0.9, 0, 0.5, 1.8, 0.5, '#5c3d2e'); for (let i = 0; i < 4; i++) { B.add('cone', 0, 2.3 + i * 1.4, 0, 4 - i * 0.85, 2.2, 4 - i * 0.85, '#2f7a56'); B.add('cone', 0, 2.75 + i * 1.4, 0, 3 - i * 0.65, 1.5, 3 - i * 0.65, '#f4f9ff'); } }],
+  cactus: ['#2f9e44', B => { const c = '#2f9e44', d = '#40c057'; B.add('cyl', 0, 2, 0, 1, 4, 1, c); B.add('ball', 0, 4, 0, 1, 1, 1, d); for (const s of [-1, 1]) { const h = s > 0 ? 2.1 : 1.5; B.add('cyl', s * 0.9, h, 0, 0.6, 1.2, 0.6, c, 0, 0, Math.PI / 2); B.add('cyl', s * 1.4, h + 0.7, 0, 0.6, 1.5, 0.6, c); B.add('ball', s * 1.4, h + 1.45, 0, 0.6, 0.6, 0.6, '#ff6fae'); } }],
+  palm: ['#40c057', B => { for (let i = 0; i < 5; i++) B.add('cyl', i * i * 0.05, 0.75 + i * 1.4, 0, 0.6 - i * 0.05, 1.5, 0.6 - i * 0.05, i % 2 ? '#a0764a' : '#8d6239', 0, 0, -0.08 * i); for (let i = 0; i < 7; i++) { const a = i * 0.9; B.add('cone', 0.8 + Math.cos(a) * 1.6, 7.1, Math.sin(a) * 1.6, 1, 3.9, 0.3, i % 2 ? '#2f9e44' : '#51cf66', -a, 0, -1.95); } for (let i = 0; i < 3; i++) B.add('ball', 0.8 + Math.cos(i * 2) * 0.4, 6.6, Math.sin(i * 2) * 0.4, 0.55, 0.6, 0.55, '#6b3e1f'); }]
+};
+const plantGeo = {};
+function nearRoad(x, z, gap) { return EDGES.some(e => e.v ? Math.abs(x - e.fix) < gap && Math.abs(z - e.mid) < CELL / 2 + gap : Math.abs(z - e.fix) < gap && Math.abs(x - e.mid) < CELL / 2 + gap); }
+function freeSpot(x, z, gap = 11) { return !nearRoad(x, z, gap) && !inLake(x, z, 5) && !LANDMARKS.some(l => l.r && dist2D(l.x, l.z, x, z) < l.r) && !hillSpots.some(h => dist2D(h.x, h.z, x, z) < h.r * 0.62); }
+function plants(list) { // list of [kind, x, z, size]
+  const cells = new Map();
+  for (const p of list) { const k = p[0] + Math.floor(p[1] / 110) + ',' + Math.floor(p[2] / 110); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(p); addCollider(p[1], p[2], 0.8, 0.8, 2, { kind: 'plant', color: PLANTS[p[0]][0] }); }
+  for (const c of cells.values()) {
+    const kind = c[0][0]; if (!plantGeo[kind]) { const B = new Batch(); PLANTS[kind][1](B); plantGeo[kind] = B.geometry(); }
+    const m = new THREE.InstancedMesh(plantGeo[kind], solidMat, c.length); let x = 0, z = 0;
+    c.forEach((p, i) => { x += p[1] / c.length; z += p[2] / c.length; tmpM.compose(tmpV.set(p[1], -0.1, p[2]), tmpQ.setFromEuler(tmpE.set(0, srand(0, 6.2), 0)), tmpS.set(p[3], p[3] * srand(0.85, 1.2), p[3])); m.setMatrixAt(i, tmpM); });
+    m.castShadow = m.receiveShadow = true; scene.add(m); blocks.push({ m1: m, m2: m, x, z, r: 80 });
+  }
+}
+function sow(kinds, n, x0, x1, z0, z1, gap, ok = () => true) { const r = []; for (let i = 0; i < n; i++) { const x = srand(x0, x1), z = srand(z0, z1), k = spick(kinds), s = srand(0.8, 1.5); if (freeSpot(x, z, gap) && ok(x, z)) r.push([k, x, z, s]); } return r; }
+function mountain(B, x, z, r, h, rock = '#8a90a0', cap = '#f4f9ff') {
+  B.add('cone', x, h / 2 - 0.3, z, r * 2, h, r * 2, rock, srand(0, 1)); if (cap) B.add('cone', x, h * 0.79 + 0.1, z, r * 0.9, h * 0.45, r * 0.9, cap, srand(0, 1));
+  B.add('cone', x + r * 0.5, h * 0.25 - 0.3, z + r * 0.35, r * 1.1, h * 0.5, r * 1.1, rock, 0.5); hillSpots.push({ x, z, r, c: rock, cap }); addCollider(x, z, r * 1.15, r * 1.15, 8, { kind: 'hill' });
+}
+function mesa(B, x, z, r, h) { for (let i = 0; i < 5; i++) B.add('disc', x, h * (i + 0.5) / 5, z, r * (2.1 - i * 0.13 + (i % 2) * 0.1), h / 5 + 0.05, r * (2 - i * 0.12), ['#b5532a', '#d9773f', '#c2602f', '#e89a5b', '#cf7038'][i]); hillSpots.push({ x, z, r, c: '#c2602f', cap: '#e89a5b' }); addCollider(x, z, r * 1.5, r * 1.5, 8, { kind: 'hill' }); }
+function welcome(x, z, ry, i) { // sign next to the road, readable from both sides
+  const o = [Math.cos(ry), -Math.sin(ry)]; chunk(x, z, 10, B => { for (const s of [-4, 4]) B.add('cyl', x + o[0] * s, 2, z + o[1] * s, 0.35, 4, 0.35, '#8d5524'); B.add('box', x, 5.4, z, 11.6, 6, 0.2, '#6b3e1f', ry); });
+  addBillboard(x + Math.sin(ry) * 0.2, 5.4, z + Math.cos(ry) * 0.2, ry, i, 11); addBillboard(x - Math.sin(ry) * 0.2, 5.4, z - Math.cos(ry) * 0.2, ry + Math.PI, i, 11); addCollider(x, z, Math.abs(o[0]) * 8 + 0.5, Math.abs(o[1]) * 8 + 0.5, 2);
+}
+// Asphalt, lines, crossings and the pavement with lamps under every block.
+function roads(asphalt) {
+  const strip = (x, z, w, d) => { const g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 580, uv.getY(i) * d / 580); const m = new THREE.Mesh(g, asphalt); m.rotation.x = -Math.PI / 2; m.position.set(x, -0.05, z); m.receiveShadow = true; scene.add(m); };
+  for (const c of CITIES.slice(1)) strip((nodePos(c.i0) + nodePos(c.i1)) / 2, (nodePos(c.j0) + nodePos(c.j1)) / 2, (c.i1 - c.i0) * CELL + ROAD, (c.j1 - c.j0) * CELL + ROAD);
+  for (const [, i0, j0, i1, j1] of HIGHWAYS) strip((nodePos(i0) + nodePos(i1)) / 2, (nodePos(j0) + nodePos(j1)) / 2, i0 === i1 ? ROAD : (i1 - i0) * CELL + ROAD, j0 === j1 ? ROAD : (j1 - j0) * CELL + ROAD);
+  const groups = new Map(); for (const e of EDGES) if (e.city !== 'main') { const x = e.v ? e.fix : e.mid, z = e.v ? e.mid : e.fix, k = Math.floor(x / 220) + ',' + Math.floor(z / 220); if (!groups.has(k)) groups.set(k, []); groups.get(k).push([e, x, z]); }
+  for (const g of groups.values()) chunk(g[0][1], g[0][2], 200, B => {
+    for (const [e, x, z] of g) {
+      const put = (along, side, l, w, c) => flatQuad(B, e.v ? x + side : x + along, 0.005, e.v ? z + along : z + side, e.v ? w : l, e.v ? l : w, c);
+      if (e.city) {
+        for (let k = -2; k <= 2; k++) put(k * 7.4, 0, 3.4, 0.3, '#ffe066');
+        for (const s of [-1, 1]) { for (let k = -5; k <= 5; k += 2) put(s * 19, k, 3, 1, '#f1f3f5'); put(s * 16.4, s * (e.v ? -3.4 : 3.4), 0.4, 6, '#f1f3f5'); for (let k = -2; k <= 2; k++) put(k * 6, s * 5.9, 0.12, 2, '#dee2e6'); }
+      } else {
+        for (let k = -3; k <= 3; k++) put(k * 8, 0, 4.4, 0.3, '#ffe066'); for (const s of [-1, 1]) put(0, s * 6.4, CELL, 0.28, '#f1f3f5');
+        if (Math.abs(z - 440) > 130 || Math.abs(x) > 10) for (const s of [-1, 1]) for (const k of [-14, 14]) { const px = e.v ? x + s * 8.2 : x + k, pz = e.v ? z + k : z + s * 8.2; B.add('box', px, 0.5, pz, 0.22, 1.1, 0.22, '#f8f9fa'); B.add('box', px, 0.85, pz, 0.26, 0.2, 0.26, '!#e8590c'); }
+      }
+    }
+  });
+}
+function pavement(B, G, cx, cz, ground, soft) {
+  B.add('box', cx, 0, cz, 42.6, 0.12, 42.6, '#a9a393'); B.add('box', cx, 0.03, cz, 42, 0.12, 42, soft ? '#eadfc4' : '#d8d3c4'); B.add('box', cx, 0.06, cz, 36, 0.12, 36, ground);
+  for (let i = -6; i <= 6; i++) for (const s of [-1, 1]) { flatQuad(B, cx + i * 3.2, 0.1, cz + s * 19.5, 0.08, 3, '#b5af9e'); flatQuad(B, cx + s * 19.5, 0.1, cz + i * 3.2, 3, 0.08, '#b5af9e'); }
+  for (const [sx, sz] of [[-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+    const x = cx + sx * 20.1, z = cz + sz * 20.1; B.add('cyl', x, 2.8, z, 0.26, 5.6, 0.26, '#2f3e56'); B.add('cyl', x, 0.4, z, 0.6, 0.8, 0.6, '#2f3e56');
+    G.add('orb', x, 5.75, z, 0.9, 0.95, 0.9, '#fff3bf'); B.add('cone', x, 6.4, z, 1.2, 0.5, 1.2, '#2f3e56'); addCollider(x, z, 0.3, 0.3, 2); lampSpots.push([x, z]);
+  }
+}
+const prop = (cx, cz, types) => { const a = srand(-14, 14), s = spick([-1, 1]); propSpawns.push(srand() > 0.5 ? { x: cx + a, z: cz - 19.8, type: spick(types) } : { x: cx + s * 19.8, z: cz + a, type: spick(types) }); };
+
+/* Las Cheesas: everything glows, nothing is real. */
+const NEON = ['!#ff2bd6', '!#22e0ff', '!#ffe014', '!#58ff3c', '!#ff6a1a'];
+function neonTower(B, G, x, z, w, h) {
+  const n = spick(NEON), c = spick(['#3b2a6b', '#23385e', '#5a2350', '#1f4d52', '#6b3b1f']); tower(B, G, x, z, w, w, h, c, 1);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) B.add('box', x + a * (w / 2 + 0.1), h / 2 + 2, z + b * (w / 2 + 0.1), 0.35, h - 4, 0.35, n);
+  B.add('box', x, h + 0.9, z, w + 1, 0.4, w + 1, spick(NEON)); const k = Math.floor(srand(0, 3.99)), y = h + 4; // a giant glowing thing on the roof
+  if (k === 0) B.add('cone', x, y, z, 4, 5, 4, '!#ffe014', 0, Math.PI); if (k === 1) B.add('orb', x, y, z, 4.5, 4.5, 4.5, '!#ff2bd6'); if (k === 2) for (let i = 0; i < 3; i++) B.add('disc', x, h + 2 + i * 1.6, z, 5 - i * 1.4, 0.7, 5 - i * 1.4, NEON[(i * 2) % 5]); if (k === 3) { B.add('box', x, y, z, 1.2, 6, 1.2, '!#22e0ff'); B.add('box', x, y + 1, z, 5, 1.2, 1.2, '!#22e0ff'); }
+}
+function cheesasBlock(B, G, i, j, cx, cz) {
+  pavement(B, G, cx, cz, '#e3bd83', true); prop(cx, cz, ['trash', 'cone', 'flamingo', 'news', 'plant']); const key = i + ',' + j;
+  if (key === '19,5') { // hotel shaped like a wedge of cheese
+    const g = profileGeo([[-13, 0], [13, 0], [13, 22], [-13, 5]], 20, 0.3); B.add(g, cx, 0.1, cz, 1, 1, 1, '#ffd43b', Math.PI / 2);
+    for (let k = 0; k < 22; k++) { const s = k % 2 ? 1 : -1, x = cx + srand(-9, 11.5), top = 5 + (x - cx + 13) * 0.654; B.add('disc', x, srand(1.5, top - 1.5), cz + s * 10.05, srand(1.2, 2.8), 0.2, srand(1.2, 2.8), '#e8a80c', 0, Math.PI / 2); }
+    for (const s of [-1, 1]) for (let a = -8; a <= 10; a += 3) for (let y = 3; y < 4 + (a + 13) * 0.6; y += 3) G.add('quad', cx + a, y, cz + s * 10.2, 1.3, 1.5, 1, '#fff3bf', s > 0 ? 0 : Math.PI);
+    B.add('box', cx - 13.4, 2, cz, 0.6, 4, 5, '!#ff2bd6'); B.add('box', cx - 13.6, 1.8, cz, 0.6, 3.4, 3.6, '#5a2350'); addCollider(cx, cz, 27, 20.6, 20, { kind: 'shop', color: '#ffd43b' }); addBillboard(cx, 25, cz + 1, 0, 18, 15); addBillboard(cx, 25, cz + 0.8, Math.PI, 18, 15); return;
+  }
+  if (key === '18,6') { // half goose, half lion, all ego
+    const c = '#e0b061', d = '#c9964a'; B.add('box', cx, 2.5, cz, 9, 5, 20, c); for (const s of [-1, 1]) { B.add('box', cx + s * 3.3, 1, cz + 13, 2.4, 2, 7, c); B.add('orb', cx + s * 4.6, 3, cz - 7, 4, 6, 7, d); }
+    B.add('orb', cx, 5, cz + 8, 8, 7, 7, c); B.add('cyl', cx, 10, cz + 9, 2.6, 9, 2.6, c); B.add('orb', cx, 15, cz + 9.5, 4.6, 4.2, 5, c); B.add('cone', cx, 14.6, cz + 13.4, 1.8, 4.4, 1.2, '#f08c00', 0, Math.PI / 2); for (const s of [-1, 1]) { B.add('orb', cx + s * 1.7, 15.8, cz + 11.2, 0.7, 0.9, 0.7, '#111'); for (let k = 0; k < 3; k++) B.add('box', cx + s * (2.4 + k * 0.2), 13.4 - k * 1.4, cz + 8.8, 0.8, 1.2, 4, k % 2 ? '#1971c2' : '#ffd43b'); } B.add('box', cx, 17.4, cz + 8.8, 5, 1.2, 4, '#1971c2');
+    addCollider(cx, cz - 0.5, 9.4, 21, 8, { kind: 'shop', color: '#e0b061' }); return;
+  }
+  if (key === '19,4') { // fountain of melted cheese
+    B.add('disc', cx, 0.6, cz, 24, 1, 24, '#f1f3f5'); B.add('disc', cx, 1.05, cz, 22.6, 0.2, 22.6, '#ffc078'); for (let k = 0; k < 12; k++) { const a = k * 0.524; B.add('cone', cx + Math.cos(a) * 8, 3.4, cz + Math.sin(a) * 8, 0.7, 5, 0.7, '!#ffd43b'); } B.add('cone', cx, 6, cz, 2, 11, 2, '!#ffe066'); for (let k = 0; k < 3; k++) B.add('disc', cx, 2 + k * 2, cz, 7 - k * 2, 0.4, 7 - k * 2, '#f8f9fa');
+    addCollider(cx, cz, 18, 18, 3, { kind: 'round', color: '#ffd43b' }); for (const s of [-1, 1]) for (const t of [-1, 1]) planted.push(['palm', cx + s * 14.5, cz + t * 14.5, 1]); return;
+  }
+  if (key === '20,3') { // diner in a landed saucer
+    for (let k = 0; k < 4; k++) B.add('cyl', cx + Math.cos(k * 1.57 + 0.8) * 7, 1.6, cz + Math.sin(k * 1.57 + 0.8) * 7, 0.7, 3.4, 0.7, '#adb5bd'); B.add('orb', cx, 4.6, cz, 24, 4.4, 24, '#ced4da'); B.add('orb', cx, 6.6, cz, 11, 6, 11, '#8ce9ff'); for (let k = 0; k < 16; k++) B.add('ball', cx + Math.cos(k * 0.393) * 11.6, 4.6, cz + Math.sin(k * 0.393) * 11.6, 1, 1, 1, NEON[k % 5]);
+    B.add('box', cx, 1.2, cz + 10.5, 2.6, 0.3, 6, '#868e96', 0, 0.35); B.add('orb', cx, 11, cz, 4.6, 2, 4.6, '#e8a04c'); B.add('disc', cx, 10.5, cz, 4.8, 0.5, 4.8, '#51cf66'); B.add('orb', cx, 10, cz, 4.6, 1.6, 4.6, '#d9873a'); addCollider(cx, cz, 15, 15, 6, { kind: 'round', color: '#ced4da' }); return;
+  }
+  if (key === '21,7' || key === '17,3') { // motel with a pool
+    for (let k = 0; k < 4; k++) { const x = cx - 12 + k * 8; B.add('box', x, 3, cz - 12, 7.6, 6, 7, ['#ff8787', '#74c0fc', '#ffd43b', '#b197fc'][k]); B.add('box', x, 6.2, cz - 11, 8, 0.4, 9.6, '#f8f9fa'); for (const y of [1.6, 4.4]) { G.add('box', x - 1.4, y, cz - 8.4, 2, 1.4, 0.1, '#bfe9ff'); B.add('box', x + 1.8, y - 0.2, cz - 8.4, 1.3, 2.2, 0.12, '#5c3d2e'); } } addCollider(cx, cz - 12, 32, 7, 6, { kind: 'shop', color: '#ff8787' });
+    B.add('box', cx, 0.2, cz + 5, 20, 0.3, 12, '#f8f9fa'); B.add('box', cx, 0.28, cz + 5, 18, 0.3, 10, '#38bdf8'); B.add('orb', cx + 3, 0.9, cz + 4, 2, 1.4, 2.4, '#ffd43b'); B.add('orb', cx + 3, 2, cz + 4.8, 1.2, 1.2, 1.2, '#ffd43b'); for (const s of [-1, 1]) planted.push(['palm', cx + s * 13, cz + 4, 0.9]); return;
+  }
+  if (key === '17,6') { for (let k = -3; k <= 3; k++) for (const s of [-1, 1]) flatQuad(B, cx + k * 4.5, 0.14, cz + s * 11, 0.25, 7, '#fff'); for (const s of [-1, 1]) planted.push(['cactus', cx + s * 16, cz, 1.4]); return; } // car park with a ramp
+  const n = (i + j) % 3; if (n === 0) { neonTower(B, G, cx - 8, cz - 7, 13, srand(18, 34)); neonTower(B, G, cx + 9, cz + 5, 12, srand(12, 24)); } else if (n === 1) { neonTower(B, G, cx, cz - 2, 17, srand(24, 42)); for (const s of [-1, 1]) planted.push(['palm', cx + s * 14.5, cz + 11, 0.9]); } else for (const a of [-1, 1]) for (const b of [-1, 1]) neonTower(B, G, cx + a * 9, cz + b * 8 - 1, 10, srand(9, 22));
+}
+/* Brrgen: a village so cold that the thermometers knit. */
+function chalet(B, G, x, z, w, d, f) {
+  const c = spick(['#9c5a2c', '#8d4a24', '#b06a35', '#7a3f20']), fz = z + f * d / 2; B.add('box', x, 1, z, w + 0.2, 2, d + 0.2, '#adb5bd'); B.add('box', x, 3.4, z, w, 3, d, c); for (let i = 0; i < 4; i++) B.add('box', x, 2.4 + i * 0.75, z, w + 0.12, 0.08, d + 0.12, '#5c3217');
+  B.add('gable', x, 4.9, z, w + 1.8, 4, d + 1.8, c); B.add('gable', x, 5.25, z, w + 2.4, 4.1, d + 1.9, '#f8fbff'); B.add('box', x + w * 0.28, 8.4, z - d * 0.2, 1, 2.6, 1, '#868e96'); B.add('box', x + w * 0.28, 9.8, z - d * 0.2, 1.2, 0.4, 1.2, '#fff');
+  B.add('box', x, 1.5, fz + f * 0.1, 1.6, 2.6, 0.2, spick(['#c92a2a', '#2b8a3e', '#1971c2'])); B.add('box', x, 3.1, fz + f * 0.7, w * 0.8, 0.15, 1.5, '#7a3f20'); for (const s of [-1, 1]) { G.add('box', x + s * w * 0.3, 1.7, fz + f * 0.12, 1.5, 1.3, 0.1, '#ffe8a3'); G.add('box', x + s * w * 0.2, 4.2, fz + f * 0.05, 1.3, 1.1, 0.1, '#ffe8a3'); B.add('box', x + s * w * 0.4, 3.6, fz + f * 1.4, w * 0.2, 0.7, 0.1, '#7a3f20'); }
+  for (let i = -4; i <= 4; i++) B.add('ball', x + i * w * 0.12, 4.8 - (i % 2 ? 0.25 : 0), fz + f * 1.05, 0.28, 0.28, 0.28, ['!#ff3b3b', '!#ffd43b', '!#37d67a', '!#4dabf7'][(i + 4) % 4]); addCollider(x, z, w, d, 6, { kind: 'house', color: '#e3edf8', turned: true });
+}
+function snowman(B, x, z, s) {
+  B.add('orb', x, 1.3 * s, z, 3.4 * s, 3 * s, 3.4 * s, '#f8fbff'); B.add('orb', x, 3.5 * s, z, 2.5 * s, 2.3 * s, 2.5 * s, '#f1f6fd'); B.add('orb', x, 5.2 * s, z, 1.8 * s, 1.7 * s, 1.8 * s, '#f8fbff'); B.add('cone', x, 5.2 * s, z + 1.3 * s, 0.35 * s, 1.2 * s, 0.35 * s, '#ff7b00', 0, Math.PI / 2);
+  for (const a of [-1, 1]) { B.add('orb', x + a * 0.35 * s, 5.5 * s, z + 0.8 * s, 0.2 * s, 0.24 * s, 0.16 * s, '#111'); B.add('cyl', x + a * 1.8 * s, 3.9 * s, z, 0.14 * s, 1.9 * s, 0.14 * s, '#5c3d2e', 0, 0, a * -1.1); } for (let i = 0; i < 3; i++) B.add('ball', x, (3 + i * 0.5) * s, z + 1.22 * s, 0.22 * s, 0.22 * s, 0.22 * s, '#222');
+  B.add('cyl', x, 4.5 * s, z, 1.9 * s, 0.4 * s, 1.9 * s, '#e03131'); B.add('disc', x, 6 * s, z, 2.1 * s, 0.15 * s, 2.1 * s, '#222'); B.add('cyl', x, 6.7 * s, z, 1.3 * s, 1.4 * s, 1.3 * s, '#222'); B.add('cyl', x, 6.3 * s, z, 1.35 * s, 0.3 * s, 1.35 * s, '#e64980');
+}
+function brrgenBlock(B, G, i, j, cx, cz) {
+  pavement(B, G, cx, cz, '#edf4fc'); prop(cx, cz, ['bench', 'mail', 'crate', 'trash']); const key = i + ',' + j;
+  if (key === '4,-11') { // the market never ends
+    for (let k = 0; k < 6; k++) B.add('cone', cx, 4 + k * 2.7, cz, 12 - k * 1.8, 5, 12 - k * 1.8, k % 2 ? '#2b8a3e' : '#237032'); B.add('cyl', cx, 1, cz, 1.6, 3, 1.6, '#7a4a20'); B.add('orb', cx, 20.8, cz, 2, 2, 2, '!#ffe014'); for (let k = 0; k < 46; k++) { const y = 2.6 + k * 0.36, r = 5.4 * (1 - (y - 2) / 19); B.add('ball', cx + Math.cos(k * 0.9) * r, y, cz + Math.sin(k * 0.9) * r, 0.6, 0.6, 0.6, ['!#ff3b3b', '!#ffd43b', '!#4dabf7', '!#ff6fae'][k % 4]); } addCollider(cx, cz, 7, 7, 8, { kind: 'plant', color: '#2b8a3e' });
+    for (const [x, z] of [[-13, -11], [0, -13], [13, -11], [-13, 2], [13, 2]]) { B.add('box', cx + x, 1, cz + z, 4.6, 2, 2.6, '#8d4a24'); B.add('gable', cx + x, 3.2, cz + z, 5.6, 1.5, 4, '#f8fbff'); for (const s of [-1, 1]) B.add('cyl', cx + x + s * 2.1, 2.2, cz + z + 1.2, 0.18, 2.4, 0.18, '#5c3217'); for (let k = 0; k < 5; k++) B.add('ball', cx + x - 1.6 + k * 0.8, 2.2, cz + z + 0.6, 0.5, 0.5, 0.5, BRIGHT[(k * 2 + 1) % 10]); addCollider(cx + x, cz + z, 4.6, 2.6, 3.2, { kind: 'shop', color: '#c92a2a' }); } return;
+  }
+  if (key === '5,-11') { B.add('disc', cx, 0.16, cz, 32, 0.14, 26, '#bfe6fb'); for (let k = 0; k < 9; k++) flatQuad(B, cx + srand(-10, 10), 0.25, cz + srand(-8, 8), srand(3, 8), 0.1, '#ffffff', srand(0, 3)); for (let k = 0; k < 26; k++) if (k % 13) { const a = k * 0.2417; B.add('box', cx + Math.cos(a) * 16.6, 0.7, cz + Math.sin(a) * 13.6, 0.4, 1.2, 2.6, k % 2 ? '#e03131' : '#fff', -a); } return; }
+  if (key === '3,-12') { snowman(B, cx, cz, 2.2); addCollider(cx, cz, 6, 6, 8, { kind: 'round', color: '#ffffff' }); for (const [x, z] of [[-12, -9], [12, -8], [-11, 11], [12, 10]]) snowman(B, cx + x, cz + z, srand(0.5, 0.8)); return; }
+  if (key === '6,-10') { // church with a crooked tower
+    B.add('box', cx, 4, cz - 1, 11, 8, 20, '#f1f3f5'); B.add('gable', cx, 8, cz - 1, 12.4, 6, 21, '#dfeaf6'); B.add('box', cx, 8, cz + 10, 6, 16, 6, '#e9ecef', 0, 0, 0.03); B.add('cone', cx - 0.5, 20.5, cz + 10, 7.6, 10, 7.6, '#2f6f4f', 0, 0, 0.05); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) G.add('box', cx + s * 5.55, 4.4, cz - 8 + k * 4, 0.1, 3.4, 1.4, ['#ff8787', '#ffe066', '#74c0fc', '#b2f2bb'][k]); G.add('disc', cx, 12.6, cz + 13.1, 2.6, 0.15, 2.6, '#fff3bf', 0, Math.PI / 2); B.add('box', cx, 1.6, cz + 13.1, 2, 3, 0.2, '#8d4a24'); addCollider(cx, cz + 1.5, 11, 24, 12, { kind: 'shop', color: '#dfeaf6' }); return;
+  }
+  if (key === '5,-13') { const c = '#a8dcf5', d = '#d6f0fd'; B.add('box', cx, 4, cz, 18, 8, 12, c); for (const a of [-1, 1]) for (const b of [-1, 1]) { B.add('cyl', cx + a * 10, 6, cz + b * 7, 4.4, 12, 4.4, d); B.add('cone', cx + a * 10, 15, cz + b * 7, 5.4, 6.4, 5.4, '#74c0fc'); B.add('ball', cx + a * 10, 18.4, cz + b * 7, 0.8, 0.8, 0.8, '!#e8fbff'); } B.add('cyl', cx, 9, cz, 7, 18, 7, d); B.add('cone', cx, 22, cz, 8.6, 9, 8.6, '#4dabf7'); B.add('box', cx, 2.2, cz + 6.2, 4, 4.4, 0.4, '#1c7ed6'); for (let k = -3; k <= 3; k++) if (k) G.add('box', cx + k * 2.4, 5, cz + 6.1, 1, 2.2, 0.2, '#e8fbff'); addCollider(cx, cz, 24, 18, 10, { kind: 'shop', color: '#74c0fc' }); return; }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) if ((i + j + a + b + 40) % 5) chalet(B, G, cx + a * 8.6, cz + b * 7.4, srand(8, 10), srand(7, 8.4), b); else snowman(B, cx + a * 8.6, cz + b * 8, 1);
+  for (const [x, z] of [[0, 0], [-16, 0], [16, 0]]) planted.push(['snowfir', cx + x, cz + z, srand(0.8, 1.1)]);
+}
+/* Flip-Flop Bay: an island on permanent holiday. */
+function bungalow(B, G, x, z, f) {
+  const c = spick(['#ff8fab', '#7bdff2', '#ffe066', '#b2f7a5', '#c8b6ff', '#ffb86b']), w = 8, d = 7, fz = z + f * d / 2; for (const a of [-1, 1]) for (const b of [-1, 1]) B.add('cyl', x + a * 3.4, 0.6, z + b * 3, 0.4, 1.3, 0.4, '#8d6239');
+  B.add('box', x, 1.3, z + f * 0.8, w + 1, 0.25, d + 2.4, '#c99a62'); B.add('box', x, 3, z, w, 3.3, d, c); B.add('roof', x, 6, z, w + 2.6, 3, d + 2.6, '#d9b36c'); B.add('roof', x, 7.4, z, w * 0.6, 1.5, d * 0.6, '#c79a4b'); B.add('box', x, 2.7, fz + f * 0.05, 1.5, 2.5, 0.16, '#fff'); B.add('box', x, 2.65, fz + f * 0.1, 1.2, 2.2, 0.14, '#0b7285');
+  for (const s of [-1, 1]) { B.add('box', x + s * 2.5, 3.2, fz + f * 0.04, 1.8, 1.6, 0.14, '#fff'); G.add('box', x + s * 2.5, 3.2, fz + f * 0.1, 1.5, 1.3, 0.12, '#bfe9ff'); } B.add('box', x, 0.7, fz + f * 2.6, 2, 0.25, 1.2, '#a0764a'); const sb = spick(BRIGHT); B.add('orb', x + 4.4, 2.6, fz, 0.9, 3.6, 0.25, sb, 0, 0, 0.12); addCollider(x, z, w, d, 4, { kind: 'house', color: '#d9b36c', turned: false });
+}
+function isleBlock(B, G, i, j, cx, cz) {
+  pavement(B, G, cx, cz, '#f5dfa8', true); prop(cx, cz, ['parasol', 'flamingo', 'parasol', 'plant', 'trash']); const key = i + ',' + j, palms = (...l) => { for (const [x, z] of l) planted.push(['palm', cx + x, cz + z, srand(0.85, 1.15)]); };
+  if (key === '5,17') { for (let k = 0; k < 5; k++) B.add('disc', cx, 2 + k * 4, cz, 32 - k * 5.4, 4.1, 32 - k * 5.4, ['#6b5344', '#7a5f4c', '#5f4a3d', '#7a5f4c', '#4b3a30'][k]); B.add('disc', cx, 22.3, cz, 8, 0.5, 8, '!#ff5a14'); for (let k = 0; k < 4; k++) { const a = k * 1.57 + 0.5; for (let q = 0; q < 5; q++) B.add('box', cx + Math.cos(a) * (4 + q * 2.75), 20.6 - q * 4, cz + Math.sin(a) * (4 + q * 2.75), 2, 4.4, 1.4, '!#ff5a14', -a); } hillSpots.push({ x: cx, z: cz, r: 16, c: '#6b5344', cap: '#ff5a14' }); addCollider(cx, cz, 25, 25, 10, { kind: 'hill' }); palms([-15.5, 15.5], [15.5, 15.5], [-15.5, -15.5], [15.5, -15.5]); return; }
+  if (key === '3,17') { B.add('disc', cx, 0.2, cz, 30, 0.3, 24, '#fff'); B.add('disc', cx, 0.3, cz, 28, 0.3, 22, '#22b8cf'); const p = '#ff6fae'; for (let k = 0; k < 14; k++) { const a = k * 0.449; B.add('orb', cx + Math.cos(a) * 5.4, 1.3, cz + Math.sin(a) * 6.4, 4, 3, 4, p); } for (let k = 0; k < 7; k++) B.add('orb', cx, 2.5 + k * 1.2, cz + 6.6 + Math.sin(k * 0.8) * 1.6, 2, 2, 2, p); B.add('orb', cx, 10.6, cz + 7, 3, 2.8, 3.4, p); B.add('cone', cx, 9.8, cz + 9.6, 1.2, 2.8, 1, '#222', 0, 2.1); for (const s of [-1, 1]) B.add('orb', cx + s * 1.2, 11, cz + 8, 0.5, 0.7, 0.5, '#111'); addCollider(cx, cz + 1.5, 13, 15, 4, { kind: 'round', color: '#ff6fae' }); palms([-15.5, 15.5], [15.5, -15.5]); return; }
+  if (key === '6,16') { const c = '#e9c46a', d = '#dbb04f'; B.add('box', cx, 2.4, cz, 20, 4.8, 16, c); for (const a of [-1, 1]) for (const b of [-1, 1]) { B.add('cyl', cx + a * 10, 4, cz + b * 8, 5, 8, 5, d); B.add('cone', cx + a * 10, 10, cz + b * 8, 5.4, 4.4, 5.4, c); B.add('box', cx + a * 10 + 0.8, 13, cz + b * 8, 1.6, 1, 0.1, spick(BRIGHT)); B.add('cyl', cx + a * 10, 12.6, cz + b * 8, 0.12, 2, 0.12, '#fff'); } for (let k = -4; k <= 4; k++) B.add('box', cx + k * 2.2, 5.3, cz + 7.8, 1.2, 1, 0.8, d); B.add('cyl', cx, 7, cz, 7, 8, 7, c); B.add('cone', cx, 13.4, cz, 8, 5.4, 8, d); B.add('box', cx, 1.6, cz + 8.1, 3, 3.2, 0.3, '#8d6239'); B.add('cone', cx + 15, 1.4, cz + 13, 3, 2.8, 3, '#e03131', 0, Math.PI); addCollider(cx, cz, 24, 20, 6, { kind: 'shop', color: '#e9c46a' }); return; }
+  if (key === '4,16') { shopHouse(B, G, cx - 9, cz - 4, 12, 12, 1); shopHouse(B, G, cx + 8, cz - 4, 12, 12, 1); palms([-16, 10], [16, 10]); return; }
+  for (const a of [-1, 1]) for (const b of [-1, 1]) bungalow(B, G, cx + a * 8.5, cz + b * 8.2, b); palms([0, 0], [-16, 0], [16, 0], [0, -14.5]);
+}
+const planted = [], movers = { chairs: [], weeds: [], dolphins: [], puffs: [], monster: null };
+function buildWorld(asphalt) {
+  roads(asphalt); const THEME = { cheesas: cheesasBlock, brrgen: brrgenBlock, isle: isleBlock };
+  for (const b of BLOCKS) if (b.city !== 'main') chunk(b.x, b.z, 45, (B, G) => THEME[b.city](B, G, b.i, b.j, b.x, b.z));
+  /* --- mountains, mesas and hills first, so the trees know where not to grow --- */
+  chunk(0, -660, 170, B => { for (const s of [-1, 1]) for (let k = 0; k < 4; k++) mountain(B, s * srand(78, 100), -570 - k * 62, srand(34, 48), srand(46, 85)); });
+  chunk(0, -900, 230, B => { for (const s of [-1, 1]) for (let k = 0; k < 4; k++) mountain(B, s * srand(185, 215), -800 - k * 80, srand(42, 60), srand(60, 110)); for (let k = -2; k <= 2; k++) mountain(B, k * 80, -1100 - Math.abs(k % 2) * 14, srand(42, 54), srand(60, 100)); });
+  chunk(440, 0, 230, B => { for (const [x, z, r, h] of [[345, 70, 15, 17], [395, -84, 20, 26], [470, -60, 13, 15], [480, 88, 22, 30], [548, 78, 12, 12], [640, -70, 16, 20], [350, -80, 12, 22]]) mesa(B, x, z, r, h); for (const s of [-1, 1]) mesa(B, 504, s * 18, 7.4, 17); B.add('box', 504, 18.4, 0, 12, 4, 50, '#d9773f'); B.add('box', 504, 21, 0, 10, 1.6, 42, '#e89a5b'); });
+  chunk(820, 0, 260, B => { for (const [x, z] of [[820, -190], [720, -180], [920, -200], [1010, -60], [1010, 60], [830, 240], [940, 230], [720, 235]]) mesa(B, x, z, srand(16, 28), srand(18, 40)); });
+  chunk(-800, 0, 130, B => { // waterfall
+    for (const [x, z, r, h] of [[-812, -44, 34, 46], [-812, 44, 32, 42], [-836, 0, 40, 58], [-790, -110, 30, 30], [-790, 112, 28, 26]]) mountain(B, x, z, r, h, '#7d8a6a', '#8fbf6a');
+    B.add('box', -783, 11, 0, 3, 23, 13, '#8fdcff', 0, 0, -0.2); for (let k = -2; k <= 2; k++) B.add('box', -781.6, 11, k * 2.6, 2.4, 23, 0.5, '#ffffff', 0, 0, -0.2); B.add('disc', -768, 0.02, 0, 26, 0.16, 26, '#4dabf7'); for (let k = 0; k < 9; k++) B.add('ball', -777 + srand(-2, 2), 0.6, -6 + k * 1.5, 3, 2.4, 3, '#f1fbff'); for (let k = 0; k < 12; k++) B.add('ball', -768 + Math.cos(k * 0.524) * 13, 0.3, Math.sin(k * 0.524) * 13, 3, 2, 3, k % 2 ? '#868e96' : '#adb5bd'); addCollider(-784, 0, 8, 18, 8, { kind: 'hill' });
+  });
+  chunk(-400, 0, 130, B => { for (const [x, z, r] of [[-345, -90, 34], [-450, 100, 30], [-340, 95, 26], [-455, -100, 28]]) { B.add('ball', x, -r * 0.12, z, r * 2, r * 0.8, r * 2, '#6fc05c'); hillSpots.push({ x, z, r, c: '#6fc05c', cap: '#8fd67c' }); addCollider(x, z, r * 1.25, r * 1.25, 4, { kind: 'hill' }); } });
+  /* --- forest --- */
+  planted.push(...sow(['fir', 'oak', 'oak', 'fir', 'autumn'], 620, -150, 150, -545, -312, 10.5), ...sow(['fir', 'fir', 'oak'], 160, -300, 300, -530, -330, 60));
+  planted.push(...sow(['snowfir'], 330, -110, 110, -780, -548, 10.5), ...sow(['snowfir'], 200, -170, 170, -1060, -770, 12, (x, z) => Math.abs(x) > 124 || z < -1022));
+  planted.push(...sow(['oak', 'fir', 'oak', 'autumn'], 420, -760, -305, -180, 180, 11, (x, z) => Math.abs(z) > 20 || srand() > 0.5), ...sow(['cactus'], 130, 312, 660, -110, 110, 11), ...sow(['cactus'], 70, 640, 985, -150, 210, 13));
+  for (let k = 0; k < 70; k++) { const a = srand(0, 6.28), q = srand(0.8, 0.95), x = ISLE.x + Math.sign(Math.cos(a)) * Math.sqrt(Math.abs(Math.cos(a))) * ISLE.rx * q, z = ISLE.z + Math.sign(Math.sin(a)) * Math.sqrt(Math.abs(Math.sin(a))) * ISLE.rz * q; if (freeSpot(x, z, 12)) planted.push(['palm', x, z, srand(0.8, 1.2)]); }
+  plants(planted);
+  chunk(20, -420, 130, B => {
+    for (const [x, z, c, r] of [[34, -356, '#e03131', 0.4], [46, -362, '#1971c2', -0.8], [38, -372, '#f08c00', 2.4]]) { B.add('gable', x, 0, z, 4.4, 3, 5.4, c, r); B.add('gable', x + Math.sin(r) * 0.3, 0, z + Math.cos(r) * 0.3, 1.8, 2.2, 5.4, '#2b2d42', r); addCollider(x, z, 3.6, 3.6, 2.2); } // tents and campfire
+    for (let k = 0; k < 8; k++) B.add('ball', 41 + Math.cos(k * 0.785) * 1.2, 0.2, -364 + Math.sin(k * 0.785) * 1.2, 0.6, 0.5, 0.6, '#868e96'); B.add('cone', 41, 1, -364, 1.3, 2, 1.3, '!#ff8c1a'); B.add('cone', 41, 0.8, -364, 0.7, 1.4, 0.7, '!#ffe014'); for (const a of [0, 2, 4]) B.add('cyl', 41 + Math.cos(a) * 3.2, 0.4, -364 + Math.sin(a) * 3.2, 0.8, 2.6, 0.8, '#8d5524', -a, Math.PI / 2);
+    for (let k = 0; k < 11; k++) { const a = k * 0.571, x = -36 + Math.cos(a) * 9, z = -410 + Math.sin(a) * 9, s = srand(0.7, 1.6); B.add('cyl', x, 1.1 * s, z, 0.7 * s, 2.2 * s, 0.7 * s, '#fff3e0'); B.add('cone', x, 2.5 * s, z, 3 * s, 1.5 * s, 3 * s, k % 3 ? '#e03131' : '#9c36b5'); for (let q = 0; q < 4; q++) B.add('ball', x + Math.cos(q * 1.6) * 0.8 * s, 2.45 * s, z + Math.sin(q * 1.6) * 0.8 * s, 0.35 * s, 0.35 * s, 0.35 * s, '#fff'); addCollider(x, z, 0.8, 0.8, 2); }
+  });
+  chunk(0, -490, 60, B => { // the oak you can drive through, and some bears
+    for (const s of [-1, 1]) { B.add('cyl', s * 11, 6, -470, 6.4, 12.4, 8, '#7a4a20'); B.add('cone', s * 13, 1.2, -470, 8, 3, 10, '#6b3e1f'); addCollider(s * 11, -470, 6, 7.4, 12, { kind: 'hill' }); B.add('ball', s * 9, 19, -470, 17, 13, 17, s > 0 ? '#2fb344' : '#37b24d'); } B.add('box', 0, 12, -470, 24, 5, 7, '#7a4a20'); B.add('ball', 0, 24, -470, 20, 14, 18, '#51cf66'); B.add('ball', 0, 18, -463, 13, 9, 9, '#69db7c'); B.add('orb', 2.4, 12.4, -466.3, 1.4, 1.8, 0.8, '#fff'); B.add('orb', -2.4, 12.4, -466.3, 1.4, 1.8, 0.8, '#fff'); B.add('orb', 2.4, 12.2, -465.9, 0.6, 0.9, 0.4, '#111'); B.add('orb', -2.4, 12.2, -465.9, 0.6, 0.9, 0.4, '#111');
+    flatQuad(B, 34, 0.02, -508, 9, 9, '#e03131', 0.3); for (let k = 0; k < 3; k++) { const a = k * 2.1, x = 34 + Math.cos(a) * 5, z = -508 + Math.sin(a) * 5, c = ['#8d5524', '#5c3217', '#a0692f'][k]; B.add('orb', x, 1.2, z, 2.2, 2.6, 2, c); B.add('orb', x, 2.9, z, 1.6, 1.5, 1.5, c); for (const s of [-1, 1]) B.add('orb', x + s * 0.6, 3.6, z, 0.5, 0.5, 0.3, c); B.add('orb', x - Math.cos(a) * 0.7, 2.7, z - Math.sin(a) * 0.7, 0.7, 0.6, 0.7, '#e0b98a'); B.add('cyl', x, 3.9, z, 1, 0.5, 1, '#1971c2'); addCollider(x, z, 1.8, 1.8, 2.4); } B.add('cyl', 34, 0.5, -508, 1.2, 0.9, 1.2, '#f08c00'); hideSpots.push({ x: -26, z: -372, r: 4 }); for (let k = 0; k < 7; k++) B.add('ball', -26 + Math.cos(k) * 2, 1, -372 + Math.sin(k) * 2, 3, 2.4, 3, k % 2 ? '#2b8a3e' : '#237032');
+  });
+  /* --- snow: yeti and ski lift --- */
+  chunk(0, -660, 70, B => {
+    const x = -30, z = -640; B.add('orb', x, 3.4, z, 5, 6, 4, '#eaf4ff'); B.add('orb', x, 7.4, z, 3.6, 3.4, 3.4, '#eaf4ff'); B.add('orb', x + 1.2, 7.2, z, 2, 2, 2.4, '#74c0fc'); for (const s of [-1, 1]) { B.add('orb', x + 2, 7.6, z + s * 0.6, 0.5, 0.6, 0.5, '#111'); B.add('cyl', x + 0.5, 5.5, z + s * 2.8, 1.4, 4.6, 1.4, '#eaf4ff', 0, s * 0.8); B.add('cone', x, 9.2, z + s * 1.1, 0.7, 1.4, 0.7, '#ffe066'); B.add('orb', x + 0.8, 0.5, z + s * 1.3, 3, 1.2, 1.8, '#eaf4ff'); } addCollider(x, z, 5, 5, 6, { kind: 'round', color: '#eaf4ff' });
+    for (let k = 0; k < 6; k++) { const px = 22 + k * 9, h = 7 + k * 6; B.add('cyl', px, h / 2, -690, 0.6, h, 0.6, '#495057'); B.add('box', px, h, -690, 0.5, 0.4, 5, '#495057'); if (k) { const a = Math.atan2(6, 9); for (const s of [-2.2, 2.2]) B.add('box', px - 4.5, h - 3, -690 + s, 10.9, 0.08, 0.08, '#222', 0, 0, a); } } B.add('box', 18, 1.8, -690, 5, 3.6, 6, '#c92a2a'); B.add('gable', 18, 3.6, -690, 6.4, 2, 7, '#fff'); addCollider(18, -690, 5, 6, 3.6, { kind: 'house', color: '#fff' });
+  });
+  for (let k = 0; k < 8; k++) { const B = new Batch(); B.add('cyl', 0, 1, 0, 0.1, 2.2, 0.1, '#343a40'); B.add('box', 0, 0, 0, 1.2, 0.2, 2.6, BRIGHT[k]); B.add('box', -0.6, 0.6, 0, 0.15, 1.1, 2.6, BRIGHT[k]); B.add('orb', 0, 0.8, 0.5, 0.8, 1.2, 0.8, '#e64980'); B.add('orb', 0, 1.6, 0.5, 0.6, 0.6, 0.6, '#ffc89a'); const m = batchMesh(B); scene.add(m); movers.chairs.push(m); }
+  /* --- lake --- */
+  const lakeGeo = new THREE.CircleGeometry(1, 48), lake = new THREE.Mesh(lakeGeo, waterMat); { const uv = lakeGeo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.075, uv.getY(i) * 0.12); } lake.scale.set(LAKE.rx, LAKE.rz, 1); lake.rotation.x = -Math.PI / 2; lake.position.set(LAKE.x, -0.03, LAKE.z); scene.add(lake);
+  chunk(LAKE.x, 0, 110, B => {
+    for (let k = 0; k < 52; k++) { const a = k * 0.1208, x = LAKE.x + Math.cos(a) * (LAKE.rx + 1.5), z = Math.sin(a) * (LAKE.rz + 1.5); if (Math.abs(z - 30) < 5 && x > -600) continue; if (k % 3) B.add('ball', x, 0.1, z, srand(1.6, 3), 1.3, srand(1.6, 3), k % 2 ? '#adb5bd' : '#868e96'); else for (let q = 0; q < 4; q++) { B.add('cyl', x + q * 0.5, 1.1, z + (q % 2), 0.1, 2.4, 0.1, '#5c940d'); B.add('cyl', x + q * 0.5, 2.3, z + (q % 2), 0.28, 0.8, 0.28, '#6b3e1f'); } }
+    B.add('box', -544, 0.08, 30, 34, 0.3, 6.4, '#a0764a'); for (let k = 0; k < 5; k++) for (const s of [-1, 1]) B.add('cyl', -559 + k * 7, 0.3, 30 + s * 3.2, 0.5, 2, 0.5, '#6b4226'); // pier
+    for (const [x, z, r, c] of [[-562, 42, 0.3, '#e03131'], [-570, 18, 1.2, '#1971c2'], [-640, -50, 2, '#f08c00'], [-660, 40, 0.8, '#2b8a3e']]) { B.add('orb', x, 0.3, z, 2.2, 1.4, 5.4, c, r); B.add('orb', x, 0.65, z, 1.6, 0.8, 4.4, '#c99a62', r); B.add('box', x, 0.9, z, 1.8, 0.15, 0.6, '#8d5524', r); }
+    for (let k = 0; k < 14; k++) { const a = srand(0, 6.3), q = srand(0.55, 0.9), x = LAKE.x + Math.cos(a) * LAKE.rx * q, z = Math.sin(a) * LAKE.rz * q; B.add('disc', x, 0.02, z, 2.6, 0.08, 2.2, '#40c057'); if (k % 2) B.add('orb', x, 0.4, z, 0.9, 0.7, 0.9, '#ffa8c5'); }
+  });
+  { const B = new Batch(), c = '#37b24d'; for (let k = 0; k < 3; k++) B.add('orb', 0, 0.4 - k * 0.3, -5 - k * 5, 4.6 - k, 5.4 - k * 1.1, 4.4, k % 2 ? c : '#2f9e44'); for (let k = 0; k < 7; k++) B.add('orb', 0, 0.5 + k * 1.5, Math.sin(k * 0.45) * 2, 2.7 - k * 0.12, 2.4, 2.7 - k * 0.12, k === 4 ? '#e03131' : k === 5 ? '#fff' : c); B.add('orb', 0, 10.8, 2, 2.8, 2.3, 4.2, c); B.add('orb', 0, 10.3, 3.9, 2.2, 1.4, 1.6, '#69db7c'); for (const s of [-1, 1]) { B.add('orb', s * 0.9, 11.9, 1.8, 1, 1.1, 1, '#fff'); B.add('orb', s * 1, 12, 2.2, 0.5, 0.6, 0.5, '#111'); } B.add('disc', 0, 12.6, 1.2, 3, 0.2, 3, '#222'); B.add('cyl', 0, 13.5, 1.2, 1.9, 1.8, 1.9, '#222'); movers.monster = batchMesh(B); scene.add(movers.monster); }
+  chunk(-400, 0, 60, B => { // picnic and parliament
+    for (const [x, z, c] of [[-404, 32, '#e03131'], [-394, 40, '#1971c2'], [-406, 44, '#f08c00']]) { flatQuad(B, x, 0, z, 4, 4, c, 0.3); flatQuad(B, x, 0.02, z, 4, 0.9, '#fff', 0.3); B.add('box', x + 1, 0.5, z, 1.2, 0.8, 0.8, '#a0764a'); B.add('ball', x - 1, 0.3, z + 0.6, 0.6, 0.6, 0.6, '#51cf66'); }
+    for (let k = 0; k < 13; k++) { const a = k * 0.26 - 0.1, q = 8 + (k % 2) * 4, x = -400 + Math.cos(a) * q, z = -48 + Math.sin(a) * q; B.add('orb', x, 1.1, z, 1.4, 1.3, 2, '#f8f9fa', -a); B.add('orb', x - Math.cos(a) * 1.1, 1.5, z - Math.sin(a) * 1.1, 0.7, 0.8, 0.8, '#343a40', -a); for (const s of [-0.4, 0.4]) B.add('cyl', x + s, 0.3, z + s, 0.2, 0.7, 0.2, '#343a40'); } B.add('box', -400, 0.9, -50, 2.4, 1.8, 1.2, '#8d5524'); B.add('orb', -400, 2.4, -51.6, 1.4, 1.6, 1.4, '#f8f9fa'); B.add('orb', -400, 3.4, -51, 0.8, 0.9, 0.9, '#343a40'); B.add('cyl', -400, 4, -51, 0.9, 0.5, 0.9, '#222');
+    for (let k = 0; k < 60; k++) { const x = srand(-485, -310), z = srand(-34, 70); if (freeSpot(x, z, 10)) { B.add('cone', x, 0.1, z, 0.3, 0.6, 0.3, '#2f9e44'); B.add('ball', x, 0.5, z, 0.5, 0.4, 0.5, spick(['#ff6b6b', '#ffe066', '#da77f2', '#fff', '#74c0fc'])); } }
+  });
+  windmill(-470, 48, -0.5);
+  /* --- desert --- */
+  chunk(430, 0, 190, B => {
+    B.add('box', 378, 5.2, -22, 16, 0.6, 12, '#e03131'); B.add('box', 378, 5.6, -22, 16.4, 0.3, 12.4, '#fff'); for (const s of [-1, 1]) { B.add('cyl', 378 + s * 6, 2.5, -22, 0.6, 5, 0.6, '#f8f9fa'); B.add('box', 378 + s * 3, 1.1, -22, 1.2, 2.2, 1.4, '#e03131'); B.add('box', 378 + s * 3, 1.7, -21.2, 0.8, 0.6, 0.1, '#222'); addCollider(378 + s * 3, -22, 1.2, 1.4, 2.2); } B.add('box', 378, 2.2, -35, 13, 4.4, 7, '#ffd8a8'); B.add('box', 378, 4.6, -35, 13.6, 0.5, 7.6, '#b5532a'); B.add('box', 378, 1.4, -31.4, 1.7, 2.8, 0.2, '#0b7285'); for (const s of [-1, 1]) B.add('box', 378 + s * 3.8, 2.3, -31.4, 3, 1.8, 0.2, '#bfe9ff'); addCollider(378, -35, 13, 7, 4.6, { kind: 'shop', color: '#b5532a' });
+    const b = '#fdf6e3'; for (let k = 0; k < 9; k++) { B.add('cyl', 419 + k * 2.8, 4.4 + Math.sin(k * 0.5) * 1.6, 42, 0.9, 2.7, 0.9, b, 0, 0, Math.PI / 2); if (k > 1 && k < 8) for (const s of [-1, 1]) { B.add('cyl', 419 + k * 2.8, 3.4 + Math.sin(k * 0.5) * 1.6, 42 + s * 1.7, 0.4, 4, 0.4, b, 0, s * 0.7); } } for (const x of [425, 436]) for (const s of [-1, 1]) B.add('cyl', x, 2, 42 + s * 1.5, 0.9, 4, 0.9, b); B.add('box', 446, 6.4, 42, 6.4, 3, 3.2, b); B.add('box', 448, 4.2, 42, 4.6, 1, 2.8, b); for (const s of [-1, 1]) B.add('orb', 446, 7.2, 42 + s * 1.6, 1.5, 1.5, 0.5, '#222'); for (let k = 0; k < 5; k++) B.add('cone', 444.6 + k * 1.1, 4.9, 43.3, 0.5, 0.8, 0.5, '#fff', 0, Math.PI); for (let k = 0; k < 6; k++) B.add('cyl', 416 - k * 2, 4 - k * 0.6, 42, 0.8 - k * 0.1, 2.2, 0.8 - k * 0.1, b, 0, 0, 1.3); addCollider(432, 42, 26, 4, 4, { kind: 'shop', color: '#fdf6e3' }); // a very old dinosaur
+    B.add('disc', 566, 0, -62, 30, 0.14, 22, '#e9d8a6'); B.add('disc', 566, 0.06, -62, 24, 0.14, 16, '#38bdf8'); for (let k = 0; k < 9; k++) { const a = k * 0.698; B.add('ball', 566 + Math.cos(a) * 15, 0.5, -62 + Math.sin(a) * 11, 2, 1.6, 2, k % 2 ? '#40c057' : '#69db7c'); } B.add('box', 571, 0.5, -50, 1.6, 0.3, 3.6, '#ff6fae', 0.4, 0.15); B.add('cyl', 573, 1.6, -50, 0.12, 3.2, 0.12, '#fff'); B.add('cone', 573, 3.3, -50, 4, 1, 4, '#ffd43b');
+    B.add('orb', 600, 2.6, 48, 13, 3.4, 13, '#ced4da', 0, 0.25, 0.3); B.add('orb', 599, 4.6, 47.4, 6, 4.4, 6, '#8ce99a', 0, 0.25, 0.3); for (let k = 0; k < 10; k++) B.add('ball', 600 + Math.cos(k * 0.628) * 6, 2.6 + Math.cos(k * 0.628) * 1.7, 48 + Math.sin(k * 0.628) * 6, 0.8, 0.8, 0.8, NEON[k % 5]); B.add('box', 608, 1.1, 40, 1.6, 1, 0.1, '#fff'); B.add('cyl', 608, 0.5, 40, 0.1, 1.2, 0.1, '#495057'); addCollider(600, 48, 10, 10, 4, { kind: 'round', color: '#ced4da' });
+    for (let k = 0; k < 40; k++) { const x = srand(312, 655), z = srand(-100, 100); if (freeSpot(x, z, 10)) B.add('ball', x, 0.1, z, srand(0.8, 3), srand(0.6, 1.6), srand(0.8, 3), spick(['#c98a52', '#b5764a', '#d9a066'])); }
+  });
+  plants([[0, 0], [5, 1], [9, -3], [-3, -5]].map(([x, z], k) => ['palm', 552 + x * 2.4, -66 + (k % 2 ? 17 : -8) + z * 0.4, 1 + k * 0.1]));
+  for (let k = 0; k < 7; k++) { const B = new Batch(); for (let q = 0; q < 9; q++) B.add('cyl', Math.cos(q * 2.4) * 0.35, Math.sin(q * 1.7) * 0.35, Math.sin(q * 2.4) * 0.35, 0.08, 1.9, 0.08, q % 2 ? '#a0764a' : '#c99a62', q, q * 0.7, q * 1.3); const m = batchMesh(B); scene.add(m); movers.weeds.push({ m, x: srand(330, 650), z: srand(-70, 70), s: srand(3, 6) }); }
+  /* --- bridge and island --- */
+  chunk(0, 440, 160, B => {
+    for (const s of [-1, 1]) { B.add('box', s * 8.3, 0.5, 440, 0.6, 1.2, 264, '#e8590c'); B.add('box', s * 8.3, 1.2, 440, 0.9, 0.2, 264, '#f8f9fa'); addCollider(s * 8.6, 440, 1, 264, 1.4, { kind: 'rail' }); for (const z of [380, 500]) { B.add('box', s * 10.4, 15, z, 2.4, 34, 3, '#e8590c'); B.add('box', s * 10.4, 32.4, z, 3, 1, 3.6, '#fff'); addCollider(s * 10.4, z, 2.4, 3, 20, { kind: 'shop', color: '#e8590c' }); }
+      for (let k = -24; k <= 24; k++) { const z = 440 + k * 5.4, u = Math.abs(z - 440), y = u < 60 ? 5 + (u / 60) ** 2 * 26 : 31 * Math.max(0, 1 - (u - 60) / 72) ** 1.4 + 1; B.add('box', s * 9.6, y / 2, z, 0.14, y, 0.14, '#ffd8a8'); B.add('ball', s * 9.6, y, z, 0.7, 0.7, 0.7, k % 2 ? '!#ffd43b' : '#f8f9fa'); } }
+    for (const z of [380, 500]) { B.add('box', 0, 25, z, 20, 2.4, 2.2, '#e8590c'); B.add('box', 0, 31, z, 20, 1.6, 1.8, '#e8590c'); }
+  });
+  chunk(0, 700, 220, B => { for (let k = 0; k < 34; k++) { const a = k * 0.185, x = Math.sign(Math.cos(a)) * Math.sqrt(Math.abs(Math.cos(a))) * ISLE.rx * 0.86, z = ISLE.z + Math.sign(Math.sin(a)) * Math.sqrt(Math.abs(Math.sin(a))) * ISLE.rz * 0.87; if (!freeSpot(x, z, 11)) continue; const c = BRIGHT[k % 9]; if (k % 3 === 0) { B.add('cyl', x, 1.5, z, 0.12, 3, 0.12, '#fff'); B.add('cone', x, 3.1, z, 4, 1, 4, c); flatQuad(B, x + 1.6, 0.05, z, 1.6, 3.4, '#fff', a); } else if (k % 3 === 1) { B.add('orb', x, 1.8, z, 1.1, 3.8, 0.3, c, a); B.add('orb', x + 1.6, 1.7, z, 1, 3.6, 0.3, BRIGHT[(k + 3) % 9], a); } else { B.add('ball', x, 0.8, z, 1.6, 1.6, 1.6, c); B.add('box', x + 2, 0.4, z + 1, 1.2, 0.8, 0.9, '#1971c2'); } } });
+  for (let k = 0; k < 3; k++) { const B = new Batch(); B.add('orb', 0, 0, 0, 1.4, 1.5, 5, '#5c7cfa'); B.add('orb', 0, -0.3, 0.2, 1.1, 1.1, 4.4, '#dbe4ff'); B.add('orb', 0, 0, 2.6, 0.6, 0.5, 1.4, '#5c7cfa'); B.add('cone', 0, 1, -0.2, 0.3, 1.2, 1, '#4263eb', 0, -0.4); B.add('box', 0, 0, -2.6, 2, 0.15, 0.8, '#4263eb'); for (const s of [-1, 1]) B.add('ball', s * 0.6, 0.2, 1.7, 0.2, 0.2, 0.2, '#111'); const m = batchMesh(B); scene.add(m); movers.dolphins.push(m); }
+  for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(SHAPES.ball, new THREE.MeshLambertMaterial({ color: '#8a7f7a', transparent: true, opacity: 0.6 })); scene.add(m); movers.puffs.push(m); }
+  addRamp(470, 13.5, Math.PI / 2); addRamp(410, -13.5, -Math.PI / 2); addRamp(blockCenter(17), blockCenter(6), 0); addRamp(-15, -600, Math.PI); addRamp(-470, 14, -Math.PI / 2); addRamp(150, 640, Math.PI); addRamp(blockCenter(6), blockCenter(-12) + 24.5, Math.PI / 2, 7, 1.8, 4);
+  welcome(-13, -300, 0, 19); welcome(13, -560, 0, 20); welcome(312, 13, Math.PI / 2, 21); welcome(652, -14, Math.PI / 2, 22); welcome(-312, -13, Math.PI / 2, 23); welcome(-15, 586, 0, 24); welcome(13, -770, 0, 25);
+}
+// Everything out there that moves.
+function updateWorld(dt) {
+  const t = game.time, c = camera.position, near = (x, z, r) => dist2D(c.x, c.z, x, z) < game.drawDist + r;
+  const m = movers.monster; if (m.visible = near(LAKE.x, LAKE.z, 60)) { const a = t * 0.07; m.position.set(LAKE.x + Math.cos(a) * 44, -1 + Math.sin(t * 0.9) * 0.7, Math.sin(a) * 40); m.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a)); }
+  movers.chairs.forEach((o, k) => { if (!(o.visible = near(46, -690, 20))) return; const u = (t * 0.035 + k / 8) % 1, up = u < 0.5, q = up ? u * 2 : 2 - u * 2; o.position.set(22 + q * 45, 4.6 + q * 30, -690 + (up ? -2.2 : 2.2)); });
+  for (const w of movers.weeds) { w.x += w.s * dt; if (w.x > 655) { w.x = 320; w.z = rand(-70, 70); } w.m.visible = near(w.x, w.z, 0); w.m.position.set(w.x, 0.9 + Math.abs(Math.sin(t * 2.4 + w.s * 9)) * 1.3, w.z); w.m.rotation.z -= w.s * dt; }
+  movers.dolphins.forEach((o, k) => { if (!(o.visible = near(0, 440, 60))) return; const u = (t * 0.3 + k * 0.12) % 2.2, a = Math.min(1, u); o.position.set(34 + k * 5, Math.sin(a * Math.PI) * 5.5 - 1.6, 395 + a * 22 + k * 3 + Math.floor((t * 0.3 + k * 0.12) / 2.2) % 4 * 14); o.rotation.x = -Math.cos(a * Math.PI) * 0.9; });
+  movers.puffs.forEach((o, k) => { if (!(o.visible = near(blockCenter(5), blockCenter(17), 60))) return; const u = (t * 0.12 + k / 6) % 1; o.position.set(blockCenter(5) + Math.sin(k * 2 + u * 3) * 2 + u * 6, 23 + u * 22, blockCenter(17) + Math.cos(k * 3) * 1.5); o.scale.setScalar(3 + u * 8); o.material.opacity = 0.6 * (1 - u); });
+}
+
 function buildCity() {
   buildGround();
   for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) buildBlock(i, j);
+  const keep = seed; buildWorld(asphaltMat); seed = keep;
   buildShopSigns(); buildTrafficLights(); buildLampPools(); buildSights();
-  // invisible city limits
-  addCollider(-HALF - ROAD / 2 - 6, 30, 8, HALF * 2 + 120, 2); addCollider(HALF + ROAD / 2 + 6, 30, 8, HALF * 2 + 120, 2);
-  addCollider(0, -HALF - ROAD / 2 - 6, HALF * 2 + 40, 8, 2);
   // stunt ramps (next to the quay, in front of the water, and in the parking lots)
   addRamp(-200, HALF + 14, Math.PI / 2); addRamp(-40, HALF + 14, -Math.PI / 2); addRamp(230, HALF + 14, Math.PI / 2);
   addRamp(blockCenter(8), blockCenter(1) + 3, 0); addRamp(blockCenter(7), blockCenter(2), Math.PI / 2);
@@ -1330,7 +1645,7 @@ function buildSights() {
   windmill(-HALF - 30, -130, Math.PI / 2); windmill(-HALF - 34, 70, Math.PI / 2 + 0.3); windmill(60, -HALF - 30, 0); windmill(HALF + 30, -90, -Math.PI / 2); windmill(HALF + 32, 130, -Math.PI / 2);
   const B = new Batch();
   // cows, fences and tulip fields just outside the city
-  for (let i = 0; i < 26; i++) { const k = i % 3, a = srand(-250, 240), o = HALF + srand(17, 25); cowParts(B, k === 0 ? -o : k === 1 ? o : a, -0.2, k === 2 ? -o : a, srand(0, 6.2), srand(0.85, 1.1)); }
+  for (let i = 0; i < 26; i++) { const k = i % 3, a = srand(-250, 240), o = HALF + srand(17, 25); if (Math.abs(a) > 12) cowParts(B, k === 0 ? -o : k === 1 ? o : a, -0.2, k === 2 ? -o : a, srand(0, 6.2), srand(0.85, 1.1)); }
   for (const [x, z, t] of [[-HALF - 22, -60, 0], [-HALF - 22, 160, 0], [HALF + 22, 20, 0], [-120, -HALF - 22, 1], [180, -HALF - 22, 1]]) for (let r = -2; r <= 2; r++) for (let i = -9; i <= 9; i++) {
     const px = x + (t ? i * 1.5 : r * 2), pz = z + (t ? r * 2 : i * 1.5); B.add('cone', px, 0.2, pz, 0.5, 0.8, 0.5, '#2f9e44'); B.add('orb', px, 0.8, pz, 0.6, 0.7, 0.6, ['#e03131', '#ffd43b', '#e64980', '#ff922b', '#da77f2'][r + 2]);
   }
@@ -1362,6 +1677,9 @@ function buildSights() {
     if (k.id === 'toys') { S.add('orb', 0, -0.3, 0, 1.6, 1.6, 1.3, '#c98a4b'); S.add('orb', 0, 0.9, 0, 1.2, 1.1, 1.1, '#c98a4b'); for (const s of [-1, 1]) { S.add('orb', s * 0.5, 1.4, 0, 0.5, 0.5, 0.3, '#a0692f'); S.add('orb', s * 0.22, 1, 0.5, 0.14, 0.18, 0.1, '#111'); S.add('orb', s * 0.85, -0.1, 0.2, 0.5, 0.9, 0.5, '#a0692f'); } S.add('orb', 0, 0.75, 0.55, 0.4, 0.32, 0.3, '#f1d9b5'); }
     if (k.id === 'garage') { S.add('disc', 0, 0, 0, 2.2, 0.6, 2.2, '#212529', 0, Math.PI / 2); S.add('disc', 0, 0, 0, 1.3, 0.7, 1.3, '#dee2e6', 0, Math.PI / 2); S.add('disc', 0, 0, 0, 0.4, 0.8, 0.4, '#e03131', 0, Math.PI / 2); }
     if (k.id === 'snack') { S.add('orb', 0, 0, 0, 0.8, 1.2, 2.8, '#74c0fc'); S.add('cone', 0, 0, -1.7, 0.2, 1.3, 1.2, '#4dabf7', 0, Math.PI / 2); for (const s of [-1, 1]) { S.add('orb', s * 0.32, 0.25, 0.95, 0.2, 0.3, 0.3, '#fff'); S.add('orb', s * 0.4, 0.25, 1, 0.1, 0.16, 0.16, '#111'); } }
+    if (k.id === 'neon') { S.add('disc', 0, -0.4, 0, 2.6, 0.2, 2.6, '!#ff2bd6'); S.add('cyl', 0, 0.5, 0, 1.6, 1.8, 1.6, '!#ffe014'); }
+    if (k.id === 'ski') { S.add('orb', 0, 0, 0, 2, 1.8, 2, '#1971c2'); S.add('cyl', 0, -0.5, 0, 2.1, 0.5, 2.1, '#fff'); S.add('ball', 0, 1.1, 0, 0.8, 0.8, 0.8, '#fff'); }
+    if (k.id === 'surf') { S.add('orb', 0, 0, 0, 1.4, 1.9, 1.4, '#ffd43b'); for (let q = 0; q < 5; q++) S.add('cone', Math.cos(q * 1.26) * 0.35, 1.4, Math.sin(q * 1.26) * 0.35, 0.4, 1.3, 0.4, '#2f9e44'); }
     if (k.id === 'pets') { S.add('orb', 0, -0.3, 0, 1.3, 1.1, 0.5, '#f08c00'); for (const a of [-0.75, -0.26, 0.26, 0.75]) S.add('orb', Math.sin(a) * 1.15, Math.cos(a) * 1.05 - 0.1, 0, 0.5, 0.6, 0.45, '#f08c00'); }
     const top = batchMesh(S); top.position.set(x, 7.7, z); scene.add(top); spinners.push({ o: top, axis: 'y', speed: 1.1 });
   }
@@ -1451,8 +1769,8 @@ function updateGeese(dt) {
     geese.t -= dt; if (geese.t > 0 || !v || Math.abs(v.speed) < 7 || game.wanted > 1) return;
     // somewhere ahead of you, halfway a street
     const alongX = Math.abs(Math.sin(v.h)) > 0.9; if (!alongX && Math.abs(Math.cos(v.h)) < 0.9) return;
-    const s = Math.sign(alongX ? Math.sin(v.h) : Math.cos(v.h)), road = alongX ? nodePos(nearestNode(v.z)) : nodePos(nearestNode(v.x)), cell = Math.floor(((alongX ? v.x : v.z) + s * 70 + HALF) / CELL);
-    if (cell < 0 || cell > N - 1 || Math.abs((alongX ? v.z : v.x) - road) > 8) { geese.t = 3; return; }
+    const s = Math.sign(alongX ? Math.sin(v.h) : Math.cos(v.h)), sn = roadSnap(alongX ? { x: v.x + s * 70, z: v.z } : { x: v.x, z: v.z + s * 70 }), road = alongX ? sn.z : sn.x, cell = Math.floor(((alongX ? v.x : v.z) + s * 70 + HALF) / CELL);
+    if (sn.off > 8 || Math.abs((alongX ? v.z : v.x) - road) > 8) { geese.t = 3; return; }
     const mid = blockCenter(cell) + rand(-8, 8), side = pick([-1, 1]);
     Object.assign(geese, { on: true, hit: false, waited: 0, alongX, side, x: alongX ? mid : road, z: alongX ? road : mid });
     geese.list = geese.meshes.map((m, i) => { const o = -side * (9 + i * 1.5); m.visible = true; return { x: alongX ? mid + Math.sin(i * 2) * 0.3 : road + o, z: alongX ? road + o : mid + Math.sin(i * 2) * 0.3, y: 0, fly: 0, vx: 0, vz: 0, p: i }; });
@@ -1782,7 +2100,7 @@ const pos = () => player.car || player;
    10. TRAFFIC, PEDESTRIANS AND LOOSE PROPS
    ========================================================================= */
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-const neighbors = (i, j) => DIRS.map(([dx, dz]) => [i + dx, j + dz]).filter(([a, b]) => a >= 0 && a <= N && b >= 0 && b <= N);
+const neighbors = (i, j) => { const n = nodeAt(i, j); return n ? n.n : []; };
 const LANE = 3.3;
 // Point in the right-hand lane when travelling from node a to node b.
 function lanePoint(a, b, atEnd) {
@@ -1791,9 +2109,10 @@ function lanePoint(a, b, atEnd) {
 }
 function spawnTraffic(far = true) {
   const p = pos();
+  const pool = NODE_LIST.filter(n => dist2D(n.x, n.z, p.x, p.z) < 225); if (!pool.length) return null;
   let a, b, x, z, tries = 0;
   do {
-    a = [irand(0, N), irand(0, N)]; b = pick(neighbors(a[0], a[1]));
+    const q = pick(pool); a = [q.i, q.j]; b = pick(q.n);
     const s = lanePoint(a, b, false), e = lanePoint(a, b, true), t = rand(0.1, 0.9);
     x = lerp(s.x, e.x, t); z = lerp(s.z, e.z, t);
   } while (++tries < 40 && (dist2D(x, z, p.x, p.z) < (far ? 80 : 20) || vehicles.some(v => dist2D(v.x, v.z, x, z) < 10)));
@@ -1816,8 +2135,8 @@ function sidewalkTarget(p) {
   return { x: cx + c[0], z: cz + c[1] };
 }
 function placePed(p, far) {
-  const q = pos(); let tries = 0, t;
-  do { p.bi = irand(0, 9); p.bj = irand(0, 9); p.corner = irand(0, 3); t = sidewalkTarget(p); }
+  const q = pos(); let tries = 0, t, pool = BLOCKS.filter(b => dist2D(b.x, b.z, q.x, q.z) < 195); if (!pool.length) pool = BLOCKS;
+  do { const b = pick(pool); p.bi = b.i; p.bj = b.j; p.corner = irand(0, 3); t = sidewalkTarget(p); }
   while (++tries < 30 && dist2D(t.x, t.z, q.x, q.z) < (far ? 70 : 12));
   p.x = t.x; p.z = t.z; p.dir = Math.random() < 0.5 ? 1 : 3; p.corner = (p.corner + p.dir) % 4;
 }
@@ -1934,6 +2253,46 @@ function burst(x, y, z, color, n = 10, power = 8, size = 0.3) {
 /* =========================================================================
    13. SOUND (Web Audio only, started after the first tap)
    ========================================================================= */
+/* The music. Every song has two written tunes (A and B), an intro, solos and an ending, and lasts about two to three minutes.
+   Tune: one letter per half beat. 0 = do, 7 = do one octave up, "." = hold, "-" = rest. c = the chord of every bar. */
+const SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10] };
+const FEELS = { // k kick, s snare, h hi-hat, b bass (x root, y fifth, z octave), c chords
+  pop: { k: 'x---x---', s: '--x---x-', h: '-x-x-x-x', b: 'x-y-x-y-', c: '--x---x-' }, funk: { k: 'x--x--x-', s: '--x---x-', h: 'xxxxxxxx', b: 'x-xz-xy-', c: '-x--x--x' },
+  wave: { k: 'x-x-x-x-', s: '--x---x-', h: '-x-x-x-x', b: 'xxyyxxyy', c: '-x-x-x-x' }, shanty: { k: 'x-----', s: '---x--', h: '--x--x', b: 'x--y--', c: '--x--x' },
+  waltz: { k: 'x-----', s: '', h: '--x-x-', b: 'x-----', c: '--x-x-' }, calm: { b: 'x---y---', c: 'x-------', arp: 1 }, rock: { b: 'x---y-', c: 'x-----', arp: 1 },
+  western: { k: 'x--xx--x', s: '--x---x-', h: '-x-x-x-x', b: 'x---y---', c: '--x---x-' }, swing: { k: 'x---x---', s: '--x---x-', h: 'x-xxx-xx', b: 'x-z-y-z-', c: '---x--x-' },
+  calypso: { k: 'x--x--x-', s: '---x--x-', h: 'x-xxx-xx', b: 'x--y--z-', c: '-x-x--x-' }, sleigh: { k: 'x---x---', s: '--x---x-', h: 'xxxxxxxx', b: 'x-y-x-y-', c: '-x-x-x-x' }
+};
+const tune = (c, m) => ({ c: c.split(' '), m: m.split(' ') });
+const FORM = 'iAABASBAsBAo', LONG = 'iAABAsBASBAABASBAo';
+const SONGS = [
+  { id: 'city1', name: ['Stroopwafel Sunrise', 'Stroopwafelzonsopgang'], bpm: 116, root: 261.6, scale: 'major', beat: 8, feel: 'pop', lead: 'square', solo: 'triangle', vol: 0.065, form: FORM,
+    parts: { A: tune('0 5 3 4 0 5 3 4', '7.97b.97 c.97a.9. a.87a.86 7.642.4. 7.97b.97 c.b7a.9. a9876543 4.6.7...'), B: tune('3 4 2 5 3 4 0 0', 'a.a.c.a. b.b.8.6. 9.9.b.9. c...7.5. a.9.8.7. 8.6.4.6. 7.4.2.4. 7.......') } },
+  { id: 'city2', name: ['Canal Funk', 'Grachtenfunk'], bpm: 104, root: 220, scale: 'dorian', beat: 8, feel: 'funk', lead: 'sawtooth', solo: 'square', vol: 0.055, form: FORM,
+    parts: { A: tune('0 3 0 3 0 3 5 4', '--77-79- -a9-7-5- --77-79- b.a97.-- --77-79- -a9-7-5- c.b.a.9. 8.6.4.--'), B: tune('5 6 0 0 5 6 3 4', '5.7.9... 6.8.a... 7.9.b... b.a.9.7. 5.7.9... 6.8.a... a.9.8.7. 8...4...') } },
+  { id: 'city3', name: ['Cheese Wave', 'Kaasgolf'], bpm: 136, root: 293.7, scale: 'major', beat: 8, feel: 'wave', lead: 'triangle', solo: 'square', vol: 0.085, form: FORM,
+    parts: { A: tune('0 3 4 3 0 3 4 0', '4424-42- 5535-53- 6646-64- 7.5.3.5. 4424-42- 5535-57- 8.7.6.5. 7...7.--'), B: tune('5 2 3 0 5 2 3 4', '9.7.5.7. 9...b... a.7.5.7. 9...7... 9.7.5.7. b...9... a.9.8.7. 8.6.4...') } },
+  { id: 'shanty', name: ['The Herring Shanty', 'Het Haringlied'], bpm: 140, root: 293.7, scale: 'dorian', beat: 6, feel: 'shanty', lead: 'accordion', solo: 'flute', vol: 0.08, form: LONG,
+    parts: { A: tune('0 6 0 4 0 6 4 0', '4.4767 6.4343 4.4767 8...4. 4.4767 6.4343 4.3321 0.....'), B: tune('2 6 0 4 2 6 4 0', '9.9987 8.8664 7.7754 4.5.6. 9.9987 8.8664 7.6543 4.....') } },
+  { id: 'circus', name: ['Ferris Wheel Waltz', 'Reuzenradwals'], bpm: 170, root: 261.6, scale: 'major', beat: 6, feel: 'waltz', lead: 'accordion', solo: 'bell', vol: 0.08, form: LONG,
+    parts: { A: tune('0 0 4 4 4 4 0 0', '4.7.9. 8.7.4. 6.8.b. a.9.8. 6.8.a. 9.8.6. 7.9.b. 7.....'), B: tune('3 3 0 0 4 4 0 0', 'a.9.a. c.a.5. 9.8.9. b.9.4. 8.7.8. a.8.6. 9.8.7. 7.....') } },
+  { id: 'forest', name: ['Whispering Leaves', 'Fluisterende blaadjes'], bpm: 88, root: 261.6, scale: 'major', beat: 8, feel: 'calm', calm: true, lead: 'flute', solo: 'bell', vol: 0.06, form: FORM,
+    parts: { A: tune('0 2 3 0 5 2 3 4', '9...b... 9.8.7... 5...7... 4....... 7...9... b...9... a.9.8.7. 8.......'), B: tune('3 4 2 5 3 4 0 0', 'c...a... b...8... 9.b.9.7. 5...7... a...c... b.a.9.8. 7....... --4.5.6.') } },
+  { id: 'lake', name: ['Monster Lullaby', 'Monsterslaapliedje'], bpm: 100, root: 220, scale: 'mixo', beat: 6, feel: 'rock', calm: true, lead: 'flute', solo: 'harp', vol: 0.065, form: FORM,
+    parts: { A: tune('0 6 3 0 0 6 4 0', '4...7. 6...4. 5.4.3. 2..... 4...7. 8...6. 7.6.4. 7.....'), B: tune('3 0 6 4 3 0 6 0', 'a...7. 9...7. 8...6. 4...6. a...c. b...9. 8.7.6. 7.....') } },
+  { id: 'desert', name: ['The Good, the Bad and the Sweaty', 'De goede, de slechte en de zweterige'], bpm: 108, root: 196, scale: 'minor', beat: 8, feel: 'western', lead: 'whistle', solo: 'harp', vol: 0.06, form: FORM,
+    parts: { A: tune('0 0 5 6 0 0 4 0', '4-777.-- 4-7.9.7. 5-777.9. 8....... 4-777.-- b.a.9.7. 8.6.4.6. 7.......'), B: tune('2 6 5 4 2 6 4 0', '9...b... 8...a... 7.9.7.5. 4....... 9.9.b.9. 8.8.a.8. 8.7.6.4. 7.......') } },
+  { id: 'cheesas', name: ['Neon Cheese Swing', 'Neonkaasswing'], bpm: 138, root: 233, scale: 'major', beat: 8, feel: 'swing', swing: 0.3, lead: 'square', solo: 'sawtooth', vol: 0.055, form: FORM,
+    parts: { A: tune('0 5 1 4 0 5 4 0', '--7-9-b- c--b-9-- a-8-5-8- 6--8-b-- --7-9-b- c--b-9-- 8-6-4-6- 7--7----'), B: tune('2 2 5 5 1 1 4 4', 'b--b-b-- a-9-8-9- c--c-c-- b-a-9-7- a--a-a-- 9-8-5-8- 6-8-a-8- b-------') } },
+  { id: 'snow', name: ['Frozen Toes', 'Bevroren tenen'], bpm: 138, root: 261.6, scale: 'major', beat: 8, feel: 'sleigh', lead: 'bell', solo: 'flute', vol: 0.06, form: FORM,
+    parts: { A: tune('0 4 5 2 3 0 3 4', '7-9-b-9- 8-6-4-6- 5-7-9-7- 6-4-2-4- 5-7-a-7- 9-7-4-7- a-9-8-7- 8---4---'), B: tune('3 4 0 5 3 4 0 0', 'a.c.a.7. b.8.b.8. 9.b.9.7. c...9... a.9.8.7. 6.8.6.4. 7.9.7.4. 7.......') } },
+  { id: 'isle', name: ['Flip-Flop Calypso', 'Teenslippercalypso'], bpm: 112, root: 261.6, scale: 'major', beat: 8, feel: 'calypso', lead: 'steel', solo: 'flute', vol: 0.06, form: FORM,
+    parts: { A: tune('0 3 4 0 0 3 4 0', '7--9--b- a--9--7- 8--6--4- 7-9-b--- 7--9--b- c--b--a- 9-8-6-8- 7-----4-'), B: tune('3 0 4 0 3 0 4 0', 'a-ac-a-- 9-9b-9-- 8-8a-8-- 9-7-4--- a-ac-a-- 9-9b-9-- 8-9-8-6- 7-------') } },
+  { id: 'chase', name: ['Blue Light Boogie', 'Zwaailichtboogie'], bpm: 160, root: 220, scale: 'minor', beat: 8, feel: 'wave', lead: 'sawtooth', solo: 'square', vol: 0.055, form: FORM,
+    parts: { A: tune('0 0 6 6 5 5 4 4', '7-77-79- 7-4-7-9- 8-66-68- a-8-6-4- 7-55-57- 9-7-5-7- 6-46-8a- b.a.8.6.'), B: tune('0 3 0 4 0 3 4 0', 'b.b.9.7. a.a.c.a. b.9.7.9. 8...6.8. b.b.9.7. a.a.c.a. 8.a.8.6. 7.......') } }
+];
+const barsOf = c => c === 'i' || c === 'o' ? 4 : 8;
+const songSteps = s => [...s.form].reduce((n, c) => n + barsOf(c), 0) * s.beat;
 const audio = {
   ctx: null, master: null, musicGain: null, engine: null, skid: null, siren: null, noise: null, step: 0, next: 0,
   init() {
@@ -2029,44 +2388,84 @@ const audio = {
     }
   },
   talk(pitch) { if (settings.sound) this.tone(pitch * rand(0.85, 1.2), 0.06, 'square', 0.035); },
-  // Cheerful little city tunes, generated on the fly.
-  stations: [
-    { name: ['Radio Stroopwafel', 'Radio Stroopwafel'], bpm: 116, chords: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], lead: [12, 16, 19, 16, -1, 14, 12, 9, 7, -1, 12, 14, 16, -1, 14, -1], wave: 'square', root: 261.6 },
-    { name: ['Canal Funk FM', 'Grachtenfunk FM'], bpm: 104, chords: [[2, 5, 9], [7, 11, 14], [0, 4, 7], [9, 12, 16]], lead: [-1, 14, 14, -1, 17, -1, 14, 12, -1, 9, 12, -1, 14, 17, -1, 21], wave: 'sawtooth', root: 220 },
-    { name: ['Cheese Wave', 'Kaasgolf'], bpm: 136, chords: [[0, 4, 7], [5, 9, 12], [7, 11, 14], [5, 9, 12]], lead: [19, 19, 16, 19, 21, -1, 19, -1, 16, 16, 12, 16, 14, -1, 7, -1], wave: 'triangle', root: 293.7 }
-  ],
-  // Every 4 bars the radio plays a new variation; the station's own tune keeps coming back.
-  variation(s) {
-    const pool = s.lead.filter(n => n >= 0), pick = a => a[Math.floor(Math.random() * a.length)], turn = Math.floor(Math.random() * s.chords.length);
-    let at = Math.floor(Math.random() * pool.length);
-    const lead = Array.from({ length: 64 }, (_, i) => {
-      if (i >= 32 && i < 48) return -2; // repeat the first bar
-      if (Math.random() < (i % 4 ? 0.36 : 0.12)) return -1;
-      at = (at + pick([-2, -1, 1, 1, 2, 3]) + pool.length) % pool.length;
-      return pool[at];
-    }).map((n, i, a) => n === -2 ? a[i - 32] : n);
-    return { lead, chords: s.chords.map((c, i) => Math.random() < 0.25 ? pick(s.chords) : s.chords[(i + turn) % s.chords.length]) };
+  // Where am I, and which song belongs there?
+  songNow() {
+    if (settings.radio >= 0 && SONGS[settings.radio]) return settings.radio;
+    const id = k => SONGS.findIndex(s => s.id === k);
+    if (game.started && game.wanted >= 3) return id('chase');
+    const d = districtAt(pos().x, pos().z), k = { harbor: 'shanty', fun: 'circus', park: 'forest', forest: 'forest', peaks: 'snow', brrgen: 'snow', desert: 'desert', cheesas: 'cheesas', lake: 'lake', bridge: 'isle', isle: 'isle' }[d];
+    return k ? id(k) : this.cityI;
+  },
+  cityI: 0, song: -1, want: -1, wantT: 0, fadeT: 0, at: {},
+  voice(inst, f, dur, vol, d) {
+    const out = this.songGain, t = (...a) => this.tone(a[0], a[1], a[2], a[3], d, a[4] || 0, out);
+    switch (inst) {
+      case 'flute': t(f, dur * 1.1, 'triangle', vol * 1.5); t(f * 2, dur * 0.7, 'sine', vol * 0.35); break;
+      case 'whistle': t(f * 2, dur * 1.05, 'sine', vol * 1.3); this.hiss(dur * 0.4, f * 4, vol * 0.12, d, out, 'bandpass'); break;
+      case 'bell': t(f * 2, dur * 1.6, 'sine', vol * 1.3); t(f * 5.4, dur * 0.5, 'sine', vol * 0.35); break;
+      case 'steel': t(f, dur * 1.5, 'sine', vol * 1.6); t(f * 2, dur * 0.8, 'sine', vol * 0.8); t(f * 4, 0.08, 'triangle', vol * 0.4); break;
+      case 'accordion': t(f, dur * 1.1, 'sawtooth', vol * 0.5); t(f * 1.008, dur * 1.1, 'square', vol * 0.35); break;
+      case 'harp': t(f, dur * 3, 'triangle', vol * 1.4); break;
+      default: t(f, dur, inst, vol);
+    }
   },
   music() {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    if (!settings.music || !settings.sound) { this.next = this.ctx.currentTime + 0.1; return; }
-    const s = this.stations[settings.station], len = 60 / s.bpm / 2;
-    if (this.next < this.ctx.currentTime) this.next = this.ctx.currentTime + 0.05;
-    while (this.next < this.ctx.currentTime + 0.25) {
-      const i = this.step % 16, bar = Math.floor(this.step / 16) % s.chords.length, sec = Math.floor(this.step / 64);
-      if (!this.part || this.part.sec !== sec || this.part.s !== s) this.part = { sec, s, v: sec % 3 ? this.variation(s) : null };
-      const v = this.part.v, ch = (v || s).chords[bar], d = this.next - this.ctx.currentTime;
-      const f = n => s.root * Math.pow(2, n / 12), out = this.musicGain;
-      if (i % 2 === 0) this.tone(f(ch[i % 4 === 0 ? 0 : 2] - 24), len * 1.5, 'triangle', 0.3, d, 0, out);
-      if (i % 4 === 2) ch.forEach(n => this.tone(f(n), len * 0.8, 'square', 0.028, d, 0, out));
-      const note = v ? v.lead[this.step % 64] : s.lead[i];
-      if (note >= 0 && sec % 8 !== 7) this.tone(f(note + (bar === 1 && !v ? -3 : 0)), len * 1.2, s.wave, 0.07, d, 0, out);
-      if (i % 4 === 0) this.tone(110, 0.12, 'sine', 0.35, d, -70, out);
-      if (i % 2 === 1) this.hiss(0.04, 7000, 0.08, d, out, 'highpass');
-      if (i % 8 === 4) this.hiss(0.12, 2500, 0.16, d, out, 'bandpass');
-      this.step++; this.next += len;
+    const now = this.ctx.currentTime;
+    if (!this.songGain) { this.songGain = this.ctx.createGain(); this.songGain.connect(this.musicGain); }
+    if (!settings.music || !settings.sound) { this.next = now + 0.1; return; }
+    // another place, another song: wait until you are really there, fade out, start the new one
+    const w = this.songNow();
+    if (w !== this.want) { this.want = w; this.wantT = now; }
+    if (this.song < 0) { this.song = w; this.step = 0; this.fadeT = 0; }
+    if (this.want !== this.song && !this.fadeT && now - this.wantT > (settings.radio >= 0 ? 0 : 2.5)) { this.fadeT = now + 0.9; this.songGain.gain.setTargetAtTime(0.0001, now, 0.22); }
+    if (this.fadeT && now > this.fadeT) {
+      this.at[this.song] = this.step; this.song = this.want; this.fadeT = 0;
+      const s = SONGS[this.song]; this.step = Math.floor((this.at[this.song] || 0) / (s.beat * 8)) * s.beat * 8; // carry on roughly where this song was
+      this.songGain.gain.cancelScheduledValues(now); this.songGain.gain.setValueAtTime(0.0001, now); this.songGain.gain.setTargetAtTime(1, now, 0.12); this.next = now + 0.06;
+      if (game.started) toast('🎵 ' + T(s.name));
     }
+    if (this.next < now) this.next = now + 0.05;
+    while (this.next < now + 0.25) {
+      const s = SONGS[this.song], len = 60 / s.bpm / 2, d = this.next - now;
+      this.playStep(s, this.step, d + (s.swing && this.step % 2 ? len * s.swing : 0), len);
+      this.next += len;
+      if (++this.step >= songSteps(s)) { // the end: the city plays its next song
+        this.step = 0; if (this.song < 3) { this.at[this.song] = 0; this.cityI = (this.song + 1) % 3; if (settings.radio < 0) { this.song = this.want = this.cityI; this.next += 1; } }
+      }
+    }
+  },
+  playStep(s, step, d, len) {
+    const i = step % s.beat, bar = Math.floor(step / s.beat); let left = bar, k = 0;
+    while (left >= barsOf(s.form[k])) left -= barsOf(s.form[k++]);
+    const sec = s.form[k], P = s.parts[sec === 'B' || sec === 's' ? 'B' : 'A'], F = FEELS[s.feel], soft = sec === 'i' || sec === 'o';
+    const lift = !s.calm && k >= s.form.length - 4 ? 2 : 0, scale = SCALES[s.scale]; // up a tone for the grand finale
+    const f = g => s.root * Math.pow(2, (scale[((g % 7) + 7) % 7] + 12 * Math.floor(g / 7) + lift) / 12);
+    const ch = +P.c[left], on = (p, c = 'x') => p && p[i] === c, out = this.songGain, last = sec === 'o' && left === 3;
+    const low = ch > 4 ? ch - 14 : ch - 7;
+    if (last) { if (i === 0) { for (const n of [-7, 0, 2, 4, 7]) this.voice('harp', f(n), len * 5, 0.07, d); this.hiss(0.5, 5000, 0.08, d, out, 'highpass'); } return; }
+    if (on(F.b)) this.tone(f(low) , len * 1.6, 'triangle', 0.3, d, 0, out);
+    if (on(F.b, 'y')) this.tone(f(low + 4), len * 1.4, 'triangle', 0.27, d, 0, out);
+    if (on(F.b, 'z')) this.tone(f(low + 7), len * 1.2, 'triangle', 0.24, d, 0, out);
+    if (on(F.c)) for (const n of [0, 2, 4]) this.tone(f(ch + n), len * (s.calm ? 5 : 0.85), s.calm ? 'sine' : 'square', s.calm ? 0.05 : 0.026, d, 0, out);
+    if (F.arp) this.voice('harp', f(ch + [0, 2, 4, 7, 4, 2, 4, 2][(i + (bar % 2) * 2) % 8]), len, 0.035, d);
+    if (on(F.k) && !(sec === 'i' && left < 2)) this.tone(110, 0.12, 'sine', 0.34, d, -70, out);
+    if (on(F.s) && sec !== 'i') this.hiss(0.12, 2500, 0.15, d, out, 'bandpass');
+    if (on(F.h)) { this.hiss(0.04, 7000, 0.07, d, out, 'highpass'); if (s.feel === 'sleigh') this.tone(5200, 0.05, 'sine', 0.012, d, 0, out); }
+    if (!soft && left === 7 && i >= s.beat - 2 && F.s) this.hiss(0.1, 1600, 0.16, d, out, 'bandpass'); // little drum fill
+    if (soft) return;
+    if (sec === 'S' || sec === 's') { // solo: runs around the chord, always the same ones, so you can learn to whistle it
+      const r = (Math.sin((bar * 7 + 3) * 12.99 + i * 78.2) * 43758.5) % 1, q = Math.abs(r);
+      if (q < 0.28 && i) return;
+      const shape = [[0, 2, 4, 7, 9, 7, 4, 2], [7, 4, 2, 4, 7, 9, 11, 9], [4, 5, 4, 2, 4, 7, 4, 2], [9, 7, 4, 7, 2, 4, 0, 2]][(bar + s.bpm) % 4];
+      this.voice(s.solo, f((ch > 4 ? ch - 7 : ch) + shape[i] + 7), len * (q > 0.8 ? 1.6 : 0.9), s.vol * 0.8, d); return;
+    }
+    const m = P.m[left], n = m[i]; if (n === '-' || n === '.') return;
+    let hold = 1; while (m[i + hold] === '.') hold++;
+    const g = parseInt(n, 16); this.voice(s.lead, f(g), len * hold * 0.95 + 0.04, s.vol, d);
+    if (s.form[k - 1] === sec || k > s.form.length / 2) this.voice(s.solo, f(g - 2), len * hold * 0.8, s.vol * 0.4, d); // the second time somebody sings along
   }
+
 };
 document.addEventListener('visibilitychange', () => { if (audio.ctx) document.hidden ? audio.ctx.suspend() : audio.ctx.resume(); });
 for (const ev of ['pointerdown', 'touchend', 'keydown']) window.addEventListener(ev, () => audio.init(), { capture: true, passive: true });
@@ -2151,7 +2550,8 @@ function updateDares(dt) {
   if (game.dare) return; // no clock: a dare waits until you do it
   game.dareT = (game.dareT ?? 45) - dt;
   if (game.dareT > 0 || game.wanted) return;
-  const d = pick(DARES.filter(q => q.car === undefined || q.car === !!(player.car && !player.car.t.two)));
+  const town = cityAt(pos()), can = q => (town || ['drift', 'horn', 'jump'].includes(q.what)) && (q.what !== 'pigeon' || town === CITIES[0]); // no pigeons in the desert
+  const d = pick(DARES.filter(q => can(q) && (q.car === undefined || q.car === !!(player.car && !player.car.t.two)))); if (!d) { game.dareT = 10; return; }
   game.dare = { ...d, count: 0, reward: irand(3, 8) * 10 }; boss('dare', true); audio.sfx('star');
 }
 function addScore(n, label) {
@@ -2177,7 +2577,7 @@ const ACH = {
   duck1: ['Quack finder', 'Kwakvinder'], rich: ['Rich-ish (€2000)', 'Rijk-achtig (€2000)'], score5k: ['5000 points', '5000 punten'], fashion: ['Fashion victim', 'Modeslachtoffer'],
   red: ['Ran 10 red lights', '10 keer door rood'], talk: ['Chatted with 15 citizens', 'Met 15 burgers gekletst'], pigeon: ['Enemy of pigeons', 'Vijand van de duiven'], tramp: ['Car on a trampoline', 'Auto op een trampoline'], combo: ['Combo x8', 'Combo x8'],
   multi: ['Finished a job while doing another', 'Klus af terwijl je er nog een deed'], wreck: ['Drove a car to pieces', 'Een auto aan stukken gereden'],
-  story: ['Finished part one of the story', 'Deel één van het verhaal uitgespeeld'], story2: ['The Golden Moustache', 'De Gouden Snor'], pet: ['Best friends', 'Beste vrienden'], tuned: ['Fully tuned engine', 'Volledig opgevoerde motor'], dares: ['Won 5 dares', '5 uitdagingen gewonnen'], goose: ['Enemy of the geese', 'Vijand van de ganzen'], ufo: ['Saw the UFO up close', 'De ufo van dichtbij gezien'], gourmet: ['Ate every snack', 'Alle snacks geproefd'], shops: ['Visited every shop', 'Alle winkels bezocht'], honk: ['Honked 50 times', '50 keer getoeterd'], hotdog: ['Drove the Hot Dog Mobile', 'In de Worstmobiel gereden']
+  explorer: ['Visited the whole world', 'De hele wereld bezocht'], story: ['Finished part one of the story', 'Deel één van het verhaal uitgespeeld'], story2: ['The Golden Moustache', 'De Gouden Snor'], pet: ['Best friends', 'Beste vrienden'], tuned: ['Fully tuned engine', 'Volledig opgevoerde motor'], dares: ['Won 5 dares', '5 uitdagingen gewonnen'], goose: ['Enemy of the geese', 'Vijand van de ganzen'], ufo: ['Saw the UFO up close', 'De ufo van dichtbij gezien'], gourmet: ['Ate every snack', 'Alle snacks geproefd'], shops: ['Visited every shop', 'Alle winkels bezocht'], honk: ['Honked 50 times', '50 keer getoeterd'], hotdog: ['Drove the Hot Dog Mobile', 'In de Worstmobiel gereden']
 };
 function achieve(id) {
   if (save.ach[id]) return;
@@ -2222,7 +2622,8 @@ function escaped() {
 }
 function spawnCop() {
   const p = pos(); let i, j, tries = 0;
-  do { i = clamp(nearestNode(p.x) + irand(-3, 3), 0, N); j = clamp(nearestNode(p.z) + irand(-3, 3), 0, N); }
+  const pool = NODE_LIST.filter(n => dist2D(n.x, n.z, p.x, p.z) < 200); if (!pool.length) return;
+  do { const n = pick(pool); i = n.i; j = n.j; }
   while (++tries < 30 && dist2D(nodePos(i), nodePos(j), p.x, p.z) < 70);
   const c = makeVehicle('police', nodePos(i), nodePos(j), 0);
   c.cop = { target: [i, j], from: [i, j], sees: false, stuck: 0, back: 0, stun: 0, shout: rand(2, 8) };
@@ -2269,7 +2670,7 @@ function driveCop(c, dt) {
   k.sees = d < (game.weather === 'fog' ? 35 : 60) * (buffs.cheese > 0 ? 0.5 : 1) && !game.hidden && lineOfSight(c.x, c.z, p.x, p.z);
   if (k.stun > 0) { k.stun -= dt; c.h += c.spin * dt; physicsStep(c, dt, 0, 0, false); return; }
   let tx, tz;
-  if (k.sees && d < 45) { tx = p.x; tz = p.z; k.target = [nearestNode(c.x), nearestNode(c.z)]; }
+  if (k.sees && d < 45) { tx = p.x; tz = p.z; k.target = nearNode(c.x, c.z); }
   else {
     tx = nodePos(k.target[0]); tz = nodePos(k.target[1]);
     if (dist2D(c.x, c.z, tx, tz) < 7) {
@@ -2499,7 +2900,7 @@ const STORY = [
       { k: 'wait', to: at(5, 4, 1), n: 6, car: 'police', text: ['Look official while Gerrit grabs the moustache', 'Kijk officieel terwijl Gerrit de snor pakt'] }, { k: 'lose', stars: 4, text: ['They noticed! Escape!', 'Ze hebben het door! Ontsnap!'] }, { k: 'go', to: at(1, 1, 0), text: ['Bring the Golden Moustache home', 'Breng de Gouden Snor thuis'] }] }
 ];
 
-const rndSpot = (avoid, min = 110) => { let s, t = 0; do { s = at(irand(0, 9), irand(0, 9), irand(0, 3), rand(-10, 10)); } while (avoid && ++t < 40 && dist2D(s.x, s.z, avoid.x, avoid.z) < min); return s; };
+const rndSpot = (avoid, min = 110) => { const c = cityAt(pos()) || CITIES[0]; let s, t = 0; do { s = at(irand(c.i0, c.i1 - 1), irand(c.j0, c.j1 - 1), irand(0, 3), rand(-10, 10)); } while (avoid && ++t < 40 && dist2D(s.x, s.z, avoid.x, avoid.z) < min); return s; };
 const FARES = [['a nervous clown', 'een zenuwachtige clown'], ['a man with 40 baguettes', 'een man met 40 stokbroden'], ['a DJ without headphones', 'een DJ zonder koptelefoon'], ['a penguin (suspicious)', 'een pinguïn (verdacht)'], ['a bride in flippers', 'een bruid op zwemvliezen'], ['the inventor of the wet towel', 'de uitvinder van de natte handdoek']];
 const SIDE = [
   { id: 's_pizza', icon: '🍕', title: ['Pizza Panic', 'Pizzapaniek'], reward: 90, desc: ['Three hot pizzas, three hungry strangers.', 'Drie warme pizza\'s, drie hongerige vreemden.'],
@@ -2530,10 +2931,16 @@ const SIDE = [
   { id: 's_jump', icon: '🦘', title: ['Kangaroo Contract', 'Kangoeroecontract'], reward: 200, desc: ['Somebody pays you to leave the ground.', 'Iemand betaalt jou om van de grond te komen.'], make() { return { time: 170, steps: [{ k: 'do', what: 'jump', n: 2, text: ['Make big jumps', 'Maak grote sprongen'] }] }; } },
   { id: 's_tour', icon: '📸', title: ['Tourist Guide', 'Reisgids'], reward: 230, desc: ['Show a lost tourist three sights. Invent the history.', 'Laat een toerist drie bezienswaardigheden zien. Verzin de geschiedenis.'], make() { return { time: 300, steps: [[at(4, 4, 0), ['Pose at the Great Goose', 'Poseer bij de Grote Gans']], [at(8, 3, 0), ['Pose at the Ferris wheel', 'Poseer bij het reuzenrad']], [at(7, 9, 0), ['Pose near the lighthouse', 'Poseer bij de vuurtoren']]].map(([to, text]) => ({ k: 'wait', to, n: 4, text })) }; } },
   { id: 's_sofa', icon: '🛋️', title: ['Sofa Delivery', 'Bankbezorging'], reward: 190, desc: ['The sofa delivers itself. You only steer.', 'De bank bezorgt zichzelf. Jij stuurt alleen.'], make() { const p = pos(), a = rndSpot(p, 160); return { time: 150, steps: [{ k: 'go', to: nearSpot(p), spawn: 'couch', car: 'couch', grab: true, text: ['Sit down on the sofa', 'Ga op de bank zitten'] }, { k: 'go', to: a, car: 'couch', text: ['Drive the sofa to its new home', 'Rij de bank naar zijn nieuwe huis'] }] }; } },
+  { id: 's_fondue', icon: '🧀', title: ['Fondue Express', 'Fondue-express'], reward: 320, desc: ['A pan of cheese, straight through the desert. No lumps.', 'Een pan kaas, dwars door de woestijn. Zonder klontjes.'], fragile: true, make() { return { time: 200, steps: [{ k: 'go', to: at(9, 4, 1), text: ['Pick up the cheese', 'Haal de kaas op'] }, { k: 'go', to: at(19, 5, 0), cargo: true, text: ['Bring it to the Cheese Wedge Hotel', 'Breng hem naar het Kaaspunthotel'] }] }; } },
+  { id: 's_carrot', icon: '⛄', title: ['Emergency Carrot', 'Noodwortel'], reward: 300, desc: ['Mister Melt in Brrgen lost his nose. Drive!', 'Meneer Smelt in Brrgen is zijn neus kwijt. Rijden!'], make() { return { time: 210, steps: [{ k: 'go', to: at(5, 6, 2), text: ['Buy the last carrot', 'Koop de laatste wortel'] }, { k: 'go', to: at(3, -12, 0), text: ['Bring the carrot to Brrgen', 'Breng de wortel naar Brrgen'] }] }; } },
+  { id: 's_towel', icon: '🏖️', title: ['Towel Reservation', 'Handdoek leggen'], reward: 280, desc: ['The best beach chairs are taken before sunrise. By you.', 'De beste strandstoelen zijn voor zonsopgang bezet. Door jou.'], make() { return { time: 240, steps: [{ k: 'go', to: at(5, 9, 0), text: ['Pick up the towels', 'Haal de handdoeken op'] }, { k: 'go', to: at(3, 17, 3), text: ['Lay a towel next to Big Pink Brenda', 'Leg een handdoek bij Grote Roze Brenda'] }, { k: 'go', to: at(6, 16, 1), text: ['Claim the sandcastle', 'Claim het zandkasteel'] }] }; } },
+  { id: 's_monster', icon: '🦕', title: ['Monster Breakfast', 'Monsterontbijt'], reward: 260, desc: ['He only eats golden ducks. Rubber ones. Crunchy.', 'Hij eet alleen gouden eendjes. Van rubber. Knapperig.'], make() { return { time: 230, steps: [{ k: 'collect', look: 'duck', items: [{ x: -504, z: -60 }, { x: -616, z: -112 }, { x: -728, z: 0 }, { x: -616, z: 112 }], text: ['Collect the ducks around Loch Mess', 'Verzamel de eendjes rond Loch Mess'] }] }; } },
+  { id: 's_world', icon: '🌍', title: ['Around the World in 8 Minutes', 'De wereld rond in 8 minuten'], reward: 900, desc: ['Forest, snow, desert, beach. Barry has bet on you.', 'Bos, sneeuw, woestijn, strand. Barry heeft op je gewed.'], make() { return { time: 480, steps: [[{ x: 3, z: -470 }, ['Drive through the Drive-Through Oak', 'Rijd door de Doorrij-eik']], [at(4, -11, 0), ['Say hi at the Christmas market', 'Zeg hoi op de kerstmarkt']], [{ x: 504, z: 3 }, ['Drive under the Wobbly Arch', 'Rijd onder de Wiebelboog']], [at(18, 6, 0), ['Salute the Great Gooseking', 'Groet de Grote Gansfinx']], [at(5, 17, 0), ['Visit the hiccuping volcano', 'Bezoek de hikkende vulkaan']], [at(1, 1, 0), ['Back to Barry', 'Terug naar Barry']]].map(([to, text]) => ({ k: 'go', to, text })) }; } },
   { id: 's_soup', icon: '🍲', title: ['Hot Soup, Cold Nerves', 'Hete soep, koud bloed'], reward: 210, desc: ['A full pot. No lid. Good luck.', 'Een volle pan. Geen deksel. Succes.'], fragile: true, make() { const a = rndSpot(pos(), 40), b = rndSpot(a, 180); return { time: 160, steps: [{ k: 'go', to: a, text: ['Pick up the soup', 'Haal de soep op'] }, { k: 'go', to: b, cargo: true, text: ['Deliver the soup without bumping', 'Bezorg de soep zonder te botsen'] }] }; } }
 ];
 function nearSpot(p) { // a road spot close to the player, for vehicles that a job provides
-  const bi = clamp(Math.floor((p.x + HALF) / CELL), 0, 9), bj = clamp(Math.floor((p.z + HALF) / CELL), 0, 9);
+  if (!cityAt(p)) { const n = nodeAt(...nearNode(p.x, p.z)); return lanePoint([n.i, n.j], n.n[0], false); } // out in the wild
+  const bi = Math.floor((p.x + HALF) / CELL), bj = Math.floor((p.z + HALF) / CELL);
   let best = null;
   for (let s = 0; s < 4; s++) { const q = at(bi, bj, s); if (dist2D(q.x, q.z, p.x, p.z) > 7 && (!best || dist2D(q.x, q.z, p.x, p.z) < dist2D(best.x, best.z, p.x, p.z))) best = q; }
   return best;
@@ -2568,13 +2975,15 @@ function clearMissionObjs() {
 }
 function placeMarker(p, color, r) { const m = makeMarker(color, r); m.position.set(p.x, 0, p.z); missionObjs.push(m); missionMarks.push(p); return m; }
 
+// The world is big: starting a job far away from where it happens gives you extra time.
+function farBonus(s) { const p = pos(), q = s.to || s.from || (s.items || s.pts || [])[0] || (cityAt(p) ? p : { x: 0, z: 0 }); return Math.max(0, Math.round((dist2D(p.x, p.z, q.x, q.z) - 450) / 10)); }
 function startMission(def) {
   if (jobRuns(def)) { focusJob(game.jobs.find(j => j.def === def)); closeScreens(); return; }
   if (game.jobs.length >= MAX_JOBS) { toast(T(UI.jobsFull)); audio.sfx('beep'); return; }
   closeScreens();
   const extra = def.make ? def.make() : {};
   const begin = () => {
-    const m = { def, steps: extra.steps || def.steps, i: -1, t: 0, real: 0, limit: extra.time || def.time, cargo: 100, spawned: [], objs: [], marks: [] };
+    const m = { def, steps: extra.steps || def.steps, i: -1, t: 0, real: 0, limit: (extra.time || def.time) + farBonus((extra.steps || def.steps)[0]), cargo: 100, spawned: [], objs: [], marks: [] };
     game.jobs.push(m); focusJob(m); game.waypoint = null;
     if (game.jobs.length === 2) { boss('multi', true); toast('📋 ' + T(settings.mobile ? ['Tap the job at the top to switch', 'Tik op de klus bovenin om te wisselen'] : ['T: switch job', 'T: andere klus volgen'])); }
     banner(T(def.title), '', 2.2); audio.sfx('star'); nextStep(m);
@@ -2585,7 +2994,7 @@ function startMission(def) {
 function spawnForMission(m, type, p) {
   for (let i = vehicles.length - 1; i >= 0; i--) { const v = vehicles[i]; if (v !== player.car && dist2D(v.x, v.z, p.x, p.z) < 8 && !game.jobs.some(j => j.spawned.includes(v))) removeVehicle(v); }
   // park it neatly along the kerb
-  const ox = p.x - nodePos(nearestNode(p.x)), oz = p.z - nodePos(nearestNode(p.z)), alongZ = Math.abs(ox) < Math.abs(oz);
+  const ox = p.x - nodePos(gridNode(p.x)), oz = p.z - nodePos(gridNode(p.z)), alongZ = Math.abs(ox) < Math.abs(oz);
   const v = makeVehicle(type, p.x + (alongZ ? Math.sign(ox) * 1.6 : 0), p.z + (alongZ ? 0 : Math.sign(oz) * 1.6), alongZ ? 0 : Math.PI / 2); v.keep = true; m.spawned.push(v); return v;
 }
 
@@ -3067,7 +3476,7 @@ function updatePlayer(dt) {
       m.rotation.set(0, v.h + (skate ? Math.PI / 2 : 0), skate ? 0 : v.roll || 0); sitPose(m, skate, v.pedal);
     }
     // running a red light? Say cheese!
-    const ni = nearestNode(v.x), nj = nearestNode(v.z), inside = Math.abs(v.x - nodePos(ni)) < 7 && Math.abs(v.z - nodePos(nj)) < 7;
+    const ni = gridNode(v.x), nj = gridNode(v.z), inside = hasLight(ni, nj) && Math.abs(v.x - nodePos(ni)) < 7 && Math.abs(v.z - nodePos(nj)) < 7;
     if (inside && !v.inCross && !v.t.two && Math.abs(v.speed) > 8 && game.time > (v.redT || 0) && lightState(ni, nj, Math.abs(v.vx) > Math.abs(v.vz)) === 0) {
       v.redT = game.time + 4; flashV = 0.4; audio.sfx('camera'); note('red'); stunt(10, ['Red light!', 'Door rood!']); addHeat(2.5); boss('red', false, 25);
       if (++counters.red >= 10) achieve('red');
@@ -3101,17 +3510,20 @@ function updatePlayer(dt) {
   }
   if (keys.has('KeyF') || (settings.mobile && touch.toy)) useToy();
   // swimming lesson
-  const onPier = [-170, 40, 190].some(px => Math.abs(player.x - px) < 5.5 && player.z < WATER_Z + 46);
-  if (player.z > WATER_Z + 1 && player.y <= 0.3 && !onPier) swim();
+  if (player.y <= 0.3 && isWater(player.x, player.z)) swim();
+  // the edge of the world
+  const me = player.car || player, ex = clamp(me.x, WORLD.x0, WORLD.x1), ez = clamp(me.z, WORLD.z0, WORLD.z1);
+  if (ex !== me.x || ez !== me.z) { me.x = ex; me.z = ez; if (player.car) { me.vx *= -0.4; me.vz *= -0.4; } if (game.time > (game.edgeT || 0)) { game.edgeT = game.time + 8; toast(T(['🗺️ The map stops here. Budget reasons.', '🗺️ Hier houdt de kaart op. Bezuinigingen.'])); } }
 }
 
 function swim() {
   const v = player.car;
   burst(player.x, 0.5, player.z, '#d0f4ff', 40, 14, 0.7); audio.sfx('splash');
   banner(T(UI.splash), '', 2.5); failAll(UI.fWet); boss('water', true); achieve('swim');
-  const x = clamp(player.x, -HALF + 20, HALF - 20);
+  let to = { x: clamp(player.x, -HALF + 20, HALF - 20), z: WATER_Z - 12 };
+  if (inLake(player.x, player.z) || player.z > WATER_Z + 110) { const n = nodeAt(...nearNode(player.x, player.z)); to = { x: n.x + 4, z: n.z + 4 }; }
   if (v) { v.rider = false; player.car = null; removeVehicle(v); }
-  teleport({ x, z: WATER_Z - 12 }, Math.PI);
+  teleport(to, Math.PI);
 }
 
 function nearestVehicle() {
@@ -3220,9 +3632,10 @@ function horn() {
 }
 function unstick() {
   if (player.car) {
-    const v = player.car, i = nearestNode(v.x), j = nearestNode(v.z);
+    const v = player.car, [i, j] = nearNode(v.x, v.z);
     v.x = nodePos(i); v.z = nodePos(j); v.vx = v.vz = v.vy = v.y = 0; syncVehicle(v);
-  } else teleport(POI.hideout);
+  } else if (cityAt(player) === CITIES[0]) teleport(POI.hideout);
+  else { const n = nodeAt(...nearNode(player.x, player.z)); teleport({ x: n.x + 4, z: n.z + 4 }); }
 }
 
 let toyCd = 0;
@@ -3291,7 +3704,7 @@ function updateTraffic(dt) {
     if (gd < 3.5) {
       let opts = neighbors(ai.b[0], ai.b[1]).filter(n => n[0] !== ai.a[0] || n[1] !== ai.a[1]);
       if (ai.flee) { const away = opts.filter(n => dist2D(nodePos(n[0]), nodePos(n[1]), p.x, p.z) > dist2D(v.x, v.z, p.x, p.z) - 10); if (away.length) opts = away; }
-      const next = opts.length ? pick(opts) : ai.a;
+      const next = opts.length ? pick(opts) : neighbors(ai.b[0], ai.b[1])[0] || ai.a;
       ai.a = ai.b; ai.b = next;
     }
     // anything right in front of us?
@@ -3308,7 +3721,7 @@ function updateTraffic(dt) {
     ai.stuck = blocked ? ai.stuck + dt : 0;
     if (ai.stuck > 11) { blocked = false; if (ai.stuck > 13.5) ai.stuck = 0; } // squeeze past jams
     const red = !ai.flee && gd > 4.5 && gd < 10 && lightState(ai.b[0], ai.b[1], ai.a[1] === ai.b[1]) !== 1;
-    const want = blocked || red ? 0 : (ai.flee ? Math.min(v.t.max * 0.95, ai.cruise) : ai.cruise * (gd < 9 ? 0.55 : 1));
+    const want = blocked || red ? 0 : (ai.flee ? Math.min(v.t.max * 0.95, ai.cruise) : ai.cruise * (hasLight(ai.b[0], ai.b[1]) ? gd < 9 ? 0.55 : 1 : gd < 12 && !neighbors(ai.b[0], ai.b[1]).some(n => n[0] - ai.b[0] === ai.b[0] - ai.a[0] && n[1] - ai.b[1] === ai.b[1] - ai.a[1]) ? 0.6 : 1.45));
     const sp = v.speed + clamp(want - v.speed, -25 * dt, 9 * dt);
     const turn = angDiff(Math.atan2(dx, dz), v.h);
     v.h += clamp(turn * 4, -3.2, 3.2) * dt * clamp(sp / 5, 0, 1);
@@ -3320,7 +3733,7 @@ function updateTraffic(dt) {
     syncVehicle(v);
     if (d > 240 && !v.keep) removeVehicle(v);
   }
-  if (vehicles.filter(v => v.ai).length < game.maxTraffic) spawnTraffic(true);
+  if (vehicles.filter(v => v.ai).length < Math.min(game.maxTraffic, 4 + EDGES.reduce((n, e) => n + (dist2D(e.v ? e.fix : e.mid, e.v ? e.mid : e.fix, p.x, p.z) < 225), 0) * 0.9)) spawnTraffic(true);
   vehicleCollisions();
 }
 
@@ -3368,7 +3781,7 @@ function updatePeds(dt) {
     const q = peds[i], d = dist2D(q.x, q.z, p.x, p.z);
     q.mesh.visible = d < game.drawDist * 0.8;
     if (q.temp && d > 90) { scene.remove(q.mesh); peds.splice(i, 1); continue; }
-    if (d > 220) { placePed(q, true); q.fly = q.y = 0; continue; }
+    if (d > 220) { if (Math.random() < 0.1) { placePed(q, true); q.fly = q.y = 0; } continue; }
     if (q.fly > 0) { // tumbling through the air, completely unharmed
       q.fly -= dt; q.vy -= 22 * dt; q.y = Math.max(0, q.y + q.vy * dt); q.x += q.vx * dt; q.z += q.vz * dt;
       if (q.y <= 0) { q.vx *= 0.9; q.vz *= 0.9; q.mesh.rotation.x = -Math.PI / 2; } else q.mesh.rotation.x += dt * 9;
@@ -3417,8 +3830,9 @@ function updatePeds(dt) {
 }
 
 function updateProps(dt) {
-  const v = player.car;
+  const v = player.car, eye = camera.position;
   for (const o of props) {
+    o.m.visible = Math.abs(o.x - eye.x) < 200 && Math.abs(o.z - eye.z) < 200;
     if (!o.hit) {
       if (v && v.y < 1.5 && Math.abs(v.x - o.x) < 4 && Math.abs(v.z - o.z) < 4) {
         const dx = o.x - v.x, dz = o.z - v.z, f = dx * Math.sin(v.h) + dz * Math.cos(v.h), s = dx * Math.cos(v.h) - dz * Math.sin(v.h);
@@ -3552,9 +3966,27 @@ function currentTarget() {
 }
 // Puts a point on the middle of the nearest street and tells which crossings that street piece runs between.
 function roadSnap(q) {
-  const i = nearestNode(q.x), j = nearestNode(q.z), dx = Math.abs(q.x - nodePos(i)), dz = Math.abs(q.z - nodePos(j));
-  if (dx <= dz) { const z = clamp(q.z, -HALF, HALF), k = clamp(Math.floor((z + HALF) / CELL), 0, N - 1); return { x: nodePos(i), z, off: dx, ends: [[i, k], [i, k + 1]] }; }
-  const x = clamp(q.x, -HALF, HALF), k = clamp(Math.floor((x + HALF) / CELL), 0, N - 1); return { x, z: nodePos(j), off: dz, ends: [[k, j], [k + 1, j]] };
+  let best = null, off = 1e9, x = 0, z = 0;
+  for (const e of EDGES) {
+    const u = clamp((e.v ? q.z : q.x) - e.mid, -CELL / 2, CELL / 2) + e.mid, d = e.v ? Math.hypot(q.x - e.fix, q.z - u) : Math.hypot(q.x - u, q.z - e.fix);
+    if (d < off) { off = d; best = e; x = e.v ? e.fix : u; z = e.v ? u : e.fix; }
+  }
+  return { x, z, off, ends: best.ends, v: best.v, city: best.city };
+}
+// Shortest way over the whole map (Dijkstra): metres, plus a bit for every corner. Only needed outside the old city.
+function worldRoute(p, S, E) {
+  const open = [], seen = new Map(), key = (n, d) => nodeKey(n[0], n[1]) * 4 + d, dir = (dx, dz) => dx > 0 ? 0 : dx < 0 ? 1 : dz > 0 ? 2 : 3;
+  const push = (n, d, c, from) => { const k = key(n, d), o = seen.get(k); if (o && o.c <= c) return; const s = { n, d, c, from }; seen.set(k, s); let i = open.length; while (i > 0 && open[i - 1].c < c) i--; open.splice(i, 0, s); };
+  const fx = Math.sin(p.h || 0), fz = Math.cos(p.h || 0);
+  for (const n of S.ends) { const q = nodeAt(...n), dx = q.x - S.x, dz = q.z - S.z, l = Math.hypot(dx, dz); push(n, dir(dx, dz), l + (player.car && l > 0.5 && (dx * fx + dz * fz) / l < -0.5 ? 70 : 0), null); }
+  let best = null, bc = 1e9;
+  while (open.length) {
+    const s = open.pop(); if (s.c >= bc) break; if (seen.get(key(s.n, s.d)) !== s) continue;
+    const a = nodeAt(...s.n);
+    if (E.ends.some(n => n[0] === s.n[0] && n[1] === s.n[1])) { const dx = E.x - a.x, dz = E.z - a.z, l = Math.hypot(dx, dz), d = dir(dx, dz), c = s.c + l + (l < 0.5 || d === s.d ? 0 : (d ^ 1) === s.d ? 70 : 9); if (c < bc) { bc = c; best = s; } }
+    for (const n of a.n) { const b = nodeAt(...n), d = dir(b.x - a.x, b.z - a.z); push(n, d, s.c + CELL + (d === s.d ? 0 : (d ^ 1) === s.d ? 70 : 9), s); }
+  }
+  const r = []; for (let s = best; s; s = s.from) { const q = nodeAt(...s.n); r.unshift({ x: q.x, z: q.z }); } return r;
 }
 // The route follows the middle of the streets, with a right angle at every crossing where you turn.
 function gpsRoute(p, t) {
@@ -3580,8 +4012,10 @@ function gpsRoute(p, t) {
   };
   let best = null, cost = 1e9;
   const consider = list => { const r = tidy(list), c = price(r); if (c < cost - 0.01) { cost = c; best = r; } };
-  if ((Math.abs(S.x - E.x) < 0.1 && S.x === nodePos(nearestNode(S.x))) || (Math.abs(S.z - E.z) < 0.1 && S.z === nodePos(nearestNode(S.z)))) consider([S, E]);
-  for (const a of S.ends) for (const b of E.ends) for (const c of [[a[0], b[1]], [b[0], a[1]]]) consider([S, P(a), P(c), P(b), E]);
+  const town = S.city === 'main' && E.city === 'main';
+  if (S.v === E.v && (S.v ? Math.abs(S.x - E.x) < 0.1 : Math.abs(S.z - E.z) < 0.1) && (town || S.ends + '' === E.ends + '')) consider([S, E]);
+  if (!town) consider([S, ...worldRoute(p, S, E), E]);
+  else for (const a of S.ends) for (const b of E.ends) for (const c of [[a[0], b[1]], [b[0], a[1]]]) consider([S, P(a), P(c), P(b), E]);
   if (S.off > 9) best.unshift({ x: p.x, z: p.z });
   if (E.off > 1.5) best.push({ x: t.x, z: t.z }); // the last steps away from the street
   if (best.length < 2) best.push({ x: t.x, z: t.z });
@@ -3594,6 +4028,12 @@ const navArrow = new THREE.Group(), navTip = new THREE.Group(); let route = null
   navTip.add(new THREE.Mesh(B.geometry(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }))); navArrow.visible = false; scene.add(navArrow);
 }
 let navTurn = null;
+function streetName(a, b) {
+  const h = Math.abs(b.x - a.x) > Math.abs(b.z - a.z), l = dist2D(a.x, a.z, b.x, b.z) || 1, k = Math.min(20, l / 2) / l, q = { x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) }, c = cityAt(q);
+  if (!c) return ROAD_NAMES[areaAt(q.x, q.z)] || ROAD_NAMES.lake;
+  const i = gridNode(h ? a.z : a.x) - (h ? c.j0 : c.i0); if (c.id === 'main') return (h ? STREETS_H : STREETS_V)[clamp(i, 0, N)];
+  const L = TOWN_STREETS[c.id]; return L[(h ? i : i + c.j1 - c.j0 + 1) % L.length];
+}
 function updateNav() {
   const p = pos(), t = currentTarget();
   route = t ? gpsRoute(p, t) : null;
@@ -3602,7 +4042,7 @@ function updateNav() {
   const next = route.slice(1).find(q => dist2D(q.x, q.z, p.x, p.z) > 13) || t;
   navArrow.userData.h = Math.atan2(next.x - p.x, next.z - p.z);
   // turn by turn: which way, how far and into which street?
-  const total = routeLength(route), name = (a, b) => Math.abs(b.x - a.x) > Math.abs(b.z - a.z) ? STREETS_H[nearestNode(a.z)] : STREETS_V[nearestNode(a.x)];
+  const total = routeLength(route), name = streetName;
   const d0 = { x: route[1].x - route[0].x, z: route[1].z - route[0].z }, l0 = Math.hypot(d0.x, d0.z) || 1;
   if (player.car && (d0.x * Math.sin(p.h) + d0.z * Math.cos(p.h)) / l0 < -0.5 && l0 > 8) navTurn = { icon: '↩️', d: 0, text: ['turn around', 'keer om'], total };
   else if (route.length > 3 || (route.length > 2 && dist2D(route[1].x, route[1].z, route[2].x, route[2].z) > 9)) { // the last step to the kerb is not a turn
@@ -3687,6 +4127,8 @@ const WEATHER = {
   fog: { icon: '🌫️', name: ['Fog', 'Mist'], sky: '#c9d3da', light: 0.7, fog: 0.3 },
   snow: { icon: '❄️', name: ['Snow', 'Sneeuw'], sky: '#c5d8ea', light: 0.85, fog: 0.65 }
 };
+// It snows a lot in the mountains and never in the desert.
+const CLIMATE = { peaks: ['snow', 'snow', 'cloudy', 'sunny'], brrgen: ['snow', 'snow', 'cloudy', 'sunny'], desert: ['sunny', 'sunny'], cheesas: ['sunny', 'sunny', 'cloudy'], isle: ['sunny', 'sunny', 'cloudy', 'rain'], bridge: ['sunny', 'cloudy', 'fog'] };
 const RAIN_N = 1400, rainPos = new Float32Array(RAIN_N * 6), flake = new Float32Array(RAIN_N * 3);
 for (let i = 0; i < RAIN_N; i++) flake.set([rand(-40, 40), rand(0, 30), rand(-40, 40)], i * 3);
 const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
@@ -3751,7 +4193,7 @@ function updateSky(dt) {
   game.tod = (game.tod + dt * 24 / 420) % 24; // a full day takes seven minutes
   game.weatherT -= dt;
   if (game.weatherT <= 0) {
-    game.weather = pick(['sunny', 'sunny', 'sunny', 'cloudy', 'rain', 'storm', 'fog', 'snow'].filter(w => w !== game.weather));
+    game.weather = pick((CLIMATE[areaAt(pos().x, pos().z)] || ['sunny', 'sunny', 'sunny', 'cloudy', 'rain', 'storm', 'fog', 'snow']).filter((w, i, l) => w !== game.weather || l.length < 3));
     game.weatherT = rand(55, 100);
     toast(WEATHER[game.weather].icon + ' ' + T(WEATHER[game.weather].name));
     boss(game.weather === 'cloudy' ? 'idle' : game.weather, false, 30);
@@ -3803,35 +4245,46 @@ function updateSky(dt) {
 /* =========================================================================
    22. MINIMAP AND BIG MAP
    ========================================================================= */
-const MAP_PX = 1600, MAP_MIN = -HALF - 30, MAP_SPAN = HALF * 2 + 90;
-const mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = MAP_PX;
-const mx = x => (x + MAP_SPAN / 2) / MAP_SPAN * MAP_PX;
-const mz = z => (z - MAP_MIN) / MAP_SPAN * MAP_PX;
+const MAP_SPAN = 2240, MAP_PX = MAP_SPAN * 2.4, MAP_X = -1040, MAP_Z = -1250, mapTiles = new Map(); // everything, in metres and in map pixels
+const mx = x => (x - MAP_X) / MAP_SPAN * MAP_PX;
+const mz = z => (z - MAP_Z) / MAP_SPAN * MAP_PX;
 // The city seen from above, drawn in metres. The small map uses a ready-made picture of it, the big map paints it live so it stays sharp when you zoom in.
 const mapBits = { grass: [], waves: [] };
-for (let i = 0; i < 700; i++) mapBits.grass.push([rand(-620, 620), rand(-620, WATER_Z - 4), rand(1, 7), i % 3]);
-for (let i = 0; i < 260; i++) mapBits.waves.push([rand(-620, 620), WATER_Z + rand(5, 300)]);
-const MAP_COL = { harbor: '#cbbfa9', park: '#4fc25f', mall: '#c9ccd3', downtown: '#c3d3e2', fun: '#f3c590', industry: '#c4b8cf', market: '#eec09c', suburb: '#b5e27c' };
+const MAP_TINT = { forest: ['#5fae4e', '#6dbd5a', '#539f45'], peaks: ['#e6eef9', '#ffffff', '#d7e3f2'], brrgen: ['#e6eef9', '#ffffff', '#d7e3f2'], desert: ['#e3b46c', '#f0c98a', '#d9a65c'], cheesas: ['#e3b46c', '#f0c98a', '#d9a65c'] };
+for (let i = 0; i < 2600; i++) { const x = rand(-1200, 1350), z = rand(-1400, WATER_Z - 8); mapBits.grass.push([x, z, rand(1, 9), (MAP_TINT[areaAt(x, z)] || ['#73c05f', '#88d474', '#6ab757'])[i % 3]]); }
+for (let i = 0; i < 900; i++) { const x = rand(-1200, 1350), z = WATER_Z + rand(5, 780); if (!onIsle(x, z, 1.3)) mapBits.waves.push([x, z]); }
+for (let i = 0; i < 40; i++) { const x = LAKE.x + rand(-80, 80), z = rand(-74, 74); if (inLake(x, z, -8)) mapBits.waves.push([x, z]); }
+const MAP_COL = { cheesas: '#f0cf95', brrgen: '#f4f8fd', isle: '#f7e6b5', harbor: '#cbbfa9', park: '#4fc25f', mall: '#c9ccd3', downtown: '#c3d3e2', fun: '#f3c590', industry: '#c4b8cf', market: '#eec09c', suburb: '#b5e27c' };
 function paintCity(g, zoom, v) {
   const fine = zoom > 2.1, box = (x, z, w, d, c) => { g.fillStyle = c; g.fillRect(x - w / 2, z - d / 2, w, d); }, dot = (x, z, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, z, r, 0, 7); g.fill(); };
   const see = (x, z, r) => x + r > v.x0 && x - r < v.x1 && z + r > v.z0 && z - r < v.z1;
   const line = (x0, z0, x1, z1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, z0); g.lineTo(x1, z1); g.stroke(); };
-  g.lineCap = 'butt'; box(0, 0, 2400, 2400, '#7cc968'); box(0, WATER_Z + 600, 2400, 1200, '#2aa5d8'); box(0, WATER_Z + 2, 2400, 4, '#59c3e8');
-  for (const [x, z, r, k] of mapBits.grass) if (see(x, z, r)) dot(x, z, r, ['#73c05f', '#88d474', '#6ab757'][k]);
-  for (const [x, z] of mapBits.waves) if (see(x, z, 5)) { g.strokeStyle = '#8bd9f2'; g.lineWidth = 0.7; g.beginPath(); g.arc(x - 2, z, 2.2, 3.5, 5.9); g.arc(x + 2, z, 2.2, 3.5, 5.9); g.stroke(); }
+  const poly = (c, ...l) => { g.fillStyle = c; g.beginPath(); l.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); g.fill(); }, far = zoom < 0.9, isle = (k, c) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i / 48 * 6.2832, p = Math.cos(a), q = Math.sin(a); g.lineTo(ISLE.x + Math.sign(p) * Math.sqrt(Math.abs(p)) * (ISLE.rx + k), ISLE.z + Math.sign(q) * Math.sqrt(Math.abs(q)) * (ISLE.rz + k)); } g.fill(); };
+  const oval = (k, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(LAKE.x, LAKE.z, LAKE.rx + k, LAKE.rz + k, 0, 0, 7); g.fill(); };
+  g.lineCap = 'butt'; box(0, 0, 16000, 16000, '#7cc968');
+  poly('#e9bd79', [294, -294], [8000, -8000], [8000, WATER_Z], [294, WATER_Z]); poly('#5aa84a', [-294, -294], [294, -294], [530, -530], [-530, -530]); poly('#eef4fc', [-530, -530], [530, -530], [8000, -8000], [-8000, -8000]);
+  for (const [x, z, r, c] of mapBits.grass) if (see(x, z, r) && (!far || r > 4)) dot(x, z, r, c);
+  box(0, WATER_Z + 4000, 16000, 8000, '#2aa5d8'); box(0, WATER_Z + 2, 16000, 4, '#59c3e8'); isle(16, '#7fdcec'); isle(0, '#f3dda2');
+  oval(5, '#8fd0a8'); oval(0, '#2aa5d8'); box(-544, 30, 34, 6.4, '#a0764a'); dot(-768, 0, 13, '#4dabf7'); box(-783, 0, 6, 13, '#dff5ff'); dot(566, -62, 11, '#38bdf8');
+  for (const h of hillSpots) if (see(h.x, h.z, h.r)) { dot(h.x + h.r * 0.12, h.z + h.r * 0.14, h.r, 'rgba(30,20,60,.22)'); dot(h.x, h.z, h.r, h.c); dot(h.x - h.r * 0.12, h.z - h.r * 0.12, h.r * 0.72, 'rgba(255,255,255,.14)'); if (h.cap) dot(h.x - h.r * 0.05, h.z - h.r * 0.05, h.r * 0.38, h.cap); }
+  if (!far) for (const [x, z] of mapBits.waves) if (see(x, z, 5)) { g.strokeStyle = '#8bd9f2'; g.lineWidth = 0.7; g.beginPath(); g.arc(x - 2, z, 2.2, 3.5, 5.9); g.arc(x + 2, z, 2.2, 3.5, 5.9); g.stroke(); }
   // outside the city: tulip fields, windmills and cows
   for (const [x, z, t] of [[-HALF - 22, -60, 0], [-HALF - 22, 160, 0], [HALF + 22, 20, 0], [-120, -HALF - 22, 1], [180, -HALF - 22, 1]]) for (let r = -2; r <= 2; r++) { box(x + (t ? 0 : r * 2), z + (t ? r * 2 : 0), t ? 28 : 1.9, t ? 1.9 : 28, ['#e03131', '#ffd43b', '#e64980', '#ff922b', '#da77f2'][r + 2]); }
   for (const [x, z] of [[-HALF - 30, -130], [-HALF - 34, 70], [60, -HALF - 30], [HALF + 30, -90], [HALF + 32, 130]]) { dot(x, z, 4.6, '#c9b18a'); dot(x, z, 3, '#8d5524'); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; line(x, z, x + Math.cos(a) * 10, z + Math.sin(a) * 10, 1.4, '#f8f9fa'); } }
   // streets
   box(0, (WATER_Z - HALF - 8) / 2, HALF * 2 + 18, WATER_Z + HALF + 10, '#e9ecef'); box(0, (WATER_Z - HALF - 7) / 2, HALF * 2 + 14, WATER_Z + HALF + 7, '#5b6372');
-  for (let i = 0; i <= N; i++) for (let j = 0; j < N; j++) {
-    const a = nodePos(i), m = blockCenter(j);
-    if (see(a, m, 30)) for (let k = -2; k <= 2; k++) box(a, m + k * 7.4, 0.5, 3.4, '#ffe066'); if (see(m, a, 30)) for (let k = -2; k <= 2; k++) box(m + k * 7.4, a, 3.4, 0.5, '#ffe066');
-    for (const s of [-1, 1]) for (let k = -5; k <= 5; k += 2) { if (see(a, m, 30)) box(a + k, m + s * 19, 1, 3, '#f1f3f5'); if (see(m, a, 30)) box(m + s * 19, a + k, 3, 1, '#f1f3f5'); }
-    if (fine) for (const s of [-1, 1]) { if (see(a, m, 30)) box(a - s * 3.4, m + s * 16.4, 6, 0.4, '#f1f3f5'); if (see(m, a, 30)) box(m + s * 16.4, a + s * 3.4, 0.4, 6, '#f1f3f5'); for (let k = -2; k <= 2; k++) { if (see(a, m, 30)) box(a + s * 5.9, m + k * 6, 2, 0.15, '#c8ccd4'); if (see(m, a, 30)) box(m + k * 6, a + s * 5.9, 0.15, 2, '#c8ccd4'); } }
+  for (const [grow, c] of [[18, '#e9ecef'], [14, '#5b6372']]) {
+    for (const [, i0, j0, i1, j1] of HIGHWAYS) box((nodePos(i0) + nodePos(i1)) / 2, (nodePos(j0) + nodePos(j1)) / 2, (i1 - i0) * CELL + grow, (j1 - j0) * CELL + grow, c);
+    for (const t of CITIES.slice(1)) box((nodePos(t.i0) + nodePos(t.i1)) / 2, (nodePos(t.j0) + nodePos(t.j1)) / 2, (t.i1 - t.i0) * CELL + grow, (t.j1 - t.j0) * CELL + grow, c);
   }
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
-    const x = blockCenter(i), z = blockCenter(j), d = districtOf(i, j); if (!see(x, z, 22)) continue;
+  if (!far) for (const e of EDGES) {
+    const m = e.mid, put = (u, side, l, w, c) => e.v ? box(e.fix + side, m + u, w, l, c) : box(m + u, e.fix + side, l, w, c); if (!see(e.v ? e.fix : m, e.v ? m : e.fix, 32)) continue;
+    for (let k = -2; k <= 2; k++) put(k * 7.4, 0, 3.4, 0.5, '#ffe066'); if (!e.city) continue;
+    for (const s of [-1, 1]) for (let k = -5; k <= 5; k += 2) put(s * 19, k, 3, 1, '#f1f3f5');
+    if (fine) for (const s of [-1, 1]) { put(s * 16.4, s * (e.v ? -3.4 : 3.4), 0.4, 6, '#f1f3f5'); for (let k = -2; k <= 2; k++) put(k * 6, s * 5.9, 0.15, 2, '#c8ccd4'); }
+  }
+  for (const { i, j, city, x, z } of BLOCKS) {
+    const d = city === 'main' ? districtOf(i, j) : city; if (!see(x, z, 22)) continue;
     box(x, z, 42.6, 42.6, '#a9a393'); box(x, z, 42, 42, '#e6e0d0'); if (fine) for (let k = -6; k <= 6; k++) for (const s of [-1, 1]) { box(x + k * 3.2, z + s * 19.5, 0.12, 3, '#c9c2b0'); box(x + s * 19.5, z + k * 3.2, 3, 0.12, '#c9c2b0'); }
     box(x, z, 36, 36, MAP_COL[d]);
     if (d === 'park') { for (const s of [-1, 1]) { box(x + s * 13, z, 10, 2.4, '#e3d5b8'); box(x, z + s * 13, 2.4, 10, '#e3d5b8'); } dot(x, z, 8.5, '#e3d5b8'); dot(x, z, 6.4, '#adb5bd'); dot(x, z, 6, '#4dabf7'); dot(x, z, 1.3, '#d0f4ff'); for (let k = 0; k < 4; k++) { const a = k * 1.571 + 0.785; box(x + Math.cos(a) * 9.6, z + Math.sin(a) * 9.6, 1.8, 1.2, '#a0522d'); } }
@@ -3840,9 +4293,13 @@ function paintCity(g, zoom, v) {
   }
   for (const t of trampolines) if (see(t.x, t.z, 3)) { dot(t.x, t.z, 2.3, '#4dabf7'); dot(t.x, t.z, 1.8, '#1b1b2a'); }
   // shadows first, then every building with its own roof
-  for (const c of colliders) if (c.h > 2.5 && Math.abs(c.x0) < 320 && c.x1 - c.x0 < 100 && see(c.x0, c.z0, 40)) { const e = Math.min(5, c.h * 0.16); g.fillStyle = 'rgba(30,20,60,.28)'; g.beginPath(); g.moveTo(c.x0, c.z1); g.lineTo(c.x0 + e, c.z1 + e); g.lineTo(c.x1 + e, c.z1 + e); g.lineTo(c.x1 + e, c.z0 + e); g.lineTo(c.x1, c.z0); g.fill(); }
+  if (!far) for (const c of colliders) if (c.h > 2.5 && c.kind !== 'hill' && c.x1 - c.x0 < 100 && see(c.x0, c.z0, 40)) { const e = Math.min(5, c.h * 0.16); g.fillStyle = 'rgba(30,20,60,.28)'; g.beginPath(); g.moveTo(c.x0, c.z1); g.lineTo(c.x0 + e, c.z1 + e); g.lineTo(c.x1 + e, c.z1 + e); g.lineTo(c.x1 + e, c.z0 + e); g.lineTo(c.x1, c.z0); g.fill(); }
   for (const c of colliders) {
-    const w = c.w, d = c.d, x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2; if (w > 100 || !see(x, z, 20)) continue;
+    const w = c.w, d = c.d, x = (c.x0 + c.x1) / 2, z = (c.z0 + c.z1) / 2; if (w > 100 || c.kind === 'hill' || !see(x, z, d > 100 ? 140 : 20) || (far && c.h <= 2.5 && c.kind !== 'plant')) continue;
+    if (c.kind === 'plant') { const r = w > 2 ? 6 : 2; if (far) { box(x, z, r * 1.7, r * 1.7, c.color); continue; } dot(x + 0.7, z + 0.7, r, 'rgba(30,20,60,.25)'); dot(x, z, r, c.color); dot(x - r * 0.2, z - r * 0.2, r * 0.6, 'rgba(255,255,255,.28)'); continue; }
+    if (c.kind === 'round') { dot(x, z, w / 2, c.color); dot(x, z, w * 0.36, 'rgba(255,255,255,.35)'); dot(x, z, w * 0.14, '#495057'); continue; }
+    if (c.kind === 'rail') { box(x, z, w, d, '#e8590c'); continue; }
+    if (far && c.kind) { box(x, z, w, d, c.color); continue; }
     if (c.kind === 'house') { // two roof halves, one in the sun
       box(x, z, w + 1.2, d + 1.2, c.color); g.fillStyle = 'rgba(255,255,255,.22)'; if (c.turned) g.fillRect(c.x0 - 0.6, c.z0 - 0.6, w / 2 + 0.6, d + 1.2); else g.fillRect(c.x0 - 0.6, c.z0 - 0.6, w + 1.2, d / 2 + 0.6);
       if (fine) { g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 0.12; g.beginPath(); for (let k = 1; k < 8; k++) { const t = k / 8; if (c.turned) { g.moveTo(c.x0 + w * t, c.z0 - 0.6); g.lineTo(c.x0 + w * t, c.z1 + 0.6); } else { g.moveTo(c.x0 - 0.6, c.z0 + d * t); g.lineTo(c.x1 + 0.6, c.z0 + d * t); } } g.stroke(); }
@@ -3875,9 +4332,10 @@ function paintCity(g, zoom, v) {
   dot(-110, WATER_Z + 50, 5, '#ffd43b'); dot(-110, WATER_Z + 54, 2.6, '#ffe066');
   for (const r of ramps) { const a = Math.abs(Math.sin(r.dir)) > 0.5; box(r.x, r.z, a ? r.len : r.w, a ? r.w : r.len, '#ff922b'); g.save(); g.translate(r.x, r.z); g.rotate(-r.dir); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(0, 3); g.lineTo(2, -1); g.lineTo(-2, -1); g.fill(); g.restore(); }
 }
-function buildMapImage() {
-  const g = mapBase.getContext('2d'), s = MAP_PX / MAP_SPAN; g.save(); g.scale(s, s); g.translate(MAP_SPAN / 2, -MAP_MIN);
-  paintCity(g, 2.5, { x0: -400, x1: 400, z0: -400, z1: 400 }); g.restore();
+function mapTile(i, j) { // the small map is made of ready-made pictures of 200 x 200 metres, painted when you get near them
+  const k = i + ',' + j; let t = mapTiles.get(k); if (t) { mapTiles.delete(k); mapTiles.set(k, t); return t; }
+  t = document.createElement('canvas'); t.width = t.height = 480; const g = t.getContext('2d'), x0 = MAP_X + i * 200, z0 = MAP_Z + j * 200; g.scale(2.4, 2.4); g.translate(-x0, -z0);
+  paintCity(g, 2.5, { x0, x1: x0 + 200, z0, z1: z0 + 200 }); mapTiles.set(k, t); if (mapTiles.size > 18) mapTiles.delete(mapTiles.keys().next().value); return t;
 }
 // Cars, people and traffic lights, only when you are zoomed in far enough to see them.
 function paintTraffic(g, zoom, see) {
@@ -3916,11 +4374,13 @@ function drawIcons(g, scale, clampTo) {
     if (clampTo && keep) { const dx = x - clampTo.x, dy = y - clampTo.y, d = Math.hypot(dx, dy); if (d > clampTo.r) { x = clampTo.x + dx / d * clampTo.r; y = clampTo.y + dy / d * clampTo.r; } }
     g.fillStyle = color; g.strokeStyle = '#111'; g.lineWidth = 2 / scale; g.beginPath(); g.arc(x, y, r / scale, 0, 7); g.fill(); g.stroke();
   };
+  if (!clampTo && mapView.zoom < 0.6) { /* too far away for little icons */ } else {
   for (const k of KIOSKS) icon(POI[k.id], k.icon, 20);
   icon(POI.shop, '🛍️'); icon(POI.spray, '🎨'); icon(POI.spray2, '🎨'); icon(POI.police, '🚓', 18);
   for (const h of hideSpots) icon(h, '🌳', 16);
   for (const d of duckMeshes) if (!clampTo) icon(d.m.position, '🦆', 16);
   else if (dist2D(d.m.position.x, d.m.position.z, pos().x, pos().z) < 60) icon(d.m.position, '🦆', 16);
+  }
   for (const v of vehicles) if (v.cop) dot(v, Math.floor(game.time * 4) % 2 ? '#3b82f6' : '#ef4444', 7);
   if (heli.on) { g.fillStyle = 'rgba(255,246,150,.45)'; g.beginPath(); g.arc(mx(heli.x), mz(heli.z), SPOT_R * MAP_PX / MAP_SPAN, 0, 7); g.fill(); }
   { const m = offerStory(); if (m) dot(POI[m.who], '#cc5de8', 9, true); }
@@ -3937,12 +4397,13 @@ function drawArrow(g, x, y, h, size) {
   g.restore();
 }
 function drawMinimap() {
-  const c = $('minimap'), g = c.getContext('2d'), p = pos(), zoom = 1700 / MAP_PX, R = c.width / 2;
+  const c = $('minimap'), g = c.getContext('2d'), p = pos(), zoom = 1.09, R = c.width / 2;
   g.save(); g.clearRect(0, 0, c.width, c.height);
   g.beginPath(); g.arc(R, R, R, 0, 7); g.clip();
   g.fillStyle = '#6fbf5a'; g.fillRect(0, 0, c.width, c.height);
   g.translate(R, R); g.scale(zoom, zoom); g.translate(-mx(p.x), -mz(p.z));
-  g.drawImage(mapBase, 0, 0); drawRoute(g);
+  { const r = R / zoom / 2.4, i0 = Math.floor((p.x - r - MAP_X) / 200), i1 = Math.floor((p.x + r - MAP_X) / 200), j0 = Math.floor((p.z - r - MAP_Z) / 200), j1 = Math.floor((p.z + r - MAP_Z) / 200); for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) g.drawImage(mapTile(i, j), i * 480, j * 480, 481, 481); }
+  drawRoute(g);
   drawIcons(g, zoom, { x: mx(p.x), y: mz(p.z), r: (R - 16) / zoom });
   g.restore();
   drawArrow(g, R, R, p.h, 15);
@@ -3951,9 +4412,10 @@ function drawMinimap() {
 }
 /* The big map: fills the screen, drag to move, pinch or scroll to zoom, tap to set a pin. */
 const mapView = { x: 0, z: 0, zoom: 1.6, ptr: new Map(), moved: 0, legend: false };
-const mapPlaces = () => [{ icon: '🛍️', name: UI.mallName, p: POI.shop }, ...KIOSKS.map(k => ({ icon: k.icon, name: k.name, p: POI[k.id] })), { icon: '🎨', name: UI.pSprayName, p: POI.spray }, { icon: '🎨', name: UI.pSprayName, p: POI.spray2 }];
+const mapAreas = () => Object.entries(AREA_POINT).map(([id, [x, z]]) => ({ icon: AREA_ICON[id], name: DISTRICT_NAMES[id], p: { x, z }, area: true, id }));
+const mapPlaces = () => [...mapAreas(), { icon: '🛍️', name: UI.mallName, p: POI.shop }, ...KIOSKS.map(k => ({ icon: k.icon, name: k.name, p: POI[k.id] })), { icon: '🎨', name: UI.pSprayName, p: POI.spray }, { icon: '🎨', name: UI.pSprayName, p: POI.spray2 }];
 function setPin(x, z, name) { const w = game.waypoint; game.waypoint = w && dist2D(w.x, w.z, x, z) < 5 ? null : { x, z, name }; audio.sfx('coin'); drawBigMap(); }
-function mapFit() { const c = $('bigCanvas'); return Math.min(c.clientWidth / 620, c.clientHeight / 640) || 1; }
+function mapFit() { const c = $('bigCanvas'); return Math.min(c.clientWidth / 2180, c.clientHeight / 2200) || 0.3; }
 function mapZoom(f, px, py) { // keep the point under your finger in place
   const c = $('bigCanvas'), v = mapView, old = v.zoom, dx = (px ?? c.clientWidth / 2) - c.clientWidth / 2, dy = (py ?? c.clientHeight / 2) - c.clientHeight / 2;
   v.zoom = clamp(old * f, mapFit(), 14); v.x += dx / old - dx / v.zoom; v.z += dy / old - dy / v.zoom; drawBigMap();
@@ -3962,29 +4424,33 @@ function drawBigMap() {
   const c = $('bigCanvas'), W = c.clientWidth, H = c.clientHeight, v = mapView; if (!W || !H) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(W * dpr), h = Math.round(H * dpr); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   v.zoom = clamp(v.zoom, mapFit(), 14); const hw = W / 2 / v.zoom, hh = H / 2 / v.zoom, lim = (q, half, a, b) => half * 2 > b - a ? (a + b) / 2 : clamp(q, a + half, b - half);
-  v.x = lim(v.x, hw, -340, 340); v.z = lim(v.z, hh, -325, 385);
+  v.x = lim(v.x, hw, WORLD.x0 - 30, WORLD.x1 + 30); v.z = lim(v.z, hh, WORLD.z0 - 10, WORLD.z1);
   const g = c.getContext('2d'), s = MAP_PX / MAP_SPAN, z = v.zoom, u = s / z, area = { x0: v.x - hw, x1: v.x + hw, z0: v.z - hh, z1: v.z + hh };
   const see = (x, y, r) => x + r > area.x0 && x - r < area.x1 && y + r > area.z0 && y - r < area.z1;
   g.setTransform(z * dpr, 0, 0, z * dpr, w / 2 - v.x * z * dpr, h / 2 - v.z * z * dpr); paintCity(g, z, area);
   // from here on in map pixels, so the route and the icons can be shared with the small map
   g.setTransform(dpr / u, 0, 0, dpr / u, w / 2 - mx(v.x) * dpr / u, h / 2 - mz(v.z) * dpr / u); updateNav(); drawRoute(g);
-  g.save(); g.scale(s, s); g.translate(MAP_SPAN / 2, -MAP_MIN); paintTraffic(g, z, see); g.restore();
+  g.save(); g.scale(s, s); g.translate(-MAP_X, -MAP_Z); if (z > 0.9) paintTraffic(g, z, see); g.restore();
   const label = (text, x, y, size, color, turn = 0) => { g.save(); g.translate(mx(x), mz(y)); g.rotate(turn); g.font = `bold ${size * u}px Trebuchet MS`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * u * 0.28; g.strokeStyle = 'rgba(27,16,53,.85)'; g.strokeText(text, 0, 0); g.fillStyle = color; g.fillText(text, 0, 0); g.restore(); };
   const size = clamp(z * 6, 7, 19);
-  for (let i = 0; i <= N; i++) for (let b = 0; b < N; b++) { // street names: one per street, more of them when you zoom in
+  if (z > 0.95) for (const e of EDGES) if (e.city !== 'main') { const [i, j] = e.ends[0], x = e.v ? e.fix : e.mid, y = e.v ? e.mid : e.fix; if ((i + j * 2 + 60) % (z > 2.4 ? 2 : 4) === (e.v ? 0 : 1) && see(x, y, 30)) label(T(streetName(nodeAt(...e.ends[0]), nodeAt(...e.ends[1]))), x, y, size, '#fff', e.v ? -Math.PI / 2 : 0); }
+  if (z > 0.95) for (let i = 0; i <= N; i++) for (let b = 0; b < N; b++) { // street names: one per street, more of them when you zoom in
     const on = z > 2.4 ? (b + i) % 2 === 0 : z > 1.2 ? (b + i * 2) % 5 === 1 : b === (i % 2 ? 2 : 7), q = blockCenter(b), r = nodePos(i); if (!on) continue;
     if (see(q, r, 25)) label(T(STREETS_H[i]), q, r, size, '#fff'); if (see(r, q, 25)) label(T(STREETS_V[i]), r, q, size, '#fff', -Math.PI / 2);
   }
   if (z > 4) for (const [x, , y, , , i] of signQuads) if (see(x, y, 5)) label(T(SHOP_SIGNS[i]), x, y, clamp(z * 1.5, 8, 14), '#ffec99');
+  if (z > 0.6) for (const l of LANDMARKS) if (see(l.x, l.z, 20)) { g.font = `${clamp(16 * z + 8, 14, 30) * u}px sans-serif`; g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.icon, mx(l.x), mz(l.z)); if (z > 1.8) label(T(l.name), l.x, l.z + 19 / z, 12, '#ffe8a3'); }
   drawIcons(g, 1 / u, null);
-  if (z > 1.5) for (const p of mapPlaces()) if (see(p.p.x, p.p.z, 20)) label(T(p.name), p.p.x, p.p.z + 17 / z, 12, '#7dffb0');
+  if (z > 1.5) for (const p of mapPlaces()) if (!p.area && see(p.p.x, p.p.z, 20)) label(T(p.name), p.p.x, p.p.z + 17 / z, 12, '#7dffb0');
   drawArrow(g, mx(pos().x), mz(pos().z), pos().h, 14 * u);
-  if (z < 3) { const names = { downtown: [4.5, 2.6], park: [2, 4.8], mall: [8, 1.4], harbor: [5, 9.2], fun: [8.5, 4.1], industry: [8.5, 6.5], market: [1.5, 7.2], suburb: [3.5, 0.6] }; for (const k in names) label(T(DISTRICT_NAMES[k]), -HALF + names[k][0] * CELL, -HALF + names[k][1] * CELL, clamp(13 * z, 11, 24), '#ffe14d'); }
+  if (z < 2) for (const p of mapAreas()) { const [lx, lz] = AREA_LABEL[p.id]; if (see(lx, lz, 60)) label(p.icon + ' ' + T(p.name), lx, lz, clamp(9 + z * 12, 10, 26), '#ffe14d'); }
+  if (z < 0.8) label('🏙️ Small-Time City', 0, 200, clamp(9 + z * 12, 10, 26), '#ffe14d');
+  else if (z < 3) { const names = { downtown: [4.5, 2.6], park: [2, 4.8], mall: [8, 1.4], harbor: [5, 9.2], fun: [8.5, 4.1], industry: [8.5, 6.5], market: [1.5, 7.2], suburb: [3.5, 0.6] }; for (const k in names) label(T(DISTRICT_NAMES[k]), -HALF + names[k][0] * CELL, -HALF + names[k][1] * CELL, clamp(13 * z, 11, 24), '#ffe14d'); }
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
 function renderMapBar() {
   const b = $('mapBar'); b.innerHTML = '';
-  for (const p of mapPlaces()) b.appendChild(button(`${p.icon} ${T(p.name)}`, () => { mapView.x = p.p.x; mapView.z = p.p.z; mapView.zoom = Math.max(mapView.zoom, 2.6); game.waypoint = null; setPin(p.p.x, p.p.z, p.name); }));
+  for (const p of mapPlaces()) b.appendChild(button(`${p.icon} ${T(p.name)}`, () => { mapView.x = p.p.x; mapView.z = p.p.z; mapView.zoom = p.area ? 1 : Math.max(mapView.zoom, 2.6); game.waypoint = null; setPin(p.p.x, p.p.z, p.name); }));
 }
 {
   const c = $('bigCanvas'), v = mapView, at_ = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -3997,9 +4463,9 @@ function renderMapBar() {
   });
   c.addEventListener('pointerup', e => {
     const a = at_(e); if (!v.ptr.delete(e.pointerId) || v.moved > 8 || v.ptr.size) return;
-    const x = v.x + (a.x - c.clientWidth / 2) / v.zoom, z = v.z + (a.y - c.clientHeight / 2) / v.zoom, hit = mapPlaces().find(p => dist2D(p.p.x, p.p.z, x, z) * v.zoom < 20);
+    const x = v.x + (a.x - c.clientWidth / 2) / v.zoom, z = v.z + (a.y - c.clientHeight / 2) / v.zoom, hit = [...mapPlaces(), ...LANDMARKS].find(p => dist2D(p.p.x, p.p.z, x, z) * v.zoom < 20);
     const w = game.waypoint; if (w && dist2D(w.x, w.z, x, z) * v.zoom < 20) { game.waypoint = null; drawBigMap(); return; }
-    if (hit) setPin(hit.p.x, hit.p.z, hit.name); else { const r = roadSnap({ x, z }); setPin(r.x, r.z, UI.yourSpot); } // a pin always lands on a street, so you can get there
+    if (hit && (hit.area || !hit.id)) setPin(hit.p.x, hit.p.z, hit.name); else if (hit) { const r = roadSnap(hit.p); setPin(r.x, r.z, hit.name); } else { const r = roadSnap({ x, z }); setPin(r.x, r.z, UI.yourSpot); } // a pin always lands on a street, so you can get there
   });
   c.addEventListener('pointercancel', e => v.ptr.delete(e.pointerId));
   c.addEventListener('wheel', e => { e.preventDefault(); const a = at_(e); mapZoom(Math.exp(-e.deltaY * 0.0015), a.x, a.y); }, { passive: false });
@@ -4140,9 +4606,9 @@ function renderMenu() {
     sel.addEventListener('change', () => { settings.quality = sel.value; store.set('quality', sel.value); applyQuality(); });
     q.appendChild(sel); P.appendChild(q);
     const r = el('p', '', `<b>${T(UI.radio)}:</b> `), rs = el('select');
-    audio.stations.forEach((s, i) => { const o = el('option', '', T(s.name)); o.value = i; rs.appendChild(o); });
-    rs.value = settings.station;
-    rs.addEventListener('change', () => { settings.station = +rs.value; store.set('station', settings.station); });
+    [{ name: ['🌍 Fits the place you are in', '🌍 Past bij de plek waar je bent'] }, ...SONGS].forEach((s, i) => { const o = el('option', '', T(s.name)); o.value = i - 1; rs.appendChild(o); });
+    rs.value = settings.radio;
+    rs.addEventListener('change', () => { settings.radio = +rs.value; store.set('radio', settings.radio); });
     r.appendChild(rs); P.appendChild(r);
     P.appendChild(button(T(UI.toTitle), () => { if (player.car) exitVehicle(); clearWanted(); failAll(UI.fCancel); teleport(POI.hideout); closeScreens(); }, 'btn alt'));
     P.appendChild(button(T(resetArmed ? UI.sure : UI.reset), () => {
@@ -4376,6 +4842,12 @@ function ambientComments(dt) {
     if (game.district && !game.mission && bannerT <= 0) banner('', T(DISTRICT_NAMES[d]), 2);
     game.district = d;
     if (SAY[d]) boss(d, false, 90);
+    const a = areaAt(pos().x, pos().z);
+    if (a) { // every new place gives points, and every area has its own weather
+      if (!save.places[a]) { save.places[a] = 1; persist(); addScore(150, ['New place: ' + DISTRICT_NAMES[a][0], 'Nieuwe plek: ' + DISTRICT_NAMES[a][1]]); if (Object.keys(AREA_ICON).every(k => save.places[k])) achieve('explorer'); }
+      const c = CLIMATE[a]; if (c && !c.includes(game.weather)) { game.weather = c[0]; game.weatherT = rand(60, 100); }
+    } else if (game.weather === 'snow' && game.wasCold) game.weatherT = Math.min(game.weatherT, 6);
+    game.wasCold = a === 'peaks' || a === 'brrgen' || (game.wasCold && a === 'forest');
   }
 }
 
@@ -4389,7 +4861,7 @@ function loop(now) {
   skyDome.position.copy(camera.position);
   updateExtras(game.paused && game.started ? 0 : dt);
   renderer.render(scene, camera);
-  if (!$('bigmap').classList.contains('hidden') && (mapT -= real) <= 0) { mapT = 0.08; drawBigMap(); } // the arrows on the map keep moving
+  if (!$('bigmap').classList.contains('hidden') && (mapT -= real) <= 0) { const t0 = performance.now(); drawBigMap(); mapT = clamp((performance.now() - t0) / 250, 0.08, 0.5); } // slow device: fewer pictures // the arrows on the map keep moving
 }
 function step(dt) {
   if (scene_.lines) updateCutscene(dt);
@@ -4405,7 +4877,7 @@ function step(dt) {
     updateShots(dt);
     updateEffects(dt);
     updateBirds(dt);
-    updateNeon(); updateKeepers();
+    updateNeon(); updateKeepers(); updateWorld(dt);
     updateJobs(dt); updateDamage(dt);
     updateSky(dt);
     updateCamera(dt);
@@ -4420,14 +4892,14 @@ function step(dt) {
     if (n) { storyMarker.position.set(POI[n.who].x, 0, POI[n.who].z); storyMarker.userData.arrow.position.y = 7 + Math.sin(game.time * 4); storyMarker.userData.arrow.rotation.y += dt * 2; }
     hudT -= dt; if (hudT <= 0) {
       hudT = 0.1; updateNav(); updateHud(); drawMinimap(); updateTrafficLights();
-      for (const b of blocks) b.m1.visible = b.m2.visible = dist2D(b.x, b.z, camera.position.x, camera.position.z) < game.drawDist + 45;
+      cullBlocks();
     }
   } else if (!game.started) {
     // fly over the city behind the title screen
     game.time += dt;
     const a = game.time * 0.06;
     camera.position.set(Math.sin(a) * 170, 62, Math.cos(a) * 170); camera.lookAt(0, 12, 0);
-    updateSky(dt); updateTrafficLights(); updateTraffic(dt); updateBirds(dt);
+    updateSky(dt); updateTrafficLights(); updateTraffic(dt); updateBirds(dt); cullBlocks();
     for (const s of spinners) s.o.rotation[s.axis] += s.speed * dt;
   }
   updateSound();
@@ -4455,7 +4927,6 @@ buildKeepers();
 dressPet();
 buildHeli();
 buildBirds();
-buildMapImage();
 dressPlayer();
 player.mesh.position.set(player.x, 0, player.z);
 const storyMarker = makeMarker('#cc5de8', 3), pin = makeMarker('#4dd0ff', 4); pin.visible = false;
@@ -4475,13 +4946,16 @@ for (let n = 0, tries = 0; n < 30 && tries < 300; tries++) {
   if (Object.values(POI).some(q => dist2D(q.x, q.z, x, z) < 15) || vehicles.some(v => dist2D(v.x, v.z, x, z) < 6) || ramps.some(r => dist2D(r.x, r.z, x, z) < 12)) continue;
   makeVehicle(pick(['compact', 'sedan', 'sedan', 'sport', 'compact', 'scooter', 'bike', 'taxi', 'clown']), x, z, vert ? (s < 0 ? 0 : Math.PI) : (s > 0 ? Math.PI / 2 : -Math.PI / 2)); n++;
 }
+// some parked rides in the other cities and at the sights
+for (const b of BLOCKS) if (b.city !== 'main' && (b.i + b.j) % 2 === 0) { const s = b.i % 2 ? 1 : -1; if (!Object.values(POI).some(q => dist2D(q.x, q.z, b.x + 9, b.z + s * 21.9) < 13)) makeVehicle(pick(b.city === 'brrgen' ? ['compact', 'sedan', 'truck'] : b.city === 'isle' ? ['scooter', 'bike', 'skate', 'compact'] : ['sport', 'taxi', 'clown', 'sport']), b.x + 9, b.z + s * 21.9, s < 0 ? -Math.PI / 2 : Math.PI / 2); }
+for (const [t, x, z] of [['tractor', -424, 22], ['truck', 52, -348], ['sport', 362, -14], ['scooter', -488, 36], ['compact', 150, 700]]) makeVehicle(t, x, z, 1);
 for (let i = 0; i < game.maxTraffic; i++) spawnTraffic(false);
 for (let i = 0; i < 90; i++) spawnPed();
 applyMobile();
 applyLanguage();
 requestAnimationFrame(loop);
 // small hook for testing from the browser console
-window.stc = { THREE, drawBigMap, crash, dent, fixCar, nextJob, focusJob, setPin, mapView, touches, colliders, POI, KIOSKS, SNACKS, buffs, geese, sky, visitShop, shopItems, note, openMap, updateNav, nextStory, audio, getRoute: () => [route, navTurn], renderer, scene, camera, lightState, gpsRoute, routeLength, blocks, flocks, trampolines, groundFx, VTYPES, makeVehicle, gameStep: step, game, player, save, settings, STORY, SIDE, vehicles, cops, peds, scene_, step, startMission, endCutscene, addHeat, teleport, interact, openMenu, closeScreens };
+window.stc = { THREE, routeAt, KEYS: keys, roadSnap, districtAt, drawBigMap, SONGS, songSteps, areaAt, isWater, LANDMARKS, BLOCKS, NODE_LIST, EDGES, movers, pos, SAY, crash, dent, fixCar, nextJob, focusJob, setPin, mapView, touches, colliders, POI, KIOSKS, SNACKS, buffs, geese, sky, visitShop, shopItems, note, openMap, updateNav, nextStory, audio, getRoute: () => [route, navTurn], renderer, scene, camera, lightState, gpsRoute, routeLength, blocks, flocks, trampolines, groundFx, VTYPES, makeVehicle, gameStep: step, game, player, save, settings, STORY, SIDE, vehicles, cops, peds, scene_, step, startMission, endCutscene, addHeat, teleport, interact, openMenu, closeScreens };
 </script>
 </body>
 </html>
