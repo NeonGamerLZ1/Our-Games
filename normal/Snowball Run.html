@@ -2,914 +2,483 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="color-scheme" content="light only">
 <title>Snowball Run</title>
 <style>
   :root { color-scheme: light only; }
-  body { margin: 0; overflow: hidden; font-family: Arial, sans-serif; }
-  canvas { display: block; }
-
-  #hud {
-    position: fixed; top: 10px; left: 50%; transform: translateX(-50%);
-    display: none; gap: 30px; justify-content: center;
-    padding: 8px 24px; border-radius: 14px;
-    background: rgba(255, 255, 255, 0.75);
-    font-size: 28px; font-weight: bold;
-    color: #000000 !important;
-    pointer-events: none;
-    white-space: nowrap;
-  }
-  #hud span { color: #000000 !important; }
-
-  .scherm {
-    position: fixed; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    background: rgba(20, 50, 90, 0.8); color: #ffffff; text-align: center;
-  }
-  .scherm h1 { font-size: 56px; margin: 0 0 10px; }
-  .scherm p { font-size: 22px; margin: 6px 0; }
-  .highscoreTekst { color: #ffd23f; font-weight: bold; }
-  button {
-    margin-top: 20px; padding: 14px 40px; font-size: 24px;
-    border: none; border-radius: 10px; background: #ffd23f; color: #000;
-    cursor: pointer; font-weight: bold;
-  }
-  button:hover { background: #ffe680; }
-  #eindscherm { display: none; }
-
-  #geluidKnop {
-    position: fixed; top: 10px; right: 10px; width: 50px; height: 50px;
-    margin: 0; padding: 0; font-size: 26px; border-radius: 50%;
-    background: rgba(255,255,255,0.85); z-index: 10;
-  }
-
-  #langSwitch {
-    position: fixed; top: 68px; right: 10px; z-index: 12; margin: 0; padding: 5px;
-    min-width: 94px; border: 1px solid rgba(255,255,255,.8); border-radius: 999px;
-    background: rgba(16, 43, 75, .82); color: #fff; font: 700 14px/1 Arial, sans-serif;
-    display: flex; gap: 2px; align-items: center; justify-content: center; cursor: pointer;
-    box-shadow: 0 3px 12px rgba(0,0,0,.22);
-  }
-  #langSwitch span { padding: 6px 8px; border-radius: 999px; opacity: .72; }
-  #langSwitch span.active { color: #102b4b; background: #ffd23f; opacity: 1; }
-  #mobileToggle {
-    position: fixed; top: 120px; right: 10px; z-index: 12; margin: 0; padding: 10px 13px;
-    border: 1px solid rgba(255,255,255,.85); border-radius: 999px; background: rgba(16,43,75,.82);
-    color: #fff; font: 700 13px/1.2 Arial,sans-serif; cursor: pointer; box-shadow: 0 3px 12px rgba(0,0,0,.22);
-  }
-  #mobileToggle[aria-pressed="true"] { background: #ffd23f; color: #102b4b; }
-  #touch { position: fixed; inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0; display: none;
-    justify-content: space-between; align-items: end; padding: 0 22px; box-sizing: border-box;
-    z-index: 11; pointer-events: none; }
-  #touch.enabled { display: flex; }
-  #touch button { pointer-events: auto; width: clamp(76px, 21vw, 104px); height: clamp(76px, 21vw, 104px);
-    margin: 0; padding: 0; border: 2px solid rgba(255,255,255,.85); border-radius: 50%;
-    background: rgba(18,48,79,.58); color: #fff; font: 700 clamp(34px, 10vw, 48px)/1 Arial,sans-serif;
-    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
-    box-shadow: 0 5px 18px rgba(0,0,0,.24); }
-  #touch button:active { background: rgba(255,210,63,.9); color: #102b4b; transform: scale(.96); }
-  #touch #boostKnop { align-self: end; width: 62px; height: 62px; font-size: 28px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9fd8ff; font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif; color: #102b4b; -webkit-user-select: none; user-select: none; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  button { font: inherit; cursor: pointer; border: 0; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+  #hud { position: fixed; z-index: 3; inset: 10px 12px auto; display: none; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none; }
+  #hud.on { display: flex; }
+  .chip { background: #ffffffd9; border-radius: 14px; padding: 8px 13px; font-weight: bold; box-shadow: 0 4px 14px #0b2a4a33; }
+  .chip small { display: block; font-size: 11px; opacity: .7; }
+  .chip b { font-size: 22px; line-height: 1.1; }
+  .meter { width: 130px; height: 10px; border-radius: 6px; background: #102b4b2b; overflow: hidden; margin-top: 5px; }
+  .meter i { display: block; height: 100%; width: 0; border-radius: 6px; }
+  #mid { flex: 1; max-width: 380px; text-align: center; }
+  #mid .meter { width: 100%; height: 12px; }
+  #progress { background: linear-gradient(90deg, #39b5ff, #2462e8); }
+  #sizeBar { background: linear-gradient(90deg, #8ed3ff, #2f8fe0); }
+  #boostBar { background: linear-gradient(90deg, #ffd23f, #ff7a1a); }
+  #boostBar.full { animation: glow .5s alternate infinite; }
+  @keyframes glow { to { filter: brightness(1.5); } }
+  #tools { display: flex; gap: 6px; pointer-events: auto; }
+  .ic { width: 42px; height: 42px; border-radius: 13px; background: #ffffffd9; font-size: 18px; color: #102b4b; font-weight: bold; }
+  #msg { position: fixed; z-index: 3; top: 25%; left: 0; right: 0; text-align: center; pointer-events: none; font-size: clamp(24px, 6vw, 50px); font-weight: 900; color: #fff; text-shadow: 0 3px 0 #123b66, 0 0 22px #123b66; opacity: 0; transform: scale(.8); transition: .2s; }
+  #msg.on { opacity: 1; transform: none; }
+  .pop { position: fixed; z-index: 3; font-weight: 900; font-size: 22px; color: #fff; text-shadow: 0 2px 4px #0b2a4a; pointer-events: none; animation: pop .8s ease-out forwards; }
+  @keyframes pop { to { transform: translateY(-70px); opacity: 0; } }
+  .screen { position: fixed; z-index: 6; inset: 0; display: none; overflow: auto; padding: 18px 14px 30px; text-align: center; color: #fff; background: linear-gradient(180deg, #0f3d70c9, #0a2344e0); }
+  .screen.on { display: block; }
+  .inner { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: clamp(36px, 8vw, 62px); margin: 4px 0; font-weight: 900; text-shadow: 0 4px 0 #0a2344; }
+  h2 { font-size: 20px; margin: 20px 0 10px; text-align: left; }
+  p { margin: 6px 0; line-height: 1.45; color: #d8ecff; }
+  .row { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; margin: 12px 0; }
+  .btn { padding: 12px 22px; border-radius: 13px; background: #ffd23f; color: #102b4b; font-weight: 900; font-size: 17px; box-shadow: 0 4px 0 #b58c10; }
+  .btn:hover { filter: brightness(1.07); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #b58c10; }
+  .btn.alt { background: #2a69ad; color: #fff; box-shadow: 0 4px 0 #173f6d; }
+  .btn.small { font-size: 14px; padding: 9px 14px; }
+  #levels, #shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 11px; }
+  .lvl { text-align: left; color: #fff; padding: 12px 13px; border-radius: 16px; min-height: 104px; border: 2px solid #ffffff66; box-shadow: 0 4px 0 #0006; text-shadow: 0 1px 3px #0009; transition: transform .12s; }
+  .lvl:hover:not(:disabled) { transform: translateY(-3px); border-color: #fff; }
+  .lvl:disabled, .item:disabled { filter: grayscale(.8) brightness(.6); cursor: not-allowed; }
+  .lvl b { display: block; font-size: 17px; margin: 4px 0; line-height: 1.1; }
+  .lvl small { font-weight: bold; }
+  .stars { float: right; letter-spacing: 1px; text-shadow: none; } s { text-decoration: none; opacity: .3; filter: grayscale(1); }
+  .item { color: #fff; background: #ffffff1c; border: 2px solid #ffffff38; border-radius: 15px; padding: 10px; font-size: 13px; font-weight: bold; }
+  .item.sel { border-color: #ffd23f; background: #ffd23f30; }
+  .item span { display: block; font-size: 28px; } .item canvas { display: block; width: 46px; height: 46px; margin: 0 auto 4px; border-radius: 50%; box-shadow: inset 0 0 9px #000; }
+  .card { max-width: 430px; margin: 11vh auto 0; background: #164a82f2; border: 3px solid #fff; border-radius: 26px; padding: 22px; box-shadow: 0 16px 40px #0007; }
+  .card h1 { font-size: 38px; }
+  #touch { position: fixed; z-index: 4; inset: auto 0 max(18px, env(safe-area-inset-bottom)); display: none; justify-content: space-between; align-items: end; padding: 0 16px; pointer-events: none; }
+  #touch.on { display: flex; }
+  #touch div { display: flex; gap: 10px; align-items: end; }
+  #touch button { pointer-events: auto; touch-action: none; width: clamp(62px, 18vw, 92px); height: clamp(62px, 18vw, 92px); border-radius: 50%; border: 2px solid #ffffffd9; background: #12304f94; color: #fff; font-size: 30px; font-weight: bold; -webkit-touch-callout: none; }
+  #touch button:active { background: #ffd23fe6; color: #102b4b; }
+  #loadErr { position: fixed; inset: 0; z-index: 20; display: none; place-items: center; background: #123b66; color: #fff; padding: 30px; text-align: center; font-size: 20px; }
+  @media (max-width: 640px) { .chip { padding: 6px 9px; } .chip b { font-size: 17px; } .meter { width: 74px; } #hud { inset: 8px 8px auto; gap: 5px; } .ic { width: 35px; height: 35px; } #tools { flex-direction: column; } }
 </style>
 </head>
 <body>
-
+<canvas id="game"></canvas>
 <div id="hud">
-  <span id="tijdTekst">Time: 60</span>
-  <span id="scoreTekst">Score: 0</span>
-  <span id="hsHud">Highscore: 0</span>
-  <span id="boostTekst">⚡ Boost: ready</span>
+  <div class="chip"><small id="hScoreL"></small><b id="hScore">0</b> <b id="hCombo" style="color:#e8590c"></b><small id="hSizeL"></small><div class="meter"><i id="sizeBar"></i></div></div>
+  <div class="chip" id="mid"><small id="hName"></small><div class="meter"><i id="progress"></i></div><b id="hTime"></b><small id="hAva" style="color:#b3261e;opacity:1"></small></div>
+  <div class="chip"><small id="hBoostL"></small><div class="meter"><i id="boostBar"></i></div><b id="hGems" style="font-size:16px"></b></div>
+  <div id="tools"><button class="ic" id="bSound2">🔊</button><button class="ic" id="bPause" aria-label="Pause">❚❚</button></div>
 </div>
-
-<button id="geluidKnop" title="Sound on/off (M)">🔊</button>
-<button id="langSwitch" type="button" aria-label="Switch language"><span data-lang="en" class="active">EN</span><span aria-hidden="true">|</span><span data-lang="nl">NL</span></button>
-<button id="mobileToggle" type="button" aria-pressed="false">📱 Mobile controls</button>
-
-<div id="startscherm" class="scherm">
-  <h1 id="gameTitle">⛄ Snowball Run</h1>
-  <p id="introText">Roll down the mountain and collect as many points as you can!</p>
-  <p id="collectText">⭐ gold star = +10 | 💎 diamond = +25 | 🔴 red star = +50</p>
-  <p id="obstacleText">🌲 tree / 🪨 rock = -20 points and you slow down</p>
-  <p id="boostHelp">⚡ Press ↑ once for a 70-second boost!</p>
-  <p id="controlsHelp">Controls: arrow keys ← → or A / D | M = sound on/off</p>
-  <p id="timeHelp">You have 60 seconds.</p>
-  <p class="highscoreTekst" id="hsStart">🏆 Highscore: 0</p>
-  <button id="startKnop">Start</button>
-</div>
-
-<div id="eindscherm" class="scherm">
-  <h1 id="gameOverTitle">Time's up!</h1>
-  <p id="finalScoreLabel">Your final score:</p>
-  <p id="eindScore" style="font-size:72px; color:#ffd23f; font-weight:bold;">0</p>
-  <p class="highscoreTekst" id="hsEind">🏆 Highscore: 0</p>
-  <p id="nieuwRecord" style="font-size:28px; color:#7dff7d; font-weight:bold;"></p>
-  <button id="opnieuwKnop">Play again</button>
-</div>
-
-<div id="touch" aria-label="On-screen game controls">
-  <button id="linksKnop" type="button" aria-label="Steer left">◀</button>
-  <button id="boostKnop" type="button" aria-label="Boost">⚡</button>
-  <button id="rechtsKnop" type="button" aria-label="Steer right">▶</button>
-</div>
+<div id="msg"></div>
+<div id="touch"><div><button id="tL" aria-label="Left">◀</button><button id="tR" aria-label="Right">▶</button></div><div><button id="tB" aria-label="Boost">⚡</button><button id="tJ" aria-label="Jump">⤒</button></div></div>
+<div id="menu" class="screen on"><div class="inner">
+  <h1 id="title"></h1><p id="intro"></p>
+  <div class="row"><button class="btn alt small" id="bLang"></button><button class="btn alt small" id="bSound"></button><button class="btn alt small" id="bTouch"></button></div>
+  <h2 id="hLevels"></h2><div id="levels"></div>
+  <h2 id="hShop"></h2><div id="shop"></div>
+  <p id="help" style="margin-top:18px"></p>
+</div></div>
+<div id="dialog" class="screen"><div class="card" id="card"></div></div>
+<div id="loadErr"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// ================== SETTINGS ==================
-const SPEELTIJD = 60;
-const BAAN_BREEDTE = 12;
-const START_SNELHEID = 18;
-const MAX_SNELHEID = 40;
-const STUUR_SNELHEID = 12;
+"use strict";
+const $ = id => document.getElementById(id);
 
-const START_GROOTTE = 1;
-const MAX_GROOTTE = 2.2;
-const GROEI_PER_SECONDE = 0.012;
-const GROEI_PER_PUNT = 0.03;
-const KRIMP_BIJ_BOTSING = 0.05;
+// ================== TEXT ==================
+const TXT = {
+  en: { title: "⛄ Snowball Run", intro: "Roll down ten mountains! Collect stars, grow bigger and smash everything in your way.", levels: "Mountains", shop: "Shop", sound: "Sound", touch: "Touch buttons", on: "ON", off: "OFF",
+    help: "← → or A / D = steer · SPACE or ↑ = jump · SHIFT or ↓ = boost when the meter is full · M = sound · ESC = pause. A big snowball crushes trees and rocks. Get too small and you melt!",
+    endless: "60-Second Dash", endlessSub: "Grab ⏰ for extra time", best: "Highscore", score: "Score", size: "Snowball size", boost: "Boost", time: "Time", locked: "Finish the previous mountain",
+    paused: "Pause", resume: "Continue", restart: "Restart", menu: "Menu", next: "Next mountain", again: "Play again", win: "You made it!", lose: "You melted!", timeup: "Time's up!", record: "🎉 New record!", got: "Collected", all: "👑 All mountains conquered!", hint3: "Tip: collect 40% for 2 stars and 70% for 3 stars.",
+    big: "GIANT SNOWBALL!", go: "GO!", boostReady: "BOOST READY!", magnet: "MAGNET!", shield: "SHIELD!", clock: "+5 SECONDS", avalanche: "AVALANCHE BEHIND YOU!", caught: "AVALANCHE!", combo: "COMBO", newzone: "NEW ZONE!",
+    up: ["Start size", "Magnet time", "Boost time"], max: "MAX", lvl: "Lv" },
+  nl: { title: "⛄ Sneeuwbal Run", intro: "Rol tien bergen af! Verzamel sterren, word steeds groter en plet alles wat in de weg staat.", levels: "Bergen", shop: "Winkel", sound: "Geluid", touch: "Schermknoppen", on: "AAN", off: "UIT",
+    help: "← → of A / D = sturen · SPATIE of ↑ = springen · SHIFT of ↓ = boost als de meter vol is · M = geluid · ESC = pauze. Een grote sneeuwbal plet bomen en rotsen. Word je te klein, dan smelt je!",
+    endless: "60 Seconden Race", endlessSub: "Pak ⏰ voor extra tijd", best: "Highscore", score: "Score", size: "Grootte", boost: "Boost", time: "Tijd", locked: "Haal eerst de vorige berg",
+    paused: "Pauze", resume: "Verder", restart: "Opnieuw", menu: "Menu", next: "Volgende berg", again: "Nog een keer", win: "Gehaald!", lose: "Je bent gesmolten!", timeup: "Tijd is om!", record: "🎉 Nieuw record!", got: "Verzameld", all: "👑 Alle bergen veroverd!", hint3: "Tip: verzamel 40% voor 2 sterren en 70% voor 3 sterren.",
+    big: "REUZENSNEEUWBAL!", go: "GAAN!", boostReady: "BOOST KLAAR!", magnet: "MAGNEET!", shield: "SCHILD!", clock: "+5 SECONDEN", avalanche: "LAWINE ACHTER JE!", caught: "LAWINE!", combo: "COMBO", newzone: "NIEUW GEBIED!",
+    up: ["Startgrootte", "Magneettijd", "Boosttijd"], max: "MAX", lvl: "Lv" }
+};
 
-const AANTAL_VLOKKEN = 1400;
-
-const STRAF_PUNTEN = 20;
-const TRAAG_DUUR = 2.5;
-const TRAAG_FACTOR = 0.4;
-
-const BOOST_DUUR = 70;
-const BOOST_START_FACTOR = 2.0;
-const BOOST_NA_BOTS_FACTOR = 1.5;
-
-// ================== HIGHSCORE ==================
+// ================== SAVE ==================
+const KEY = "sneeuwbal.v2";
+let save = { stars: {}, done: {}, best: {}, gems: 0, skins: [0], skin: 0, up: [0, 0, 0], sound: true, lang: null, touch: null };
+try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 let highscore = 0;
-try {
-  highscore = parseInt(localStorage.getItem("sneeuwbalHighscore")) || 0;
-} catch (e) { highscore = 0; }
+try { highscore = parseInt(localStorage.getItem("sneeuwbalHighscore")) || 0; if (!save.lang) save.lang = (localStorage.getItem("sneeuwbalTaal") || localStorage.getItem("lang")) === "nl" ? "nl" : "en"; } catch (e) { save.lang = save.lang || "en"; }
+if (save.touch === null) save.touch = matchMedia("(pointer: coarse)").matches;
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); localStorage.setItem("sneeuwbalHighscore", highscore); } catch (e) {} };
+const t = k => TXT[save.lang][k];
 
-function slaHighscoreOp() {
-  try { localStorage.setItem("sneeuwbalHighscore", highscore); } catch (e) {}
+// ================== THEMES AND LEVELS ==================
+const THEMES = {
+  day:     { top: "#3f9fe8", hor: "#cfeeff", snow: "#ffffff", sun: "#fff6dd", si: 0.62, amb: 0.52, mt: "#8fb8dc", decor: ["tree", "tree", "tree", "cabin", "snowpile"] },
+  xmas:    { top: "#16295c", hor: "#7c8fd0", snow: "#dfe8ff", sun: "#c8d6ff", si: 0.55, amb: 0.5, mt: "#4a5ea5", decor: ["xmas", "xmas", "tree", "cabin", "cane"], stars: 1 },
+  sunset:  { top: "#4a3b8f", hor: "#ffb27a", snow: "#ffe3d6", sun: "#ffb070", si: 0.95, amb: 0.5, mt: "#a06a9b", decor: ["tree", "deadtree", "tree", "cabin"] },
+  ice:     { top: "#0e6f9e", hor: "#b5fbff", snow: "#d8fbff", sun: "#ffffff", si: 0.6, amb: 0.54, mt: "#69c7df", decor: ["crystal", "crystal", "snowpile", "tree"] },
+  night:   { top: "#050b24", hor: "#1f4a6b", snow: "#a9c5ee", sun: "#9fc2ff", si: 0.6, amb: 0.45, mt: "#1d3560", decor: ["tree", "tree", "xmas", "crystal"], stars: 1, aurora: 1 },
+  storm:   { top: "#6d7f92", hor: "#c5d2dc", snow: "#e6eef5", sun: "#dfe8f0", si: 0.45, amb: 0.68, mt: "#9aabba", decor: ["tree", "deadtree", "snowpile"], flakes: 2.6, fog: 85 },
+  candy:   { top: "#ff8fc7", hor: "#ffe6f3", snow: "#ffe9f5", sun: "#fff2fa", si: 0.55, amb: 0.55, mt: "#d58fd0", decor: ["cane", "cane", "lolly", "xmas", "cabin"] },
+  volcano: { top: "#2a0a12", hor: "#d4552a", snow: "#b9a7a5", sun: "#ff8a4a", si: 0.85, amb: 0.45, mt: "#4f1f22", decor: ["deadtree", "deadtree", "lava", "snowpile"], ember: 1 }
+};
+const LEVELS = [
+  { en: "Snowy Meadow", nl: "Sneeuwweide", th: "day", len: 1050, v: 17, seed: 3, mix: "cccotgs" },
+  { en: "Pine Forest", nl: "Dennenbos", th: "day", len: 1250, v: 19, seed: 7, mix: "ccoottgsr" },
+  { en: "Christmas Village", nl: "Kerstdorp", th: "xmas", len: 1400, v: 20, seed: 12, mix: "ccotgssrp" },
+  { en: "Sunset Slalom", nl: "Zonsondergang-slalom", th: "sunset", len: 1500, v: 21, seed: 18, mix: "cgggotrf" },
+  { en: "Crystal Glacier", nl: "Kristalgletsjer", th: "ice", len: 1650, v: 22, seed: 23, mix: "ccotirrif" },
+  { en: "Northern Lights", nl: "Noorderlicht", th: "night", len: 1800, v: 23, seed: 31, mix: "ccotgmfrps" },
+  { en: "Avalanche!", nl: "Lawine!", th: "storm", len: 1800, v: 24, seed: 37, mix: "cootmfrs", ava: 1 },
+  { en: "Candy Mountain", nl: "Snoepberg", th: "candy", len: 2000, v: 25, seed: 44, mix: "cccogsrfmi" },
+  { en: "Volcano Peak", nl: "Vulkaantop", th: "volcano", len: 2150, v: 26, seed: 52, mix: "cootmmfrg" },
+  { en: "The King of the Mountain", nl: "Koning van de Berg", th: "night", len: 2500, v: 27, seed: 61, mix: "ccotgmmfrips", ava: 1 }
+];
+const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; };
+
+// One row of the track. There is always a safe lane, and it never jumps further than one lane per row.
+// c = coin line, o = obstacles, t = tight trees, g = slalom gate, s = snowmen, r = ramp, i = ice, f = fence (jump!), m = moving rocks, p = penguins
+const LANES = [-5, -2.5, 0, 2.5, 5];
+function makeRows(L, r) {
+  const add = (k, x, d, y, o) => L.items.push(Object.assign({ k, x, d, y: y || 0 }, o));
+  let lane = 2, d = 45, n = 0, prev = "";
+  const treat = () => { const q = r(); return q < 0.66 ? "star" : q < 0.92 ? "gem" : "ruby"; };
+  return (to, mix, v) => {
+    while (d < to) {
+      let k; do k = mix[Math.floor(r() * mix.length)]; while (k === prev && k !== "c");
+      prev = k; n++;
+      const old = lane; lane = Math.max(0, Math.min(4, lane + Math.floor(r() * 3) - 1));
+      const x = LANES[lane]; L.safe.push({ d, x, jump: k === "f" });
+      let gap = 11 + v * 0.28;
+      if (n % 9 === 0) add(L.endless && r() < 0.5 ? "clock" : r() < 0.5 ? "magnet" : "shield", LANES[Math.floor(r() * 5)], d - gap / 2);
+      if (k === "c") { for (let i = 0; i < 5; i++) add(i === 4 ? treat() : "star", x, d + i * 2.6); gap += 10; }
+      else if (k === "o" || k === "t") {
+        const count = k === "t" ? 3 : 2, free = [0, 1, 2, 3, 4].filter(q => q !== lane);
+        for (let i = 0; i < count; i++) add(r() < 0.6 ? "tree" : "rock", LANES[free.splice(Math.floor(r() * free.length), 1)[0]], d + r() * 1.5);
+        add(treat(), x, d);
+      } else if (k === "g") { const q = Math.max(-3.6, Math.min(3.6, x)); L.safe[L.safe.length - 1].x = q; add("gate", q, d); if (r() < 0.5) add(q > 0 ? "tree" : "rock", q > 0 ? -4 : 4, d); }
+      else if (k === "s") { add("snowman", x, d); add("snowman", LANES[(lane + 2) % 5], d + 4); add("rock", LANES[(lane + 3) % 5], d); }
+      else if (k === "r") { add("ramp", x, d); for (let i = 0; i < 4; i++) add(i === 3 ? "ruby" : "gem", x, d + 5 + i * v * 0.2, [1.7, 3, 3.2, 2.2][i]); add("rock", LANES[(lane + 2) % 5], d + 8); gap += v * 0.95; }
+      else if (k === "i") { add("ice", 0, d + 9); for (let i = 0; i < 4; i++) add("star", x, d + 2 + i * 4); add("rock", LANES[(lane + 2) % 5], d + 12); gap += 16; }
+      else if (k === "f") { add("fence", 0, d); for (let i = -1; i < 2; i++) add(i ? "star" : "gem", x, d + i * 2, i ? 1.7 : 2.3); gap += 6; }
+      else if (k === "m") { add("roller", -4, d, 0, { ph: r() * 6, amp: 1 }); L.safe[L.safe.length - 1].roll = L.items[L.items.length - 1]; add(treat(), x, d + 4); gap += 4; }
+      else if (k === "p") { for (let i = 0; i < 3; i++) add("penguin", LANES[(lane + 1 + i) % 5], d + i * 1.6, 0, { ph: i }); add(treat(), x, d); }
+      if (old !== lane && r() < 0.5) add("star", (LANES[old] + x) / 2, d - gap * 0.3);
+      d += gap;
+    }
+  };
+}
+const GOOD = { star: 1, gem: 1, ruby: 1 };
+function buildLevel(i) {
+  const def = LEVELS[i], r = rng(def.seed), L = { items: [], safe: [], len: def.len, endless: false };
+  makeRows(L, r)(def.len - 30, def.mix, def.v); L.items.sort((a, b) => a.d - b.d); L.total = L.items.filter(q => GOOD[q.k]).length; return L;
 }
 
 // ================== SOUND ==================
-let audioCtx = null;
-let geluidAan = true;
-let hoofdVolume = null;
-
-function startAudio() {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    hoofdVolume = audioCtx.createGain();
-    hoofdVolume.gain.value = geluidAan ? 1 : 0;
-    hoofdVolume.connect(audioCtx.destination);
-  }
-  if (audioCtx.state === "suspended") audioCtx.resume();
+let AC = null, master, musicOut, noise;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.connect(AC.destination); musicOut = AC.createGain(); musicOut.gain.value = 0.55; musicOut.connect(master); noise = AC.createBuffer(1, AC.sampleRate * 0.5, AC.sampleRate); const q = noise.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; } catch (e) { AC = null; return; } }
+  if (AC.state === "suspended") AC.resume(); master.gain.value = save.sound ? 1 : 0;
 }
-
-function zetGeluid(aan) {
-  geluidAan = aan;
-  document.getElementById("geluidKnop").textContent = aan ? "🔊" : "🔇";
-  if (hoofdVolume) hoofdVolume.gain.value = aan ? 1 : 0;
+function tone(f, at, len, type, vol, out, to) { const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, n); if (to) o.frequency.exponentialRampToValueAtTime(to, n + len); g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + len); o.connect(g).connect(out || master); o.start(n); o.stop(n + len); }
+function hiss(at, len, vol, freq, out) { const q = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(), n = AC.currentTime + at; f.type = "bandpass"; f.frequency.value = freq; q.buffer = noise; g.gain.setValueAtTime(vol, n); g.gain.exponentialRampToValueAtTime(0.001, n + len); q.connect(f).connect(g).connect(out || master); q.start(n); q.stop(n + len); }
+function sfx(k, p) {
+  if (!AC || !save.sound) return;
+  if (k === "coin") { const b = 880 * Math.pow(1.06, Math.min(12, p || 0)); tone(b, 0, 0.08, "square", 0.08); tone(b * 1.34, 0.07, 0.25, "square", 0.08); }
+  if (k === "hit") { tone(150, 0, 0.3, "sawtooth", 0.3, null, 40); hiss(0, 0.2, 0.5, 700); }
+  if (k === "smash") { hiss(0, 0.3, 0.8, 1200); tone(220, 0, 0.2, "triangle", 0.3, null, 60); }
+  if (k === "boost") { tone(300, 0, 0.5, "square", 0.1, null, 1400); hiss(0, 0.8, 0.4, 2400); }
+  if (k === "jump") tone(320, 0, 0.2, "sine", 0.22, null, 800);
+  if (k === "land") hiss(0, 0.14, 0.4, 500);
+  if (k === "power") [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.2, "triangle", 0.2));
+  if (k === "win") [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.3, "square", 0.1));
+  if (k === "lose") [440, 392, 330, 262].forEach((f, i) => tone(f, i * 0.17, 0.3, "triangle", 0.22));
 }
-
-function speelToon(frequentie, start, duur, type, volume) {
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(frequentie, audioCtx.currentTime + start);
-  gain.gain.setValueAtTime(volume, audioCtx.currentTime + start);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + start + duur);
-  osc.connect(gain);
-  gain.connect(hoofdVolume);
-  osc.start(audioCtx.currentTime + start);
-  osc.stop(audioCtx.currentTime + start + duur);
-}
-
-function geluidMunt(hoogte) {
-  if (!audioCtx) return;
-  const basis = 988 * hoogte;
-  speelToon(basis, 0, 0.08, "square", 0.12);
-  speelToon(basis * 1.34, 0.08, 0.35, "square", 0.12);
-}
-
-function geluidBots() {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.25);
-  gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
-  osc.connect(gain);
-  gain.connect(hoofdVolume);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.25);
-
-  const lengte = Math.floor(audioCtx.sampleRate * 0.15);
-  const buffer = audioCtx.createBuffer(1, lengte, audioCtx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < lengte; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / lengte);
-  const ruis = audioCtx.createBufferSource();
-  const ruisGain = audioCtx.createGain();
-  ruis.buffer = buffer;
-  ruisGain.gain.value = 0.3;
-  ruis.connect(ruisGain);
-  ruisGain.connect(hoofdVolume);
-  ruis.start();
-}
-
-function geluidBoost() {
-  if (!audioCtx) return;
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.type = "square";
-  osc.frequency.setValueAtTime(300, audioCtx.currentTime);
-  osc.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.3);
-  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-  osc.connect(gain);
-  gain.connect(hoofdVolume);
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.35);
-}
-
-function geluidRecord() {
-  if (!audioCtx) return;
-  [523, 659, 784, 1047].forEach((f, i) => speelToon(f, i * 0.12, 0.25, "square", 0.12));
-}
-
-// ================== BACKGROUND MUSIC ==================
-const MELODIE = [
-  523, 659, 784, 659,  523, 659, 784, 1047,
-  880, 784, 659, 784,  698, 659, 587, 0,
-  523, 659, 784, 659,  523, 659, 784, 1047,
-  880, 784, 698, 659,  587, 659, 523, 0
-];
-const BASLIJN = [131, 131, 196, 196, 175, 175, 196, 196];
-const NOOT_DUUR = 0.22;
-let muziekAan = false;
-let muziekTimer = null;
-let muziekPositie = 0;
-let volgendeNootTijd = 0;
-
-function plaatsMuziekNoten() {
-  while (volgendeNootTijd < audioCtx.currentTime + 0.5) {
-    const start = volgendeNootTijd - audioCtx.currentTime;
-    const noot = MELODIE[muziekPositie % MELODIE.length];
-    if (noot > 0) speelToon(noot, Math.max(0, start), NOOT_DUUR * 0.9, "triangle", 0.16);
-    if (muziekPositie % 2 === 0) {
-      const bas = BASLIJN[(muziekPositie / 2) % BASLIJN.length | 0];
-      speelToon(bas, Math.max(0, start), NOOT_DUUR * 1.8, "sine", 0.22);
-    }
-    muziekPositie++;
-    volgendeNootTijd += NOOT_DUUR;
+const MELODY = [523, 659, 784, 659, 523, 659, 784, 1047, 880, 784, 659, 784, 698, 659, 587, 0, 523, 659, 784, 659, 523, 659, 784, 1047, 880, 784, 698, 659, 587, 659, 523, 0,
+  440, 523, 659, 523, 440, 523, 659, 880, 784, 659, 587, 659, 523, 587, 659, 0, 698, 880, 1047, 880, 698, 880, 784, 659, 587, 784, 988, 784, 587, 659, 587, 0];
+const BASS = [131, 131, 196, 196, 175, 175, 196, 196, 131, 131, 196, 196, 175, 175, 196, 131, 110, 110, 110, 110, 98, 98, 131, 131, 87, 87, 87, 87, 98, 98, 98, 98];
+let mPos = 0, mAt = 0, mKey = 1, mDur = 0.22;
+function music() {
+  if (!AC || AC.state !== "running" || state !== "play" || !save.sound) return;
+  if (mAt < AC.currentTime) mAt = AC.currentTime + 0.05;
+  while (mAt < AC.currentTime + 0.2) {
+    const a = mAt - AC.currentTime, n = MELODY[mPos % MELODY.length];
+    if (n) { tone(n * mKey, a, mDur * 0.9, "triangle", 0.2, musicOut); if (mPos % 128 >= 64) tone(n * mKey * 2, a, mDur * 0.5, "sine", 0.08, musicOut); }
+    if (mPos % 2 === 0) { tone(BASS[(mPos / 2) % BASS.length] * mKey, a, mDur * 1.8, "sine", 0.28, musicOut); tone(120, a, 0.1, "sine", mPos % 4 === 0 ? 0.35 : 0, musicOut, 45); }
+    hiss(a, 0.05, mPos % 2 ? 0.16 : 0.06, 7000, musicOut); // sleigh bells
+    mPos++; mAt += mDur;
   }
 }
 
-function startMuziek() {
-  if (!audioCtx || muziekAan) return;
-  muziekAan = true;
-  muziekPositie = 0;
-  volgendeNootTijd = audioCtx.currentTime + 0.1;
-  plaatsMuziekNoten();
-  muziekTimer = setInterval(plaatsMuziekNoten, 100);
+// ================== THREE: RENDERER AND CURVED WORLD ==================
+if (!window.THREE) { $("loadErr").style.display = "grid"; $("loadErr").textContent = save.lang === "nl" ? "De 3D-motor kon niet laden. Controleer je internet en herlaad de pagina." : "The 3D engine could not load. Check your connection and reload."; }
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(66, 1, 0.1, 600);
+const renderer = new THREE.WebGLRenderer({ canvas: $("game"), antialias: true });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+scene.fog = new THREE.Fog(0xcfeeff, 40, 150);
+const bend = { value: new THREE.Vector2(0, 0.0011) };   // x = corner, y = steepness of the hill
+function bent(m) {
+  m.onBeforeCompile = sh => { sh.uniforms.uBend = bend; sh.vertexShader = "uniform vec2 uBend;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nfloat bz = mvPosition.z * mvPosition.z; mvPosition.x += uBend.x * bz; mvPosition.y -= uBend.y * bz; gl_Position = projectionMatrix * mvPosition;"); };
+  return m;
 }
+const hemi = new THREE.HemisphereLight(0xffffff, 0x9fb8d0, 0.6), sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 26, bottom: -26, near: 1, far: 90 }); sun.shadow.bias = -0.0012;
+scene.add(hemi, sun, sun.target);
 
-function stopMuziek() {
-  muziekAan = false;
-  clearInterval(muziekTimer);
-}
-
-// ================== SCENE, CAMERA, RENDERER ==================
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fd8ff);
-scene.fog = new THREE.Fog(0x9fd8ff, 40, 120);
-
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.shadowMap.enabled = true;
-document.body.appendChild(renderer.domElement);
-
-scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-const zon = new THREE.DirectionalLight(0xffffff, 0.8);
-zon.position.set(10, 30, 10);
-zon.castShadow = true;
-scene.add(zon);
-
-// ================== THE SNOWBALL ==================
-const bal = new THREE.Mesh(
-  new THREE.SphereGeometry(1, 24, 24),
-  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 })
-);
-bal.castShadow = true;
-scene.add(bal);
-let balGrootte = START_GROOTTE;
-
-// ================== THE SLOPE WITH SNOW PATTERN ==================
-function maakSneeuwTextuur() {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#f5faff";
-  ctx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 300; i++) {
-    ctx.fillStyle = "rgba(180,210,235," + (Math.random() * 0.25) + ")";
-    ctx.beginPath();
-    ctx.arc(Math.random() * 256, Math.random() * 256, Math.random() * 3 + 0.5, 0, Math.PI * 2);
-    ctx.fill();
+// Merge many coloured primitives into one mesh, so a whole tree costs a single draw call.
+const CG = (r, h, s) => new THREE.ConeGeometry(r, h, s || 8), BG = (a, b, c) => new THREE.BoxGeometry(a, b, c), SG = (r, s) => new THREE.SphereGeometry(r, s || 8, Math.max(5, (s || 8) - 2)), YG = (a, b, h, s) => new THREE.CylinderGeometry(a, b, h, s || 8);
+function merge(parts) {
+  const pos = [], nor = [], col = [], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+  for (const [g0, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx] of parts) {
+    const g = g0.index ? g0.toNonIndexed() : g0.clone(); m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), new THREE.Vector3(sx, sy, sz)); g.applyMatrix4(m); g.computeVertexNormals();
+    c.set(color); const p = g.attributes.position.array, n = g.attributes.normal.array; for (let i = 0; i < p.length; i++) { pos.push(p[i]); nor.push(n[i]); } for (let i = 0; i < p.length / 3; i++) col.push(c.r, c.g, c.b);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(4, 6);
-  return tex;
+  const G = new THREE.BufferGeometry(); G.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); G.computeBoundingSphere(); G.boundingSphere.radius += 20; return G;
 }
-const sneeuwTex = maakSneeuwTextuur();
+const solid = bent(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, flatShading: true }));
+const shiny = bent(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.35, emissive: 0x555555, flatShading: true }));
+const lampA = bent(new THREE.MeshBasicMaterial({ vertexColors: true })), lampB = bent(new THREE.MeshBasicMaterial({ vertexColors: true }));
+const glass = bent(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.82, emissive: 0x114455, flatShading: true }));
 
-const GROND_LENGTE = 60;
-const grondStukken = [];
-for (let i = 0; i < 4; i++) {
-  const grond = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, GROND_LENGTE),
-    new THREE.MeshStandardMaterial({ map: sneeuwTex, roughness: 0.95 })
-  );
-  grond.rotation.x = -Math.PI / 2;
-  grond.receiveShadow = true;
-  scene.add(grond);
-  grondStukken.push(grond);
-}
-
-function resetGrond() {
-  grondStukken.forEach((g, i) => { g.position.set(0, 0, -i * GROND_LENGTE); });
-}
-resetGrond();
-
-// ================== ROLL TRACK (INDENTATION) ==================
-const rolSpoorMat = new THREE.MeshBasicMaterial({ color: 0xaecde6, transparent: true, opacity: 0.55 });
-const rolSpoorGeo = new THREE.PlaneGeometry(1, 1);
-const rolSporen = [];
-
-function voegRolSpoorToe() {
-  const s = new THREE.Mesh(rolSpoorGeo, rolSpoorMat);
-  s.rotation.x = -Math.PI / 2;
-  s.position.y = 0.02;
-  scene.add(s);
-  rolSporen.push(s);
-}
-for (let i = 0; i < 80; i++) voegRolSpoorToe();
-
-function updateRolSporen() {
-  const z = bal.position.z;
-  const oud = rolSporen.shift();
-  rolSporen.push(oud);
-  oud.userData.z = z;
-  const breedte = balGrootte * 2;
-  oud.scale.set(breedte, 2, 1);
-  oud.position.set(bal.position.x, 0.02, z);
-}
-
-// ================== SNOW EFFECT ==================
-const SNEEUW_BREEDTE = 50;
-const SNEEUW_HOOGTE = 25;
-const SNEEUW_DIEPTE = 60;
-const vlokPosities = new Float32Array(AANTAL_VLOKKEN * 3);
-const vlokSnelheid = new Float32Array(AANTAL_VLOKKEN);
-
-function zetVlok(i, cx, cz) {
-  vlokPosities[i * 3]     = cx + (Math.random() - 0.5) * SNEEUW_BREEDTE;
-  vlokPosities[i * 3 + 1] = Math.random() * SNEEUW_HOOGTE;
-  vlokPosities[i * 3 + 2] = cz + (Math.random() - 0.7) * SNEEUW_DIEPTE;
-  vlokSnelheid[i] = 2 + Math.random() * 3;
-}
-for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, 0, 0);
-
-const vlokGeo = new THREE.BufferGeometry();
-vlokGeo.setAttribute("position", new THREE.BufferAttribute(vlokPosities, 3));
-const sneeuw = new THREE.Points(
-  vlokGeo,
-  new THREE.PointsMaterial({ color: 0xffffff, size: 0.62, transparent: true, opacity: 0.95, fog: false })
-);
-sneeuw.frustumCulled = false;
-scene.add(sneeuw);
-
-let sneeuwMiddenX = 0, sneeuwMiddenZ = 0;
-function updateSneeuw(dt, cx, cz) {
-  const dxMidden = cx - sneeuwMiddenX, dzMidden = cz - sneeuwMiddenZ;
-  sneeuwMiddenX = cx; sneeuwMiddenZ = cz;
-  for (let i = 0; i < AANTAL_VLOKKEN; i++) {
-    vlokPosities[i * 3] += dxMidden;
-    vlokPosities[i * 3 + 2] += dzMidden;
-    vlokPosities[i * 3 + 1] -= vlokSnelheid[i] * dt;
-    vlokPosities[i * 3] += Math.sin(Date.now() * 0.001 + i) * 0.4 * dt;
-
-    const dz = vlokPosities[i * 3 + 2] - cz;
-    const dx = vlokPosities[i * 3] - cx;
-    if (vlokPosities[i * 3 + 1] < 0 || dz > 15 || Math.abs(dx) > SNEEUW_BREEDTE / 2) {
-      zetVlok(i, cx, cz);
-      vlokPosities[i * 3 + 1] = SNEEUW_HOOGTE;
-    }
-  }
-  vlokGeo.attributes.position.needsUpdate = true;
-}
-
-// ================== OBJECTS ==================
-const objecten = [];
-
-function maakSter() {
-  const o = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.7),
-    new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xaa8800 })
-  );
-  o.userData = { type: "punt", punten: 10, geluidHoogte: 1.0, draait: true };
-  o.position.y = 1;
-  return o;
-}
-
-function maakDiamant() {
-  const o = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.6),
-    new THREE.MeshStandardMaterial({ color: 0x33ccff, emissive: 0x0077aa, metalness: 0.5, roughness: 0.2 })
-  );
-  o.scale.y = 1.5;
-  o.userData = { type: "punt", punten: 25, geluidHoogte: 1.25, draait: true };
-  o.position.y = 1.1;
-  return o;
-}
-
-function maakRodeSter() {
-  const o = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.8),
-    new THREE.MeshStandardMaterial({ color: 0xff2222, emissive: 0xaa0000 })
-  );
-  o.userData = { type: "punt", punten: 50, geluidHoogte: 1.5, draait: true };
-  o.position.y = 1.1;
-  return o;
-}
-
-// ================== REALISTIC CHRISTMAS TREE ==================
-const lampjesKleuren = [0xff3344, 0xffdd33, 0x33ff66, 0x33aaff, 0xff66ff];
-const kerstBalKleuren = [0xd81e2b, 0xf2c230, 0x2a6fdb, 0xe6e6e6];
-
-function maakKerstboom() {
-  const boom = new THREE.Group();
-
-  // trunk
-  const stam = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.22, 0.3, 1.2, 8),
-    new THREE.MeshStandardMaterial({ color: 0x6b4423 })
-  );
-  stam.position.y = 0.6;
-  boom.add(stam);
-
-  // three tiered green crown layers
-  const lagen = [
-    { y: 1.8, r: 1.2, h: 1.4 },
-    { y: 2.9, r: 0.95, h: 1.3 },
-    { y: 3.9, r: 0.65, h: 1.1 },
-  ];
-  lagen.forEach((l) => {
-    const kroon = new THREE.Mesh(
-      new THREE.ConeGeometry(l.r, l.h, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1d6b33, roughness: 0.8 })
-    );
-    kroon.position.y = l.y;
-    boom.add(kroon);
-  });
-
-  // garland: spiral around the tree
-  const slingerMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.6, roughness: 0.3 });
-  const punten = [];
-  for (let i = 0; i <= 60; i++) {
-    const t = i / 60;
-    const y = 1.3 + t * 3.1;
-    const r = 1.1 * (1 - t) + 0.2;
-    punten.push(new THREE.Vector3(Math.cos(t * 10) * r, y, Math.sin(t * 10) * r));
-  }
-  const slinger = new THREE.Mesh(
-    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punten), 80, 0.03, 6, false),
-    slingerMat
-  );
-  boom.add(slinger);
-
-  // christmas baubles
-  for (let i = 0; i < 14; i++) {
-    const hoek = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
-    const y = 1.6 + Math.random() * 2.6;
-    const r = (1 - (y - 1.6) / 3) * 0.9 + 0.1;
-    const bol = new THREE.Mesh(
-      new THREE.SphereGeometry(0.1, 10, 10),
-      new THREE.MeshStandardMaterial({
-        color: kerstBalKleuren[i % kerstBalKleuren.length],
-        metalness: 0.7, roughness: 0.2
-      })
-    );
-    bol.position.set(Math.cos(hoek) * r, y, Math.sin(hoek) * r);
-    boom.add(bol);
-  }
-
-  // twinkling fairy lights in different colors
-  const lampjes = [];
-  for (let i = 0; i < 26; i++) {
-    const hoek = Math.random() * Math.PI * 2;
-    const y = 1.5 + Math.random() * 3;
-    const r = (1 - (y - 1.5) / 3.2) * 0.95 + 0.1;
-    const kleur = lampjesKleuren[i % lampjesKleuren.length];
-    const lamp = new THREE.Mesh(
-      new THREE.SphereGeometry(0.06, 6, 6),
-      new THREE.MeshStandardMaterial({ color: kleur, emissive: kleur, emissiveIntensity: 1 })
-    );
-    lamp.position.set(Math.cos(hoek) * r, y, Math.sin(hoek) * r);
-    lamp.userData = { faseOffset: Math.random() * 6.28, basisKleur: kleur };
-    boom.add(lamp);
-    lampjes.push(lamp);
-  }
-  boom.userData = { type: "obstakel", lampjes };
-  return boom;
-}
-
-// ================== ROCK ==================
-function maakRots() {
-  const rots = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(0.9),
-    new THREE.MeshStandardMaterial({ color: 0x777777, flatShading: true })
-  );
-  rots.position.y = 0.6;
-  rots.userData = { type: "obstakel" };
-  return rots;
-}
-
-function spawnObject(zPositie) {
-  const kans = Math.random();
-  let obj;
-  if (kans < 0.25) obj = maakSter();
-  else if (kans < 0.35) obj = maakDiamant();
-  else if (kans < 0.40) obj = maakRodeSter();
-  else if (kans < 0.70) obj = maakKerstboom();
-  else obj = maakRots();
-
-  obj.position.x = (Math.random() - 0.5) * (BAAN_BREEDTE - 1);
-  obj.position.z = zPositie;
-  scene.add(obj);
-  objecten.push(obj);
-}
-
-const decoratie = [];
-for (let i = 0; i < 40; i++) {
-  const boom = maakKerstboom();
-  boom.userData.type = "decor";
-  scene.add(boom);
-  decoratie.push(boom);
-}
-
-function resetDecoratie() {
-  decoratie.forEach((boom) => {
-    const kant = Math.random() < 0.5 ? -1 : 1;
-    boom.position.x = kant * (BAAN_BREEDTE / 2 + 2 + Math.random() * 8);
-    boom.position.z = 10 - Math.random() * 240;
-  });
-}
-resetDecoratie();
-
-// ================== UI LANGUAGE ==================
-const UI_TEXT = {
-  en: { title:"⛄ Snowball Run", intro:"Roll down the mountain and collect as many points as you can!", collectibles:"⭐ gold star = +10 | 💎 diamond = +25 | 🔴 red star = +50", obstacles:"🌲 tree / 🪨 rock = -20 points and you slow down", boostHelp:"⚡ Press ↑ once for a 70-second boost!", controls:"Controls: arrow keys ← → or A / D | M = sound on/off", timeHelp:"You have 60 seconds.", highscore:"Highscore: ", score:"Score: ", time:"Time: ", boostReady:"⚡ Boost: ready", boostUsed:"⚡ Boost: used", gameOver:"Time's up!", finalScore:"Your final score:", newRecord:"🎉 New record!", start:"Start", again:"Play again", mobileOn:"📱 Mobile controls: ON", mobileOff:"📱 Mobile controls: OFF" },
-  nl: { title:"⛄ Sneeuwbal Run", intro:"Rol de berg af en verzamel zoveel mogelijk punten!", collectibles:"⭐ gouden ster = +10 | 💎 diamant = +25 | 🔴 rode ster = +50", obstacles:"🌲 boom / 🪨 rots = -20 punten en je vertraagt", boostHelp:"⚡ Druk één keer op ↑ voor 70 seconden boost!", controls:"Besturing: pijltjes ← → of A / D | M = geluid aan/uit", timeHelp:"Je hebt 60 seconden.", highscore:"Highscore: ", score:"Score: ", time:"Tijd: ", boostReady:"⚡ Boost: klaar", boostUsed:"⚡ Boost: gebruikt", gameOver:"Tijd is om!", finalScore:"Je eindscore:", newRecord:"🎉 Nieuw record!", start:"Start", again:"Opnieuw spelen", mobileOn:"📱 Mobiele besturing: AAN", mobileOff:"📱 Mobiele besturing: UIT" }
+function starGeo(r) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + Math.PI / 2, q = i % 2 ? r * 0.45 : r; s[i ? "lineTo" : "moveTo"](Math.cos(a) * q, Math.sin(a) * q); } const g = new THREE.ExtrudeGeometry(s, { depth: 0.22, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 1 }); g.translate(0, 0, -0.11); return g; }
+function treeParts(light, snowy) { const p = [[YG(0.2, 0.3, 1.2), "#6b4423", 0, 0.6]]; [[1.35, 1.6, 1.8], [1.08, 1.5, 2.8], [0.76, 1.3, 3.8]].forEach(([r, h, y], i) => { p.push([CG(r, h, 9), ["#1d6b3a", "#23794a", "#2c8a55"][i], 0, y, 0, 0, i]); if (snowy) p.push([CG(r * 0.62, h * 0.52, 9), "#f4faff", 0, y + h * 0.26, 0, 0, i]); }); if (light) p.push([starGeo(0.36), "#ffd23f", 0, 4.7]); return p; }
+function lights(odd) { const p = [], c = ["#ff3344", "#ffdd33", "#33ff66", "#33aaff", "#ff66ff"]; for (let i = odd; i < 30; i += 2) { const u = i / 30, y = 1.2 + u * 3.1, r = (1 - u) * 1.15 + 0.14, a = i * 1.7; p.push([SG(0.1, 5), c[i % 5], Math.cos(a) * r, y, Math.sin(a) * r]); } return merge(p); }
+const GEO = {
+  tree: merge(treeParts(false, true)), xmas: merge(treeParts(true, true)),
+  cabin: merge([[BG(4, 2.2, 3.4), "#8a5a34", 0, 1.1], [BG(4.06, 0.12, 3.46), "#6b4423", 0, 0.7], [BG(4.06, 0.12, 3.46), "#6b4423", 0, 1.5], [CG(3.5, 1.9, 4), "#f4faff", 0, 3.1, 0, 0, Math.PI / 4], [CG(3.6, 1.7, 4), "#7c2f24", 0, 2.95, 0, 0, Math.PI / 4], [BG(0.5, 1.5, 0.5), "#777", 1, 3.5, 0], [BG(0.6, 0.2, 0.6), "#fff", 1, 4.3, 0], [BG(0.8, 1.4, 0.1), "#4d2c16", 0, 0.7, 1.72]]),
+  crystal: merge([[CG(0.8, 4.2, 6), "#8be9ff", 0, 2.1], [CG(0.55, 2.6, 6), "#bff6ff", 0.9, 1.1, 0.2, 0, 0, -0.45], [CG(0.5, 2.2, 6), "#6ccdf0", -0.8, 1, -0.1, 0, 0, 0.5], [CG(0.4, 1.7, 6), "#e2fcff", 0.1, 0.8, 0.8, 0.5]]),
+  snowpile: merge([[SG(1.4, 9), "#ffffff", 0, 0.1, 0, 0, 0, 0, 1, 0.6, 1], [SG(0.9, 8), "#eaf5ff", 1.1, 0.05, 0.4, 0, 0, 0, 1, 0.6, 1]]),
+  cane: merge([...Array.from({ length: 8 }, (_, i) => [YG(0.2, 0.2, 0.42), i % 2 ? "#ffffff" : "#e3263a", 0, 0.2 + i * 0.4]), ...Array.from({ length: 7 }, (_, i) => { const a = i / 6 * Math.PI; return [SG(0.22, 7), i % 2 ? "#e3263a" : "#ffffff", 0.6 - Math.cos(a) * 0.6, 3.3 + Math.sin(a) * 0.6]; })]),
+  lolly: merge([[YG(0.09, 0.09, 2.6), "#ffffff", 0, 1.3], [YG(0.95, 0.95, 0.28, 18), "#ff5fae", 0, 3.2, 0, Math.PI / 2], [YG(0.66, 0.66, 0.32, 18), "#fff3b0", 0, 3.2, 0, Math.PI / 2], [YG(0.36, 0.36, 0.36, 18), "#7ad7ff", 0, 3.2, 0, Math.PI / 2]]),
+  deadtree: merge([[YG(0.12, 0.32, 3.4, 6), "#3b2a26", 0, 1.7], [YG(0.05, 0.12, 1.6, 5), "#3b2a26", 0.55, 2.6, 0, 0, 0, -0.9], [YG(0.05, 0.1, 1.3, 5), "#3b2a26", -0.45, 2.1, 0, 0, 0, 0.8], [SG(0.4, 6), "#fff", 0, 3.4, 0, 0, 0, 0, 0.6, 0.35, 0.6]]),
+  lava: merge([[CG(1.9, 2.2, 7), "#3a2222", 0, 1.1], [CG(0.9, 0.6, 7), "#ff6a1f", 0, 2.1, 0, Math.PI]]),
+  rock: merge([[new THREE.DodecahedronGeometry(1), "#77808c", 0, 0.65], [new THREE.DodecahedronGeometry(0.62), "#8b95a2", 0.65, 0.35, 0.4], [SG(0.75, 7), "#f7fbff", -0.05, 1.28, 0, 0, 0, 0, 1, 0.45, 1]]),
+  snowman: merge([[SG(0.85, 10), "#ffffff", 0, 0.75], [SG(0.62, 10), "#f6fbff", 0, 1.85], [SG(0.44, 10), "#ffffff", 0, 2.65], [CG(0.09, 0.5, 6), "#ff8a1f", 0, 2.65, 0.6, Math.PI / 2], [SG(0.06, 5), "#111", -0.16, 2.8, 0.4], [SG(0.06, 5), "#111", 0.16, 2.8, 0.4], [SG(0.07, 5), "#111", 0, 2, 0.6], [SG(0.07, 5), "#111", 0, 1.7, 0.6], [YG(0.5, 0.5, 0.08, 12), "#1c1c28", 0, 3, 0], [YG(0.32, 0.32, 0.5, 12), "#1c1c28", 0, 3.25, 0], [YG(0.33, 0.33, 0.12, 12), "#d3263a", 0, 3.1, 0], [YG(0.5, 0.5, 0.18, 12), "#d3263a", 0, 2.3, 0], [YG(0.04, 0.04, 1.1, 5), "#6b4423", 0.95, 2.05, 0, 0, 0, -1], [YG(0.04, 0.04, 1.1, 5), "#6b4423", -0.95, 2.05, 0, 0, 0, 1]]),
+  gate: merge([[YG(0.07, 0.07, 2.8, 6), "#e3263a", -1.9, 1.4], [YG(0.07, 0.07, 2.8, 6), "#2462e8", 1.9, 1.4], [BG(0.9, 0.6, 0.05), "#ff4a5e", -1.45, 2.4], [BG(0.9, 0.6, 0.05), "#4a86ff", 1.45, 2.4], [BG(3.8, 0.07, 0.05), "#ffffff", 0, 2.75]]),
+  ramp: merge([[BG(2.5, 0.16, 4.2), "#b9793f", 0, 0.7, 0, 0.33], [BG(0.3, 0.2, 4.2), "#ffd23f", -1.1, 0.75, 0, 0.33], [BG(0.3, 0.2, 4.2), "#ffd23f", 1.1, 0.75, 0, 0.33], [BG(2.2, 1.3, 0.2), "#8a5a34", 0, 0.65, -1.8], [CG(0.5, 0.9, 3), "#e3263a", 0, 0.95, 0.2, -1.24, 0, 0, 1, 1, 0.25]]),
+  ice: merge([[new THREE.PlaneGeometry(13, 18), "#8fe4ff", 0, 0.035, 0, -Math.PI / 2], ...Array.from({ length: 9 }, (_, i) => [new THREE.PlaneGeometry(0.09, 3 + i % 3), "#ffffff", (i * 2.9) % 12 - 6, 0.045, (i * 5.3) % 16 - 8, -Math.PI / 2, 0, 0.5 + i])]),
+  fence: merge([...Array.from({ length: 8 }, (_, i) => [BG(0.22, 1.2, 0.22), "#6b4423", -6.3 + i * 1.8, 0.6]), [BG(13.2, 0.2, 0.12), "#e3263a", 0, 0.95], [BG(13.2, 0.2, 0.12), "#ffffff", 0, 0.55], ...Array.from({ length: 8 }, (_, i) => [SG(0.2, 6), "#ffffff", -6.3 + i * 1.8, 1.25, 0, 0, 0, 0, 1, 0.5, 1])]),
+  roller: merge([[new THREE.IcosahedronGeometry(1.05, 1), "#5f6774"], [BG(0.5, 0.5, 2.05), "#8b95a2", 0.3, 0.4], [BG(2.05, 0.4, 0.4), "#4b525d", 0, -0.3, 0.3]]),
+  penguin: merge([[SG(0.5, 9), "#1d2433", 0, 0.65, 0, 0, 0, 0, 1, 1.3, 0.9], [SG(0.4, 9), "#ffffff", 0, 0.6, 0.16, 0, 0, 0, 1, 1.25, 0.85], [SG(0.32, 8), "#1d2433", 0, 1.4], [CG(0.09, 0.3, 5), "#ff9d1f", 0, 1.38, 0.4, Math.PI / 2], [SG(0.05, 5), "#fff", -0.12, 1.5, 0.28], [SG(0.05, 5), "#fff", 0.12, 1.5, 0.28], [BG(0.12, 0.6, 0.3), "#1d2433", 0.52, 0.75, 0, 0, 0, 0.35], [BG(0.12, 0.6, 0.3), "#1d2433", -0.52, 0.75, 0, 0, 0, -0.35], [BG(0.28, 0.08, 0.4), "#ff9d1f", 0.2, 0.06, 0.14], [BG(0.28, 0.08, 0.4), "#ff9d1f", -0.2, 0.06, 0.14]]),
+  star: merge([[starGeo(0.68), "#ffc400"]]), gem: merge([[new THREE.OctahedronGeometry(0.58), "#22c3ff", 0, 0, 0, 0, 0, 0, 1, 1.35, 1], [new THREE.OctahedronGeometry(0.3), "#d8f8ff", 0, 0.28, 0, 0, 0, 0, 1.3, 0.8, 1.3]]), ruby: merge([[starGeo(0.85), "#ff1f3d"], [starGeo(0.45), "#ffb3c0", 0, 0, 0, 0, 0, 0, 1, 1, 1.5]]),
+  magnet: merge([...Array.from({ length: 9 }, (_, i) => { const a = i / 8 * Math.PI; return [BG(0.3, 0.3, 0.3), "#e3263a", Math.cos(a) * 0.5, 0.1 + Math.sin(a) * 0.5, 0, 0, 0, a]; }), [BG(0.3, 0.55, 0.3), "#e3263a", 0.5, -0.15], [BG(0.3, 0.55, 0.3), "#e3263a", -0.5, -0.15], [BG(0.32, 0.25, 0.32), "#eee", 0.5, -0.5], [BG(0.32, 0.25, 0.32), "#eee", -0.5, -0.5]]),
+  shield: merge([[YG(0.75, 0.75, 0.16, 6), "#2462e8", 0, 0, 0, Math.PI / 2], [YG(0.55, 0.55, 0.2, 6), "#9fd0ff", 0, 0, 0, Math.PI / 2], [starGeo(0.32), "#ffd23f"]]),
+  clock: merge([[YG(0.72, 0.72, 0.2, 18), "#ffd23f", 0, 0, 0, Math.PI / 2], [YG(0.58, 0.58, 0.24, 18), "#ffffff", 0, 0, 0, Math.PI / 2], [BG(0.08, 0.45, 0.28), "#222", 0, 0.18], [BG(0.32, 0.08, 0.28), "#222", 0.13, 0], [SG(0.2, 7), "#e3263a", -0.45, 0.72], [SG(0.2, 7), "#e3263a", 0.45, 0.72]]),
+  finish: merge([[YG(0.22, 0.22, 6, 8), "#e3263a", -7, 3], [YG(0.22, 0.22, 6, 8), "#e3263a", 7, 3], ...Array.from({ length: 28 }, (_, i) => [BG(1, 0.7, 0.15), (i + Math.floor(i / 14)) % 2 ? "#111" : "#fff", -6.5 + i % 14, 5.2 + Math.floor(i / 14) * 0.7]), ...Array.from({ length: 28 }, (_, i) => [new THREE.PlaneGeometry(1, 1), (i + Math.floor(i / 14)) % 2 ? "#222" : "#fff", -6.5 + i % 14, 0.05, Math.floor(i / 14), -Math.PI / 2])])
 };
-let taal = "en", mobieleBesturing = false;
-try { if (localStorage.getItem("sneeuwbalTaal") === "nl") taal = "nl"; mobieleBesturing = localStorage.getItem("sneeuwbalMobiel") === "true"; } catch(e) {}
-function t(key) { return UI_TEXT[taal][key]; }
-function pasTaalToe() {
-  document.documentElement.lang = taal;
-  document.title = UI_TEXT[taal].title.replace(/^⛄ /, "");
-  document.getElementById("gameTitle").textContent = t("title");
-  document.getElementById("introText").textContent = t("intro");
-  document.getElementById("collectText").textContent = t("collectibles");
-  document.getElementById("obstacleText").textContent = t("obstacles");
-  document.getElementById("boostHelp").textContent = t("boostHelp");
-  document.getElementById("controlsHelp").textContent = t("controls");
-  document.getElementById("timeHelp").textContent = t("timeHelp");
-  document.getElementById("gameOverTitle").textContent = t("gameOver");
-  document.getElementById("finalScoreLabel").textContent = t("finalScore");
-  document.getElementById("startKnop").textContent = t("start");
-  document.getElementById("opnieuwKnop").textContent = t("again");
-  const langSwitch = document.getElementById("langSwitch");
-  langSwitch.querySelector('[data-lang="en"]').classList.toggle("active", taal === "en");
-  langSwitch.querySelector('[data-lang="nl"]').classList.toggle("active", taal === "nl");
-  document.getElementById("mobileToggle").textContent = mobieleBesturing ? t("mobileOn") : t("mobileOff");
-  document.getElementById("mobileToggle").setAttribute("aria-pressed", String(mobieleBesturing));
-  toonHighscore(); updateBoostTekst();
-  if (bezig) { scoreTekst.textContent = t("score") + score; tijdTekst.textContent = t("time") + Math.ceil(tijdOver); }
+const GLOW = { xmas: [lights(0), lights(1)], cabin: [merge([[BG(0.7, 0.7, 0.08), "#ffd977", -1.3, 1.2, 1.74], [BG(0.7, 0.7, 0.08), "#ffd977", 1.3, 1.2, 1.74], [BG(0.08, 0.8, 0.8), "#ffc95c", 2.03, 1.2]]), null], lava: [merge([[YG(0.75, 0.9, 0.12, 8), "#ff7a1f", 0, 2.2]]), null] };
+const MAT = { star: shiny, gem: shiny, ruby: shiny, magnet: shiny, shield: shiny, clock: shiny, crystal: glass, ice: glass };
+
+// ================== SKY, MOUNTAINS, GROUND ==================
+const skyC = document.createElement("canvas"); skyC.width = 8; skyC.height = 256; const skyT = new THREE.CanvasTexture(skyC); scene.background = skyT;
+function softDot(a, b) { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), q = g.createRadialGradient(32, 32, a, 32, 32, 32); q.addColorStop(0, "rgba(255,255,255,1)"); q.addColorStop(b, "rgba(255,255,255,.45)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); }
+const flakeTex = softDot(6, 0.5), far = new THREE.Group(); scene.add(far);
+const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(12, 0.35), fog: false, transparent: true, depthWrite: false })); sunSprite.position.set(70, 62, -260); sunSprite.scale.setScalar(64); far.add(sunSprite);
+const mountMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
+{ const p = [], r = rng(9); for (let i = 0; i < 26; i++) { const x = -330 + i * 26, h = 46 + r() * 52, z = -270 + r() * 40, w = 30 + r() * 22, a = r() * 3; p.push([CG(w, h, 6), i % 2 ? "#d2d2d2" : "#dedede", x, h / 2 - 44, z, 0, a], [CG(w * 0.37, h * 0.37, 6), "#ffffff", x, h - h * 0.185 - 43.6, z, 0, a]); } p.push([BG(760, 120, 6), "#cccccc", 0, -98, -226]); const m = new THREE.Mesh(merge(p), mountMat); m.frustumCulled = false; far.add(m); }
+const haze = (() => { const c = document.createElement("canvas"); c.width = 4; c.height = 64; const g = c.getContext("2d"), q = g.createLinearGradient(0, 64, 0, 0); q.addColorStop(0, "#fff"); q.addColorStop(0.55, "#fff"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 4, 64); const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 110), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, fog: false })); m.position.set(0, -36, -158); return m; })(); far.add(haze);
+const starPts = (() => { const p = [], r = rng(4); for (let i = 0; i < 420; i++) p.push((r() - 0.5) * 620, 20 + r() * 210, -290 + r() * 12); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.7, fog: false, map: flakeTex, transparent: true, depthWrite: false })); })(); starPts.frustumCulled = false; far.add(starPts);
+const aurora = new THREE.Group(); { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d"); for (let x = 0; x < 256; x++) { const q = g.createLinearGradient(0, 64, 0, 0), a = 0.25 + 0.3 * Math.sin(x * 0.1) + 0.2 * Math.sin(x * 0.29); q.addColorStop(0, "rgba(70,255,170,0)"); q.addColorStop(0.2, `rgba(70,255,170,${Math.max(0, a)})`); q.addColorStop(1, "rgba(150,80,255,0)"); g.fillStyle = q; g.fillRect(x, 0, 1, 64); } const tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(560, 90), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); m.position.set(i * 40 - 40, 66 + i * 20, -285 + i); m.rotation.z = (i - 1) * 0.1; aurora.add(m); } } far.add(aurora);
+
+const hillH = (x, z) => { const a = Math.max(0, Math.abs(x) - 7.4); return a * 0.3 + Math.min(1, a / 5) * (Math.sin(z * Math.PI / 15 + x * 0.35) * 0.7 + Math.sin(z * Math.PI / 30 + x * 0.16) * 1.1 + 0.9); };
+const snowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), r = rng(2); g.fillStyle = "#f7fbff"; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 520; i++) { g.fillStyle = `rgba(150,190,225,${r() * 0.3})`; g.beginPath(); g.ellipse(r() * 256, r() * 256, 1 + r() * 7, 0.6 + r() * 2, 0, 0, 7); g.fill(); } for (let i = 0; i < 160; i++) { g.fillStyle = "#fff"; g.fillRect(r() * 256, r() * 256, 2, 2); } const x = new THREE.CanvasTexture(c); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(12, 6); x.anisotropy = 4; return x; })();
+const groundMat = bent(new THREE.MeshStandardMaterial({ map: snowTex, roughness: 0.95 })), GL = 60, grounds = [];
+{ const g = new THREE.PlaneGeometry(130, GL, 52, 24); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, hillH(p.getX(i), p.getZ(i))); g.computeVertexNormals(); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(g, groundMat); m.receiveShadow = true; m.frustumCulled = false; scene.add(m); grounds.push(m); } }
+
+// ================== THE BALL AND ITS SKINS ==================
+const SKINS = [["Snowball", "Sneeuwbal", 0], ["Football", "Voetbal", 12], ["Melon", "Meloen", 18], ["Cookie", "Koekje", 25], ["Planet", "Planeet", 35], ["Bauble", "Kerstbal", 45], ["Lava", "Lava", 60], ["Disco", "Disco", 80]];
+function skinCanvas(i) {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 256; const g = c.getContext("2d"), r = rng(i + 70), dot = (col, n, a, b) => { g.fillStyle = col; for (let k = 0; k < n; k++) { g.beginPath(); g.ellipse(r() * 512, r() * 256, a + r() * b, (a + r() * b) * 0.8, r() * 3, 0, 7); g.fill(); } }, fill = q => { g.fillStyle = q; g.fillRect(0, 0, 512, 256); };
+  if (i === 0) { fill("#fbfdff"); dot("rgba(140,185,225,.35)", 46, 6, 20); dot("rgba(255,255,255,.9)", 60, 4, 12); dot("#7a6148", 12, 1, 3); }
+  if (i === 1) { fill("#fff"); g.fillStyle = "#1a1a1a"; for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) { g.beginPath(); for (let k = 0; k < 5; k++) g.lineTo(x * 85 + (y % 2) * 42 + 20 + Math.cos(k * 1.257) * 21, y * 64 + 32 + Math.sin(k * 1.257) * 18); g.fill(); } }
+  if (i === 2) { fill("#3fa34d"); g.strokeStyle = "#14532d"; g.lineWidth = 15; for (let x = 0; x < 9; x++) { g.beginPath(); for (let y = 0; y <= 256; y += 8) g.lineTo(x * 64 + Math.sin(y * 0.11 + x) * 8, y); g.stroke(); } }
+  if (i === 3) { fill("#d79a55"); dot("rgba(150,90,40,.4)", 60, 3, 8); dot("#4a2412", 36, 7, 9); }
+  if (i === 4) { fill("#1f74d1"); dot("#3fae5a", 16, 16, 34); dot("#d8c27a", 7, 8, 12); dot("rgba(255,255,255,.75)", 18, 8, 22); g.fillStyle = "#fff"; g.fillRect(0, 0, 512, 22); g.fillRect(0, 234, 512, 22); }
+  if (i === 5) { fill("#c4152b"); g.fillStyle = "#ffd23f"; g.fillRect(0, 88, 512, 12); g.fillRect(0, 156, 512, 12); for (let x = 0; x < 16; x++) { g.beginPath(); g.arc(x * 32 + 16, 128, 9, 0, 7); g.fill(); } g.fillStyle = "#fff"; for (let x = 0; x < 16; x++) { g.fillRect(x * 32, 40, 12, 12); g.fillRect(x * 32 + 16, 206, 12, 12); } }
+  if (i === 6) { fill("#2a1212"); g.lineWidth = 6; for (const [col, w] of [["#ff4a00", 9], ["#ffd23f", 3]]) { const q = rng(99); g.strokeStyle = col; g.lineWidth = w; for (let k = 0; k < 26; k++) { let x = q() * 512, y = q() * 256; g.beginPath(); g.moveTo(x, y); for (let n = 0; n < 5; n++) g.lineTo(x += (q() - 0.5) * 90, y += (q() - 0.5) * 70); g.stroke(); } } }
+  if (i === 7) for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) { g.fillStyle = `hsl(${r() * 360} ${r() * 70}% ${55 + r() * 40}%)`; g.fillRect(x * 16, y * 16, 15, 15); }
+  return c;
 }
-document.getElementById("langSwitch").addEventListener("click", () => {
-  taal = taal === "en" ? "nl" : "en";
-  try { localStorage.setItem("sneeuwbalTaal", taal); } catch(e) {}
-  pasTaalToe();
-});
-function zetMobieleBesturing(aan) {
-  mobieleBesturing = aan;
-  touch.classList.toggle("enabled", aan);
-  document.getElementById("mobileToggle").textContent = aan ? t("mobileOn") : t("mobileOff");
-  document.getElementById("mobileToggle").setAttribute("aria-pressed", String(aan));
-  try { localStorage.setItem("sneeuwbalMobiel", String(aan)); } catch(e) {}
+const ballMat = new THREE.MeshStandardMaterial({ roughness: 0.75 }), ball = new THREE.Group(), ballMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 26), ballMat); ballMesh.castShadow = true; ball.add(ballMesh); scene.add(ball);
+const bubble = new THREE.Mesh(new THREE.SphereGeometry(1.22, 20, 16), new THREE.MeshBasicMaterial({ color: 0x66c2ff, transparent: true, opacity: 0.28, depthWrite: false })); ball.add(bubble);
+function setSkin(i) { if (ballMat.map) ballMat.map.dispose(); ballMat.map = new THREE.CanvasTexture(skinCanvas(i)); ballMat.metalness = i === 7 ? 0.45 : i === 5 ? 0.3 : 0; ballMat.roughness = i === 7 || i === 5 ? 0.25 : 0.75; ballMat.emissive.set(i === 6 ? "#ffffff" : "#000000"); ballMat.emissiveMap = i === 6 ? ballMat.map : null; ballMat.needsUpdate = true; }
+setSkin(save.skin);
+
+// ================== TRAIL, SNOW, PARTICLES ==================
+const TN = 110, trail = { pts: [], geo: new THREE.BufferGeometry(), arr: new Float32Array(TN * 6) };
+{ const ix = []; for (let i = 0; i < TN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trail.geo.setAttribute("position", new THREE.BufferAttribute(trail.arr, 3)); trail.geo.setIndex(ix); const m = new THREE.Mesh(trail.geo, bent(new THREE.MeshBasicMaterial({ color: 0x8db4d8, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }))); m.frustumCulled = false; scene.add(m); }
+function updateTrail() {
+  const p = trail.pts, z = ball.position.z; if (!p.length || p[0][1] - z > 0.45) { p.unshift([ball.position.x, z, G.jy > 0.05 ? 0 : G.size * 0.72]); if (p.length > TN) p.pop(); }
+  for (let i = 0; i < TN; i++) { const q = p[i] || p[p.length - 1], k = i * 6, w = q[2]; trail.arr[k] = q[0] - w; trail.arr[k + 3] = q[0] + w; trail.arr[k + 1] = trail.arr[k + 4] = 0.04; trail.arr[k + 2] = trail.arr[k + 5] = q[1]; } trail.geo.attributes.position.needsUpdate = true;
+}
+const FN = 1500, fl = new Float32Array(FN * 3), fs = new Float32Array(FN), fGeo = new THREE.BufferGeometry(); fGeo.setAttribute("position", new THREE.BufferAttribute(fl, 3));
+for (let i = 0; i < FN; i++) { fl[i * 3] = (Math.random() - 0.5) * 60; fl[i * 3 + 1] = Math.random() * 26; fl[i * 3 + 2] = -Math.random() * 70 + 12; fs[i] = 2 + Math.random() * 3; }
+const flakeMat = new THREE.PointsMaterial({ map: flakeTex, size: 0.42, transparent: true, opacity: 0.95, depthWrite: false, fog: false }), flakes = new THREE.Points(fGeo, flakeMat); flakes.frustumCulled = false; scene.add(flakes);
+function updateFlakes(dt, moved) { const up = theme.ember ? -0.6 : 1, wind = theme.flakes ? 16 : 1.2; for (let i = 0; i < FN; i++) { const k = i * 3; fl[k + 1] -= fs[i] * dt * up * (theme.flakes ? 2 : 1); fl[k + 2] += moved * 0.75; fl[k] -= (wind + Math.sin(i + clock) * 1.2) * dt; if (fl[k + 1] < 0) fl[k + 1] += 26; if (fl[k + 1] > 26) fl[k + 1] -= 26; if (fl[k + 2] > 14) fl[k + 2] -= 74; if (fl[k] < -30) fl[k] += 60; } fGeo.attributes.position.needsUpdate = true; flakes.position.set(ball.position.x * 0.5, 0, ball.position.z); }
+const PN = 420, pp = new Float32Array(PN * 3).fill(-999), pc = new Float32Array(PN * 3), pv = Array.from({ length: PN }, () => ({ x: 0, y: 0, z: 0, l: 0 })), pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pp, 3)); pGeo.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+const puffs = new THREE.Points(pGeo, bent(new THREE.PointsMaterial({ map: flakeTex, size: 0.75, vertexColors: true, transparent: true, depthWrite: false }))); puffs.frustumCulled = false; scene.add(puffs); let pi = 0; const tmpC = new THREE.Color();
+function puff(x, y, z, n, col, v, up) { for (let i = 0; i < n; i++) { const k = pi++ % PN, q = pv[k]; pp[k * 3] = x; pp[k * 3 + 1] = y; pp[k * 3 + 2] = z; tmpC.set(Array.isArray(col) ? col[i % col.length] : col); pc[k * 3] = tmpC.r; pc[k * 3 + 1] = tmpC.g; pc[k * 3 + 2] = tmpC.b; q.x = (Math.random() - 0.5) * v; q.y = Math.random() * (up || v * 0.7); q.z = (Math.random() - 0.5) * v - G.speed * 0.5; q.l = 0.5 + Math.random() * 0.5; } pGeo.attributes.color.needsUpdate = true; }
+function updatePuffs(dt) { for (let k = 0; k < PN; k++) { const q = pv[k]; if (q.l <= 0) continue; q.l -= dt; if (q.l <= 0) { pp[k * 3 + 1] = -999; continue; } q.y -= 15 * dt; pp[k * 3] += q.x * dt; pp[k * 3 + 1] = Math.max(0.05, pp[k * 3 + 1] + q.y * dt); pp[k * 3 + 2] += q.z * dt; } pGeo.attributes.position.needsUpdate = true; }
+// The avalanche: one lumpy rolling wall of snow
+const ava = new THREE.Group(); { const p = [], r = rng(13); for (let i = 0; i < 46; i++) p.push([SG(1.6 + r() * 2.2, 7), r() < 0.5 ? "#ffffff" : "#dfeaf5", (r() - 0.5) * 30, r() * 5, r() * 6]); const g = merge(p); for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g, solid); m.position.z = i * 4; m.scale.y = 1 + i * 0.6; ava.add(m); } ava.visible = false; scene.add(ava); }
+
+// ================== DECOR ==================
+const decor = Array.from({ length: 84 }, () => { const m = new THREE.Mesh(GEO.tree, solid), a = new THREE.Mesh(GLOW.xmas[0], lampA), b = new THREE.Mesh(GLOW.xmas[1], lampB); m.castShadow = true; m.add(a, b); m.userData = { a, b }; scene.add(m); return m; });
+function placeDecor(m, z) { const k = theme.decor[Math.floor(Math.random() * theme.decor.length)], side = Math.random() < 0.5 ? -1 : 1, x = side * (k === "cabin" ? 12 + Math.random() * 14 : 8.6 + Math.pow(Math.random(), 1.4) * 30), g = GLOW[k]; m.geometry = GEO[k]; m.material = MAT[k] || solid; m.position.set(x, hillH(x, z) - 0.15, z); m.rotation.y = k === "cabin" ? -side * 0.9 : Math.random() * 6; m.scale.setScalar(k === "cabin" ? 1.25 : 0.85 + Math.random() * 0.8); m.userData.a.visible = !!g; m.userData.b.visible = !!(g && g[1]); if (g) { m.userData.a.geometry = g[0]; if (g[1]) m.userData.b.geometry = g[1]; } }
+let theme = THEMES.day;
+function setTheme(k) {
+  theme = THEMES[k]; const g = skyC.getContext("2d"), q = g.createLinearGradient(0, 0, 0, 256); q.addColorStop(0, theme.top); q.addColorStop(0.62, theme.hor); q.addColorStop(1, theme.hor); g.fillStyle = q; g.fillRect(0, 0, 8, 256); skyT.needsUpdate = true;
+  scene.fog.color.set(theme.hor); scene.fog.far = theme.fog || 150; scene.fog.near = (theme.fog || 150) * 0.28; groundMat.color.set(theme.snow); hemi.intensity = theme.amb; hemi.color.set(theme.hor).lerp(new THREE.Color("#fff"), 0.6); hemi.groundColor.set(theme.snow).multiplyScalar(0.7); sun.color.set(theme.sun); sun.intensity = theme.si; sunSprite.material.color.set(theme.sun); sunSprite.visible = !theme.flakes; mountMat.color.set(theme.mt); haze.material.color.set(theme.hor); starPts.visible = !!theme.stars; aurora.visible = !!theme.aurora; flakeMat.color.set(theme.ember ? "#ff8a3a" : "#ffffff");
 }
 
 // ================== GAME STATE ==================
-let bezig = false;
-let score = 0;
-let tijdOver = SPEELTIJD;
-let snelheid = START_SNELHEID;
-let vertraging = 0;
+let state = "menu", level = 0, L = null, rows = null, clock = 0, shake = 0, msgT = 0, camX = 0, fov = 66;
+const G = { speed: 0, base: 17, size: 1, jy: 0, vy: 0, vx: 0, x: 0, d: 0, score: 0, got: 0, gems: 0, combo: 0, boost: 0, boostT: 0, slow: 0, safe: 0, shield: 0, magnet: 0, time: 60, ava: 0, next: 0, air: false, ice: 0, big: false, zone: 0 };
+const keys = { l: false, r: false }, live = [], pool = {};
+const finish = new THREE.Mesh(GEO.finish, solid); finish.visible = false; scene.add(finish);
 
-let boostGebruikt = false;
-let boostTijd = 0;
-let boostFactor = 1;
-
-const toetsen = { links: false, rechts: false };
-
-const hud = document.getElementById("hud");
-const tijdTekst = document.getElementById("tijdTekst");
-const scoreTekst = document.getElementById("scoreTekst");
-const hsHud = document.getElementById("hsHud");
-const boostTekst = document.getElementById("boostTekst");
-const hsStart = document.getElementById("hsStart");
-const hsEind = document.getElementById("hsEind");
-const nieuwRecord = document.getElementById("nieuwRecord");
-const startscherm = document.getElementById("startscherm");
-const eindscherm = document.getElementById("eindscherm");
-const eindScore = document.getElementById("eindScore");
-const touch = document.getElementById("touch");
-
-function toonHighscore() {
-  hsHud.textContent = t("highscore") + highscore;
-  hsStart.textContent = "🏆 " + t("highscore") + highscore;
-  hsEind.textContent = "🏆 " + t("highscore") + highscore;
+function spawn(it) {
+  const p = pool[it.k] = pool[it.k] || []; let m = p.pop(); if (!m) { m = new THREE.Mesh(GEO[it.k], MAT[it.k] || solid); m.castShadow = it.k !== "ice"; if (it.k === "ice") m.receiveShadow = true; scene.add(m); }
+  m.visible = true; m.rotation.set(0, it.k === "tree" ? it.d : 0, 0); m.scale.setScalar(1); it.m = m; it.float = GOOD[it.k] || it.k === "magnet" || it.k === "shield" || it.k === "clock"; m.position.set(it.x, it.float ? 1.1 + it.y : it.k === "roller" ? 1 : 0, -it.d); live.push(it);
 }
-toonHighscore();
+function despawn(i) { const it = live[i]; it.m.visible = false; pool[it.k].push(it.m); it.m = null; live[i] = live[live.length - 1]; live.pop(); }
 
-function updateBoostTekst() {
-  if (boostTijd > 0) {
-    boostTekst.textContent = "⚡ BOOST! " + Math.round(boostFactor * 100) + "%";
-  } else if (boostGebruikt) {
-    boostTekst.textContent = t("boostUsed");
-  } else {
-    boostTekst.textContent = t("boostReady");
-  }
+function startGame(i) {
+  audio(); level = i; while (live.length) despawn(live.length - 1);
+  const def = LEVELS[i];
+  if (i < 0) { L = { items: [], safe: [], len: Infinity, endless: true, total: 1 }; rows = makeRows(L, rng(Date.now() & 0xffffff)); } else { L = buildLevel(i); rows = null; }
+  Object.assign(G, { base: i < 0 ? 18 : def.v, speed: 6, size: 1 + save.up[0] * 0.12, jy: 0, vy: 0, vx: 0, x: 0, d: 0, score: 0, got: 0, gems: 0, combo: 0, boost: 0, boostT: 0, slow: 0, safe: 0, shield: 0, magnet: 0, time: 60, ava: 45, next: 0, air: false, ice: 0, big: false, zone: 0 });
+  mKey = Math.pow(2, [0, 2, 4, -1, 3, -3, -2, 5, -4, 0][Math.max(0, i)] / 12); mDur = 0.235 - Math.max(0, i) * 0.006; mPos = 0;
+  resetWorld(i < 0 ? "day" : def.th); finish.visible = i >= 0; if (i >= 0) finish.position.set(0, 0, -L.len); ava.visible = i >= 0 && !!def.ava; keys.l = keys.r = false;
+  show(null); state = "play"; say(ava.visible ? t("avalanche") : t("go"), 1.6); hud();
 }
+function resetWorld(th) { setTheme(th); ball.position.set(0, 1, 0); trail.pts = []; grounds.forEach((g, k) => g.position.z = -k * GL + 20); decor.forEach(m => placeDecor(m, 14 - Math.random() * 190)); }
+function say(m, d) { $("msg").textContent = m; $("msg").classList.add("on"); msgT = d; }
+const v3 = new THREE.Vector3();
+function pop(txt, col) { v3.set(ball.position.x, ball.position.y + G.size, ball.position.z).project(camera); const e = document.createElement("div"); e.className = "pop"; e.textContent = txt; e.style.left = (v3.x + 1) / 2 * innerWidth - 14 + (Math.random() - 0.5) * 50 + "px"; e.style.top = (1 - v3.y) / 2 * innerHeight - 30 + "px"; if (col) e.style.color = col; document.body.append(e); setTimeout(() => e.remove(), 800); }
 
-function startBoost() {
-  if (!bezig || boostGebruikt) return;
-  boostGebruikt = true;
-  boostTijd = BOOST_DUUR;
-  boostFactor = BOOST_START_FACTOR;
-  vertraging = 0;
-  geluidBoost();
-  updateBoostTekst();
+const VALUE = { star: 10, gem: 25, ruby: 50 }, RAD = { tree: 0.6, rock: 0.85, snowman: 0.8, roller: 0.95, penguin: 0.45 }, TALL = { tree: 4, rock: 1.3, snowman: 3, roller: 2, penguin: 1.6 };
+const mult = () => Math.min(5, 1 + Math.floor(G.combo / 8));
+function gainBoost(n) { const was = G.boost; G.boost = Math.min(100, G.boost + n); if (was < 100 && G.boost >= 100 && G.boostT <= 0) say("⚡ " + t("boostReady"), 1); }
+function collect(it) { const m0 = mult(); G.combo++; const v = VALUE[it.k] * mult(); G.score += v; G.got++; if (it.k === "gem") G.gems++; if (it.k === "ruby") G.gems += 3; G.size = Math.min(2.4, G.size + 0.0125); gainBoost(it.k === "star" ? 3 : 6); sfx("coin", G.combo); pop("+" + v, it.k === "ruby" ? "#ff8a9a" : it.k === "gem" ? "#9fe8ff" : "#ffe27a"); puff(it.x, 1.2 + it.y, -it.d, 8, it.k === "gem" ? "#6fe0ff" : it.k === "ruby" ? "#ff5570" : "#ffd84a", 8); if (mult() > m0) say(t("combo") + " ×" + mult(), 0.9); }
+function smash(it) { const v = 20 * mult(); G.score += v; gainBoost(6); shake = 0.35; sfx("smash"); pop("💥 +" + v); puff(it.x, 1.2, -it.d, 34, it.k === "tree" ? ["#2c8a55", "#ffffff", "#1d6b3a", "#8a5a34"] : it.k === "snowman" ? ["#ffffff", "#ffffff", "#d3263a", "#ff8a1f"] : it.k === "fence" ? ["#e3263a", "#ffffff", "#8a5a34"] : ["#8b95a2", "#ffffff", "#5f6774"], 16); }
+function hurt(dmg) {
+  if (G.safe > 0) return; G.safe = 1.1; shake = 0.8; G.combo = 0; sfx("hit"); puff(ball.position.x, 1, ball.position.z, 30, "#ffffff", 15);
+  if (G.shield > 0) { G.shield = 0; return; }
+  G.size -= dmg; G.score = Math.max(0, G.score - 20); G.slow = 1.1; pop("-20", "#ff8080");
+  if (G.size < 0.5) { if (level < 0) G.size = 0.5; else end(false); }
 }
+function tryJump() { if (state === "play" && !G.air) { G.vy = 11.5; G.air = true; sfx("jump"); } }
+function tryBoost() { if (state === "play" && G.boost >= 100) { G.boost = 0; G.boostT = 3.5 + save.up[2] * 0.6; G.slow = 0; sfx("boost"); say("⚡ " + t("boost").toUpperCase() + "!", 0.8); } }
 
-// ================== CONTROLS ==================
-window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") toetsen.links = true;
-  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") toetsen.rechts = true;
-  if (e.key === "ArrowUp" || e.key.toLowerCase() === "w") {
-    e.preventDefault();
-    startBoost();
-  }
-  if (e.key.toLowerCase() === "m") zetGeluid(!geluidAan);
-});
-window.addEventListener("keyup", (e) => {
-  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") toetsen.links = false;
-  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") toetsen.rechts = false;
-});
-
-function koppelKnop(id, richting) {
-  const el = document.getElementById(id);
-  const down = (e) => { if (e.cancelable) e.preventDefault(); toetsen[richting] = true; };
-  const up = (e) => { if (e && e.cancelable) e.preventDefault(); toetsen[richting] = false; };
-  el.addEventListener("pointerdown", down);
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => el.addEventListener(type, up));
-  el.addEventListener("touchstart", down, { passive: false });
-  ["touchend", "touchcancel"].forEach(type => el.addEventListener(type, up, { passive: false }));
-}
-koppelKnop("linksKnop", "links");
-koppelKnop("rechtsKnop", "rechts");
-const boostButton = document.getElementById("boostKnop");
-boostButton.addEventListener("pointerdown", (e) => { if (e.cancelable) e.preventDefault(); startBoost(); });
-boostButton.addEventListener("touchstart", (e) => { if (e.cancelable) e.preventDefault(); startBoost(); }, { passive: false });
-document.getElementById("mobileToggle").addEventListener("click", () => zetMobieleBesturing(!mobieleBesturing));
-document.getElementById("langSwitch").addEventListener("pointerdown", e => e.stopPropagation());
-zetMobieleBesturing(mobieleBesturing);
-pasTaalToe();
-
-document.getElementById("geluidKnop").addEventListener("click", (e) => {
-  startAudio();
-  zetGeluid(!geluidAan);
-  e.target.blur();
-});
-
-// ================== START / END GAME ==================
-function startSpel() {
-  startAudio();
-
-  objecten.forEach((o) => scene.remove(o));
-  objecten.length = 0;
-  resetGrond();
-  resetDecoratie();
-
-  score = 0;
-  tijdOver = SPEELTIJD;
-  snelheid = START_SNELHEID;
-  vertraging = 0;
-  boostGebruikt = false;
-  boostTijd = 0;
-  boostFactor = 1;
-  balGrootte = START_GROOTTE;
-  bal.scale.setScalar(balGrootte);
-  bal.position.set(0, balGrootte, 0);
-  bal.rotation.set(0, 0, 0);
-
-  sneeuwMiddenX = bal.position.x; sneeuwMiddenZ = bal.position.z;
-  for (let i = 0; i < AANTAL_VLOKKEN; i++) zetVlok(i, bal.position.x, bal.position.z);
-  for (let z = -20; z > -150; z -= 8) spawnObject(z);
-
-  scoreTekst.textContent = t("score") + 0;
-  tijdTekst.textContent = t("time") + SPEELTIJD;
-  updateBoostTekst();
-  toonHighscore();
-  startscherm.style.display = "none";
-  eindscherm.style.display = "none";
-  hud.style.display = "flex";
-  bezig = true;
-
-  stopMuziek();
-  startMuziek();
-}
-
-function eindSpel() {
-  bezig = false;
-  stopMuziek();
-  hud.style.display = "none";
-  eindScore.textContent = score;
-
-  if (score > highscore) {
-    highscore = score;
-    slaHighscoreOp();
-    nieuwRecord.textContent = t("newRecord");
-    geluidRecord();
-  } else {
-    nieuwRecord.textContent = "";
-  }
-  toonHighscore();
-  eindscherm.style.display = "flex";
-}
-
-document.getElementById("startKnop").addEventListener("click", startSpel);
-document.getElementById("opnieuwKnop").addEventListener("click", startSpel);
-
-// ================== COLLISION WITH TREE OR ROCK ==================
-function raakObstakel() {
-  score = Math.max(0, score - STRAF_PUNTEN);
-  balGrootte = Math.max(START_GROOTTE, balGrootte - KRIMP_BIJ_BOTSING);
-  geluidBots();
-
-  if (boostTijd > 0) {
-    if (boostFactor >= BOOST_START_FACTOR) {
-      boostFactor = BOOST_NA_BOTS_FACTOR;
-    } else if (boostFactor >= BOOST_NA_BOTS_FACTOR) {
-      boostFactor = 1;
-      boostTijd = 0;
+function update(dt) {
+  if (rows) { const z = Math.floor(G.d / 600); rows(G.d + 260, ["ccotgs", "ccotgsrp", "ccotgrfi", "ccotgmfrs", "cotgmfrips"][Math.min(4, z)], G.base); if (L.items.length > 400 && G.next > 250) { L.items.splice(0, 200); G.next -= 200; } if (z !== G.zone) { G.zone = z; setTheme(["day", "sunset", "xmas", "ice", "night", "candy", "volcano"][z % 7]); decor.forEach(m => placeDecor(m, m.position.z)); say(t("newzone"), 1.4); } }
+  G.base += dt * (level < 0 ? 0.16 : 0.1); for (const k of ["boostT", "slow", "safe", "magnet", "ice"]) G[k] = Math.max(0, G[k] - dt); if (G.shield > 0) G.shield -= dt;
+  let target = G.base * (G.boostT > 0 ? 1.75 : G.slow > 0 ? 0.5 : 1); G.speed += (target - G.speed) * Math.min(1, dt * (target > G.speed ? 2.6 : 7));
+  const dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0), want = dir * (13 + G.base * 0.1); G.vx += (want - G.vx) * Math.min(1, dt * (G.ice > 0 && !G.air ? 1.5 : 13)); G.x += G.vx * dt; if (Math.abs(G.x) > 6) { G.x = Math.sign(G.x) * 6; G.vx *= -0.3; }
+  const moved = G.speed * dt; G.d += moved;
+  if (G.air) { G.vy -= 31 * dt; G.jy += G.vy * dt; if (G.jy <= 0) { G.jy = 0; G.air = false; sfx("land"); shake = Math.max(shake, 0.18); puff(G.x, 0.3, -G.d, 16, "#ffffff", 9); } }
+  else { G.size = Math.min(2.4, G.size + 0.012 * dt); if (Math.random() < dt * 34) puff(G.x + (Math.random() - 0.5) * G.size, 0.2, -G.d + G.size * 0.7, 1, G.boostT > 0 ? "#ffb02e" : "#ffffff", 3, 5); }
+  if (G.boostT > 0) puff(G.x, G.size + G.jy, -G.d + G.size, 1, ["#ff7a1a", "#ffd23f"][Math.random() * 2 | 0], 4);
+  const big = G.size >= 1.6; if (big && !G.big) { say("⛄ " + t("big"), 1.4); sfx("power"); } G.big = big;
+  ball.position.set(G.x, G.size + G.jy, -G.d); ball.scale.setScalar(G.size); ballMesh.rotateOnWorldAxis(v3.set(1, 0, 0), -moved / G.size); ballMesh.rotateOnWorldAxis(v3.set(0, 0, 1), -G.vx * dt / G.size); bubble.visible = G.shield > 0 || G.boostT > 0; bubble.material.color.set(G.boostT > 0 ? "#ffb02e" : "#66c2ff"); ballMesh.visible = !(G.safe > 0 && Math.floor(clock * 16) % 2);
+  while (G.next < L.items.length && L.items[G.next].d < G.d + 150) spawn(L.items[G.next++]);
+  const strong = G.boostT > 0, R = G.size * 0.78;
+  for (let i = live.length - 1; i >= 0; i--) {
+    const it = live[i], m = it.m;
+    if (it.k === "roller") { it.x = Math.sin(clock * 1.25 + it.ph) * 5; m.position.x = it.x; m.rotation.z = -it.x; } else if (it.k === "penguin") { m.rotation.z = Math.sin(clock * 9 + it.ph) * 0.2; m.position.y = Math.abs(Math.sin(clock * 6 + it.ph)) * 0.3; }
+    if (it.float) { m.rotation.y = clock * 3 + it.d; m.position.y = 1.1 + it.y + Math.sin(clock * 4 + it.d) * 0.12; if (G.magnet > 0 && GOOD[it.k] && it.d - G.d < 13 && it.d > G.d - 2) { it.x += (G.x - it.x) * dt * 8; it.y += (G.jy - it.y) * dt * 8; it.d += (G.d + 1 - it.d) * dt * 5; m.position.x = it.x; m.position.z = -it.d; } }
+    const dz = it.d - G.d, dx = it.x - G.x; if (dz < -14) { despawn(i); continue; } if (dz > 4 || it.hit) continue;
+    if (it.float) { if (Math.hypot(dx, dz) < 0.85 + R && Math.abs(1.1 + it.y - G.size - G.jy) < 1.05 + R) { despawn(i); if (GOOD[it.k]) collect(it); else { sfx("power"); say(t(it.k), 1); puff(it.x, 1, -it.d, 20, ["#ffd23f", "#66c2ff", "#ffffff"], 10); if (it.k === "magnet") G.magnet = 6 + save.up[1] * 1.5; if (it.k === "shield") G.shield = 15; if (it.k === "clock") G.time += 5; } } }
+    else if (it.k === "gate") { if (dz < 0) { it.hit = true; if (Math.abs(dx) < 1.9) { G.combo++; const v = 15 * mult(); G.score += v; gainBoost(8); sfx("coin", G.combo); pop("🚩 +" + v, "#9fd0ff"); puff(it.x, 2, -it.d, 16, ["#ff4a5e", "#4a86ff"], 9); } } }
+    else if (it.k === "ramp") { if (Math.abs(dx) < 1.5 + R * 0.4 && Math.abs(dz) < 1.6 && G.jy < 1) { it.hit = true; G.vy = 15.5; G.air = true; G.jy = Math.max(G.jy, 0.6); sfx("jump"); } }
+    else if (it.k === "ice") { if (Math.abs(dz) < 9) G.ice = 0.12; }
+    else if (it.k === "fence") { if (Math.abs(dz) < 0.35 + R * 0.5 && G.jy < 0.85) { if (strong || G.big) { if (!strong) G.size -= 0.12; smash(it); despawn(i); } else { it.hit = true; hurt(0.2); puff(G.x, 1, -it.d, 12, ["#e3263a", "#fff"], 10); } } }
+    else if (Math.hypot(dx, dz) < RAD[it.k] + R && G.jy < TALL[it.k] - 0.2) {
+      if (strong || it.k === "snowman" || (G.big && G.safe <= 0)) { if (!strong && it.k !== "snowman") G.size -= 0.12; smash(it); despawn(i); }
+      else if (G.safe <= 0) { hurt(it.k === "penguin" ? 0.12 : 0.2); puff(it.x, 1, -it.d, 14, it.k === "tree" ? "#2c8a55" : "#8b95a2", 12); despawn(i); if (state !== "play") return; }
     }
-  } else {
-    vertraging = TRAAG_DUUR;
   }
-  updateBoostTekst();
+  if (ava.visible) { G.ava = Math.min(48, G.ava + (G.speed - G.base * 0.94) * dt); if (G.ava < 4) { G.ava = 34; G.safe = 0; G.shield = 0; say(t("caught"), 1.2); hurt(0.3); if (state !== "play") return; } ava.position.set(0, -0.5 + Math.abs(Math.sin(clock * 8)) * 0.5, -G.d + G.ava); ava.children[0].rotation.x = Math.sin(clock * 5) * 0.12; if (Math.random() < 0.5) puff((Math.random() - 0.5) * 20, 1.5, -G.d + G.ava, 2, "#ffffff", 12); shake = Math.max(shake, 0.16 - G.ava * 0.004); }
+  if (level < 0) { G.time -= dt; if (G.time <= 0) { G.time = 0; end(true); } } else if (G.d >= L.len) end(true);
+  updateTrail(); updateFlakes(dt, moved); scroll(); hud();
+}
+function scroll() { for (const g of grounds) if (g.position.z - GL / 2 > ball.position.z + 22) g.position.z -= GL * grounds.length; for (const m of decor) if (m.position.z > ball.position.z + 16) placeDecor(m, m.position.z - 190); }
+
+const starStr = n => [1, 2, 3].map(i => i <= n ? "⭐" : "<s>⭐</s>").join("");
+function end(ok) {
+  if (state !== "play") return; state = "end"; save.gems += G.gems; let html;
+  if (level < 0) { const rec = G.score > highscore; if (rec) highscore = G.score; sfx(rec ? "win" : "lose"); html = `<h1>${t("timeup")}</h1><p style="font-size:54px;color:#ffd23f;font-weight:900;margin:0">${G.score}</p>${rec ? `<p>${t("record")}</p>` : ""}<p>🏆 ${t("best")}: ${highscore} · 💎 +${G.gems} · ${Math.floor(G.d)} m</p>`; }
+  else if (ok) { const pct = G.got / L.total, n = pct >= 0.7 ? 3 : pct >= 0.4 ? 2 : 1; save.done[level] = 1; save.stars[level] = Math.max(save.stars[level] || 0, n); save.best[level] = Math.max(save.best[level] || 0, G.score); sfx("win"); for (let i = 0; i < 7; i++) puff((i - 3) * 2, 4, -G.d - 6, 20, ["#ff4a5e", "#ffd23f", "#4a86ff", "#4dff9a"], 14); html = `<h1>${t("win")}</h1><p style="font-size:38px;margin:0">${starStr(n)}</p><p style="font-size:30px;color:#ffd23f;font-weight:900">${G.score}</p><p>${t("got")}: ${Math.round(pct * 100)}% · 💎 +${G.gems}</p>${n < 3 ? `<p>${t("hint3")}</p>` : ""}${level === LEVELS.length - 1 ? `<p>${t("all")}</p>` : ""}`; }
+  else { sfx("lose"); ballMesh.visible = false; html = `<h1>${t("lose")}</h1><p>${t("score")}: ${G.score} · ${Math.floor(G.d / L.len * 100)}% · 💎 +${G.gems}</p>`; }
+  store(); const mine = level; html += `<div class="row">${ok && level >= 0 && level < LEVELS.length - 1 ? `<button class="btn" data-a="next">${t("next")}</button>` : ""}<button class="btn ${ok && level >= 0 ? "alt" : ""}" data-a="restart">${t("again")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`;
+  setTimeout(() => { if (state === "end" && level === mine) dialog(html); }, 1300);
+}
+function hud() {
+  $("hName").textContent = level < 0 ? t("endless") : LEVELS[level][save.lang];
+  $("hScore").textContent = G.score; $("hCombo").textContent = mult() > 1 ? "×" + mult() : ""; $("sizeBar").style.width = Math.max(4, (G.size - 0.4) / 2 * 100) + "%"; const b = G.boostT > 0 ? G.boostT / (3.5 + save.up[2] * 0.6) * 100 : G.boost; $("boostBar").style.width = b + "%"; $("boostBar").classList.toggle("full", G.boost >= 100 || G.boostT > 0);
+  $("hGems").textContent = "💎 " + G.gems + (G.magnet > 0 ? " 🧲" : "") + (G.shield > 0 ? " 🛡️" : ""); $("progress").style.width = level < 0 ? Math.min(100, G.time / 60 * 100) + "%" : Math.min(100, G.d / L.len * 100) + "%"; $("hTime").textContent = level < 0 ? Math.ceil(G.time) + " s" : ""; $("hAva").textContent = ava.visible ? "🏔️ " + Math.floor(G.ava) + " m" : "";
 }
 
-// ================== GAME LOOP ==================
-const klok = new THREE.Clock();
-
-function animeer() {
-  requestAnimationFrame(animeer);
-  const dt = Math.min(klok.getDelta(), 0.05);
-  const tijdNu = Date.now() * 0.001;
-
-  // twinkle lights per tree, each light at its own rhythm
-  const alleBomen = objecten.concat(decoratie);
-  alleBomen.forEach((b) => {
-    if (!b.userData.lampjes) return;
-    b.userData.lampjes.forEach((lamp) => {
-      const aan = Math.sin(tijdNu * 3 + lamp.userData.faseOffset) > -0.2;
-      lamp.material.emissiveIntensity = aan ? 1.2 : 0.05;
-    });
-  });
-
-  if (bezig) {
-    tijdOver -= dt;
-    if (tijdOver <= 0) {
-      tijdOver = 0;
-      eindSpel();
-    }
-    tijdTekst.textContent = t("time") + Math.ceil(tijdOver);
-
-    balGrootte = Math.min(MAX_GROOTTE, balGrootte + GROEI_PER_SECONDE * dt);
-    bal.scale.setScalar(balGrootte);
-    bal.position.y = balGrootte;
-
-    snelheid = Math.min(MAX_SNELHEID, snelheid + dt * 0.4);
-
-    if (boostTijd > 0) {
-      boostTijd -= dt;
-      if (boostTijd <= 0) {
-        boostTijd = 0;
-        boostFactor = 1;
-        updateBoostTekst();
-      }
-    }
-
-    if (vertraging > 0) vertraging -= dt;
-
-    let huidigeSnelheid = snelheid;
-    if (boostTijd > 0) huidigeSnelheid = snelheid * boostFactor;
-    else if (vertraging > 0) huidigeSnelheid = snelheid * TRAAG_FACTOR;
-
-    if (toetsen.links) bal.position.x -= STUUR_SNELHEID * dt;
-    if (toetsen.rechts) bal.position.x += STUUR_SNELHEID * dt;
-    const rand = BAAN_BREEDTE / 2;
-    bal.position.x = Math.max(-rand, Math.min(rand, bal.position.x));
-
-    const afstand = huidigeSnelheid * dt;
-    bal.position.z -= afstand;
-    bal.rotation.x -= afstand / balGrootte;
-
-    // roll track behind the ball
-    updateRolSporen();
-
-    const extra = boostTijd > 0 ? 2 : 0;
-    const camAfstand = 9 + balGrootte * 2 + extra;
-    const camHoogte = 5 + balGrootte * 1.2;
-    camera.position.set(bal.position.x * 0.6, camHoogte, bal.position.z + camAfstand);
-    camera.lookAt(bal.position.x * 0.6, 1, bal.position.z - 8);
-
-    grondStukken.forEach((g) => {
-      if (g.position.z - GROND_LENGTE / 2 > bal.position.z + 20) {
-        g.position.z -= GROND_LENGTE * grondStukken.length;
-      }
-    });
-
-    const verste = objecten.length ? Math.min(...objecten.map((o) => o.position.z)) : bal.position.z;
-    if (verste > bal.position.z - 140) {
-      spawnObject(bal.position.z - 150 - Math.random() * 10);
-      spawnObject(bal.position.z - 150 - Math.random() * 20);
-    }
-
-    for (let i = objecten.length - 1; i >= 0; i--) {
-      const o = objecten[i];
-      if (o.userData.draait) o.rotation.y += dt * 3;
-
-      const dx = o.position.x - bal.position.x;
-      const dz = o.position.z - bal.position.z;
-      const afstandTotObject = Math.sqrt(dx * dx + dz * dz);
-      const raakAfstand = 0.5 + balGrootte * 0.9;
-
-      if (afstandTotObject < raakAfstand) {
-        if (o.userData.type === "punt") {
-          score += o.userData.punten;
-          balGrootte = Math.min(MAX_GROOTTE, balGrootte + GROEI_PER_PUNT);
-          geluidMunt(o.userData.geluidHoogte);
-        } else {
-          raakObstakel();
-        }
-        scoreTekst.textContent = t("score") + score;
-        scene.remove(o);
-        objecten.splice(i, 1);
-      } else if (o.position.z > bal.position.z + 15) {
-        scene.remove(o);
-        objecten.splice(i, 1);
-      }
-    }
-
-    decoratie.forEach((d) => {
-      if (d.position.z > bal.position.z + 20) d.position.z -= 240;
-    });
-
-    updateSneeuw(dt, bal.position.x, bal.position.z);
-  } else {
-    const kijk = Date.now() * 0.0003;
-    camera.position.set(
-      bal.position.x + Math.sin(kijk) * 10,
-      bal.position.y + 4,
-      bal.position.z + 9
-    );
-    camera.lookAt(bal.position.x, 1, bal.position.z - 5);
-    updateSneeuw(dt, bal.position.x, bal.position.z);
-  }
-
-  renderer.render(scene, camera);
+// ================== MENUS ==================
+function show(id) { for (const q of ["menu", "dialog"]) $(q).classList.toggle("on", q === id); $("hud").classList.toggle("on", id !== "menu"); $("touch").classList.toggle("on", !id && save.touch); if (id === "menu") $("msg").classList.remove("on"); }
+function dialog(h) { $("card").innerHTML = h; show("dialog"); }
+const upCost = i => [8, 18, 32, 50][save.up[i]];
+function menu(keep) {
+  if (!keep) { while (live.length) despawn(live.length - 1); finish.visible = ava.visible = false; Object.assign(G, { d: 0, x: 0, size: 1.3, jy: 0, speed: 9, boostT: 0, shield: 0, safe: 0, vx: 0 }); let open = 0; while (save.done[open] && open < 9) open++; resetWorld(LEVELS[open].th); ballMesh.visible = true; }
+  state = "menu"; document.documentElement.lang = save.lang; document.title = t("title").replace(/^⛄ /, ""); show("menu");
+  $("title").textContent = t("title"); $("intro").textContent = t("intro"); $("help").textContent = t("help"); $("bLang").textContent = save.lang === "nl" ? "🌍 Nederlands" : "🌍 English"; $("bSound").textContent = `${save.sound ? "🔊" : "🔇"} ${t("sound")}: ${t(save.sound ? "on" : "off")}`; $("bTouch").textContent = `📱 ${t("touch")}: ${t(save.touch ? "on" : "off")}`; $("bSound2").textContent = save.sound ? "🔊" : "🔇";
+  $("hScoreL").textContent = t("score"); $("hSizeL").textContent = t("size"); $("hBoostL").textContent = "⚡ " + t("boost"); let tot = 0; for (const k in save.stars) tot += save.stars[k];
+  $("hLevels").textContent = `🏔️ ${t("levels")}: ⭐ ${tot}/${LEVELS.length * 3}`; $("hShop").textContent = `🛒 ${t("shop")}: 💎 ${save.gems}`;
+  $("levels").innerHTML = LEVELS.map((l, i) => { const open = !i || save.done[i - 1] || save.done[i], q = THEMES[l.th]; return `<button class="lvl" data-l="${i}" ${open ? "" : `disabled title="${t("locked")}"`} style="background:linear-gradient(170deg,${q.top},${q.hor})"><small>${open ? i + 1 : "🔒"}</small><span class="stars">${starStr(save.stars[i] || 0)}</span><b>${l[save.lang]}</b><small>${l.len} m${l.ava ? " · 🏔️💨" : ""}${save.best[i] ? "<br>🏆 " + save.best[i] : ""}</small></button>`; }).join("") + `<button class="lvl" data-l="-1" style="background:linear-gradient(170deg,#b3261e,#ffb02e)"><small>∞</small><b>${t("endless")}</b><small>${t("endlessSub")}<br>🏆 ${t("best")}: ${highscore}</small></button>`;
+  $("shop").innerHTML = ["⛄", "🧲", "⚡"].map((e, i) => `<button class="item" data-u="${i}" ${save.up[i] < 4 && save.gems >= upCost(i) ? "" : "disabled"}><span>${e}</span>${t("up")[i]}<br>${t("lvl")} ${save.up[i]}/4 · ${save.up[i] < 4 ? "💎 " + upCost(i) : t("max")}</button>`).join("") + SKINS.map((q, i) => { const own = save.skins.includes(i); return `<button class="item ${save.skin === i ? "sel" : ""}" data-s="${i}" ${own || save.gems >= q[2] ? "" : "disabled"}><canvas width="92" height="92"></canvas>${q[save.lang === "nl" ? 1 : 0]}<br>${own ? (save.skin === i ? "✔" : "&nbsp;") : "💎 " + q[2]}</button>`; }).join("");
+  document.querySelectorAll("#shop canvas").forEach((c, i) => c.getContext("2d").drawImage(skinPrev[i], 100, 40, 180, 180, 0, 0, 92, 92));
 }
-animeer();
+const skinPrev = SKINS.map((_, i) => skinCanvas(i));
+$("levels").onclick = e => { const b = e.target.closest("[data-l]"); if (b && !b.disabled) startGame(+b.dataset.l); };
+$("shop").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled) return; audio(); if (b.dataset.u) { const i = +b.dataset.u; save.gems -= upCost(i); save.up[i]++; sfx("power"); } else { const i = +b.dataset.s; if (!save.skins.includes(i)) { save.gems -= SKINS[i][2]; save.skins.push(i); sfx("power"); } save.skin = i; setSkin(i); } store(); menu(true); };
+$("bLang").onclick = () => { save.lang = save.lang === "nl" ? "en" : "nl"; store(); menu(true); };
+function toggleSound() { save.sound = !save.sound; audio(); store(); $("bSound2").textContent = save.sound ? "🔊" : "🔇"; if (state === "menu") menu(true); }
+$("bSound").onclick = toggleSound; $("bSound2").onclick = e => { toggleSound(); e.currentTarget.blur(); }; $("bTouch").onclick = () => { save.touch = !save.touch; store(); menu(true); };
+function pause() { if (state !== "play") return; state = "pause"; dialog(`<h1>${t("paused")}</h1><div class="row"><button class="btn" data-a="resume">${t("resume")}</button><button class="btn alt" data-a="restart">${t("restart")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`); }
+function resume() { if (state === "pause") { state = "play"; keys.l = keys.r = false; show(null); } }
+$("card").onclick = e => { const a = e.target.dataset.a; if (a === "resume") resume(); if (a === "restart") startGame(level); if (a === "menu") menu(); if (a === "next") startGame(level + 1); };
+$("bPause").onclick = pause;
 
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
+// ================== INPUT ==================
+addEventListener("keydown", e => { const c = e.code; if (state === "play" && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"].includes(c)) e.preventDefault(); if (c === "ArrowLeft" || c === "KeyA") keys.l = true; if (c === "ArrowRight" || c === "KeyD") keys.r = true; if (e.repeat) return; if (c === "Space" || c === "ArrowUp" || c === "KeyW") tryJump(); if (c === "ShiftLeft" || c === "ShiftRight" || c === "ArrowDown" || c === "KeyS") tryBoost(); if (c === "KeyM") toggleSound(); if (c === "Escape" || c === "KeyP") state === "play" ? pause() : resume(); });
+addEventListener("keyup", e => { if (e.code === "ArrowLeft" || e.code === "KeyA") keys.l = false; if (e.code === "ArrowRight" || e.code === "KeyD") keys.r = false; });
+for (const [id, k] of [["tL", "l"], ["tR", "r"]]) { $(id).addEventListener("pointerdown", e => { e.preventDefault(); keys[k] = true; }); for (const q of ["pointerup", "pointercancel", "lostpointercapture", "pointerleave"]) $(id).addEventListener(q, () => keys[k] = false); }
+$("tJ").addEventListener("pointerdown", e => { e.preventDefault(); tryJump(); }); $("tB").addEventListener("pointerdown", e => { e.preventDefault(); tryBoost(); });
+$("touch").addEventListener("contextmenu", e => e.preventDefault());
+addEventListener("blur", () => { keys.l = keys.r = false; pause(); }); document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+// ================== FRAME ==================
+function resize() { renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize);
+function render(dt) {
+  if (msgT > 0 && (msgT -= dt) <= 0) $("msg").classList.remove("on"); shake = Math.max(0, shake - dt * 1.6);
+  const a = 0.55 + 0.45 * Math.sin(clock * 5), b = 0.55 - 0.45 * Math.sin(clock * 5); lampA.color.setScalar(0.35 + a * 0.75); lampB.color.setScalar(0.35 + b * 0.75);
+  bend.value.x = Math.sin(G.d * 0.0052) * 0.0011; bend.value.y = 0.0011 + Math.sin(G.d * 0.0037) * 0.0003;
+  const z = ball.position.z, narrow = innerWidth < innerHeight ? 14 : 0; camX += (ball.position.x * 0.7 - camX) * Math.min(1, dt * 7);
+  if (state === "menu") { const q = clock * 0.16; camera.position.set(Math.sin(q) * 7, 4.2, z + 10); camera.lookAt(0, 2, z - 8); fov = 66; }
+  else { camera.position.set(camX + (Math.random() - 0.5) * shake, 4.9 + G.size * 1.2 + G.jy * 0.35 + (Math.random() - 0.5) * shake, z + 8.5 + G.size * 1.9); camera.lookAt(camX * 0.9, 1.2 + G.jy * 0.3, z - 9); fov += ((G.boostT > 0 ? 82 : 66) - fov) * Math.min(1, dt * 4); }
+  camera.fov = fov + narrow; camera.updateProjectionMatrix(); far.position.set(camera.position.x, 0, z); aurora.children.forEach((m, i) => { m.material.map.offset.x = clock * 0.01; m.material.opacity = 0.55 + 0.35 * Math.sin(clock * 0.7 + i * 2); });
+  sun.position.set(ball.position.x + 14, 34, z + 10); sun.target.position.set(ball.position.x, 0, z - 8); renderer.render(scene, camera);
+}
+let last = 0;
+function frame(now) {
+  requestAnimationFrame(frame); const dt = Math.min(0.045, Math.max(0, (now - last) / 1000)); last = now; if (state === "pause") return; clock += dt;
+  if (state === "play") update(dt);
+  else { const v = state === "menu" ? 9 : G.speed *= Math.pow(0.35, dt); G.d += v * dt; ball.position.set(G.x, G.size + (G.jy = Math.max(0, G.jy - dt * 6)), -G.d); ball.scale.setScalar(Math.max(0.3, G.size)); bubble.visible = false; ballMesh.rotateOnWorldAxis(v3.set(1, 0, 0), -v * dt / G.size); updateTrail(); updateFlakes(dt, v * dt); scroll(); }
+  updatePuffs(dt); music(); render(dt);
+}
+resize(); menu(); requestAnimationFrame(frame);
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
 </body>
