@@ -81,12 +81,12 @@ const canvas = $("game"), ctx = canvas.getContext("2d");
 const TXT = {
   en: { intro: "Jump, fly and flip to the beat. Collect coins and find all 3 stars in every level!", levels: "Levels", skins: "Skins", sound: "Sound", music: "Music", practice: "Practice", on: "ON", off: "OFF",
     help: "SPACE, ↑, click or tap = jump. Hold to keep jumping, and hold to fly the rocket. Tap near a glowing ring in mid-air for an extra jump. ESC = pause. Practice mode gives you checkpoints.",
-    endless: "Endless", endlessSub: "How far can you get?", best: "Best", attempt: "Attempt", practiceTag: "PRACTICE", paused: "Paused", resume: "Continue", restart: "Restart", menu: "Menu", next: "Next level", again: "Play again",
+    endless: "Endless", endlessSub: "How far can you get?", adGo: "📺 Play an ad and go on (1×)", back: "Second chance!", best: "Best", attempt: "Attempt", practiceTag: "PRACTICE", paused: "Paused", resume: "Continue", restart: "Restart", menu: "Menu", next: "Next level", again: "Play again",
     done: "Level complete!", pdone: "Practice complete!", pdoneSub: "Now try it for real!", attempts: "Attempts", coins: "Coins", locked: "Finish the previous level", record: "New record!", over: "Crashed!", allDone: "You beat every level. Legend!",
     ship: "HOLD TO FLY!", ball: "TAP TO FLIP!", flip: "UPSIDE DOWN!", fast: "FASTER!", diff: ["Easy", "Normal", "Hard", "Harder", "Insane"] },
   nl: { intro: "Spring, vlieg en draai op de beat. Verzamel munten en vind alle 3 de sterren in elk level!", levels: "Levels", skins: "Skins", sound: "Geluid", music: "Muziek", practice: "Oefenen", on: "AAN", off: "UIT",
     help: "SPATIE, ↑, klik of tik = springen. Vasthouden = blijven springen, en in de raket vlieg je ermee omhoog. Tik in de lucht bij een lichtgevende ring voor een extra sprong. ESC = pauze. In de oefenstand krijg je checkpoints.",
-    endless: "Eindeloos", endlessSub: "Hoe ver kom jij?", best: "Beste", attempt: "Poging", practiceTag: "OEFENEN", paused: "Pauze", resume: "Verder", restart: "Opnieuw", menu: "Menu", next: "Volgend level", again: "Nog een keer",
+    endless: "Eindeloos", endlessSub: "Hoe ver kom jij?", adGo: "📺 Speel een reclame en ga verder (1×)", back: "Tweede kans!", best: "Beste", attempt: "Poging", practiceTag: "OEFENEN", paused: "Pauze", resume: "Verder", restart: "Opnieuw", menu: "Menu", next: "Volgend level", again: "Nog een keer",
     done: "Level gehaald!", pdone: "Oefenen gelukt!", pdoneSub: "Nu in het echt!", attempts: "Pogingen", coins: "Munten", locked: "Haal eerst het vorige level", record: "Nieuw record!", over: "Gecrasht!", allDone: "Je hebt elk level gehaald. Legende!",
     ship: "VASTHOUDEN = VLIEGEN!", ball: "TIK = OMDRAAIEN!", flip: "ONDERSTEBOVEN!", fast: "SNELLER!", diff: ["Makkelijk", "Normaal", "Moeilijk", "Moeilijker", "Waanzin"] }
 };
@@ -371,7 +371,7 @@ const PX = () => Math.min(W * 0.28, 250) / B;    // blocks between the left scre
 
 function startLevel(i) {
   audio(); lvl = i; def = i < 0 ? { seed: 1 + Math.floor(Math.random() * 1e6), c: LEVELS[7].c, bg: "space", bpm: 134, key: 2, d: 2 } : LEVELS[i];
-  L = i < 0 ? buildEndless(def.seed) : buildLevel(i); attempts = 1; check = null; show(null); respawn(); startMusic(def);
+  L = i < 0 ? buildEndless(def.seed) : buildLevel(i); attempts = 1; check = null; continued = false; paidCoins = 0; show(null); respawn(); startMusic(def);
 }
 function respawn() {
   if (check && save.practice) s = Object.assign({}, check);
@@ -390,7 +390,7 @@ function hud() {
 function burst(x, y, n, col, v) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = Math.random() * v; parts.push({ x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q, l: 0.4 + Math.random() * 0.5, c: col, s: 3 + Math.random() * 7 }); } }
 function die() {
   state = "dead"; deadT = 0; shake = 14; flash = 0.5; sfx("die"); burst(s.x + 0.5, s.y + 0.5, 46, skinColor(SKINS[save.skin], clock), 14);
-  if (lvl < 0) { const d = Math.floor(s.x), rec = d > save.endless; save.endless = Math.max(save.endless, d); save.coins += runCoins; store(); setTimeout(() => { if (state === "dead" && lvl < 0) endDialog(d, rec); }, 750); }
+  if (lvl < 0) { const d = Math.floor(s.x), rec = d > save.endless; save.endless = Math.max(save.endless, d); save.coins += runCoins - paidCoins; paidCoins = runCoins; store(); setTimeout(() => { if (state === "dead" && lvl < 0) endDialog(d, rec); }, 750); }
   else if (!save.practice) { save.best[lvl] = Math.max(save.best[lvl] || 0, Math.floor(s.x / L.len * 100)); save.coins += Math.floor(runCoins / 2); store(); }
 }
 function win() {
@@ -401,7 +401,37 @@ function win() {
     dialog(`<h1>${t(real ? "done" : "pdone")}</h1>${real ? `<div class="big stars" style="float:none">${starStr(stars)}</div>` : `<p>${t("pdoneSub")}</p>`}<p>${t("attempts")}: <b>${attempts}</b> · ${t("coins")}: <b>${runCoins}${real ? " + 20" : ""}</b></p>${real && lvl === LEVELS.length - 1 ? `<p>👑 ${t("allDone")}</p>` : ""}<div class="row">${real && lvl < LEVELS.length - 1 ? `<button class="btn" data-a="next">${t("next")}</button>` : ""}<button class="btn alt" data-a="restart">${t("again")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`);
   }, 1300);
 }
-function endDialog(d, rec) { dialog(`<h1>${t("over")}</h1><p style="font-size:34px;font-weight:900;color:#ffe600">${d} m</p>${rec ? `<p>🏆 ${t("record")}</p>` : ""}<p>${t("best")}: ${save.endless} m · ${t("coins")}: ${runCoins}</p><div class="row"><button class="btn" data-a="restart">${t("again")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`); }
+// ---- Playable fake ad: finish the little game and you may continue once. No clock, no links, nothing real. ----
+function playAd(nl,reward){
+  const T=(a,b)=>nl?a:b,pick=a=>a[Math.floor(Math.random()*a.length)],box=document.createElement('div'),back=document.activeElement;
+  box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',T('Nepreclame','Fake ad'));
+  box.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#0b0820e0;padding:12px;font-family:system-ui,sans-serif;color:#2a1c3d;text-align:center;touch-action:manipulation';
+  box.innerHTML=`<div style="width:min(420px,100%);max-height:96vh;overflow:auto;background:linear-gradient(#fff6d8,#ffd9f0);border:5px solid #ffcf2e;border-radius:24px;padding:14px 16px 18px;box-shadow:0 20px 60px #000a"><small style="color:#2a1c3d;font-weight:800;letter-spacing:1px;opacity:.65">${T('SPEELBARE NEPRECLAME','PLAYABLE FAKE AD')}</small><h2 style="color:#2a1c3d;text-align:center;text-shadow:none;margin:4px 0;font-size:25px;line-height:1.1"></h2><p style="color:#2a1c3d;text-align:center;opacity:1;margin:0 0 10px;font-weight:600"></p><div data-b style="position:relative;height:236px;border-radius:16px;background:linear-gradient(#8fe3ff,#c9ffd0);overflow:hidden"></div><p data-m aria-live="polite" style="color:#2a1c3d;text-align:center;opacity:1;min-height:22px;margin:9px 0;font-weight:800"></p><button data-ok hidden style="width:100%;padding:13px;border:0;border-radius:14px;background:#17b667;color:#fff;font:900 18px system-ui;cursor:pointer;box-shadow:0 5px 0 #0c7a43">${T('VERDER SPELEN','KEEP PLAYING')} ▶</button><button data-no style="border:0;background:none;padding:9px;font:700 13px system-ui;color:#6a5a7d;cursor:pointer;text-decoration:underline">${T('Laat maar, ik ben af','Never mind, I am out')}</button></div>`;
+  const q=s=>box.querySelector(s),area=q('[data-b]'),say=s=>q('[data-m]').textContent=s,name=(a,b)=>{q('h2').textContent=a;q('p').textContent=b};
+  const btn=(label,css,fn)=>{const b=document.createElement('button');b.textContent=label;b.style.cssText='position:absolute;border:0;cursor:pointer;padding:0;background:none;line-height:1;'+css;b.onclick=()=>fn(b);area.append(b);return b};
+  const close=()=>{box.remove();if(back&&back.isConnected&&back.focus)back.focus()};
+  const won=s=>{say(s);area.inert=true;area.style.filter='saturate(1.4)';const b=q('[data-ok]');b.hidden=false;q('[data-no]').hidden=true;b.focus()};
+  q('[data-ok]').onclick=()=>{box.remove();if(back&&back.blur)back.blur();reward()};q('[data-no]').onclick=close;
+  // Keys and taps stay inside the ad, so the game behind it does not react.
+  for(const k of ['keydown','keyup','pointerdown','pointerup','click'])box.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape'&&q('[data-ok]').hidden)close();if(k==='keydown'&&e.key==='Tab'){const f=[...box.querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled&&!b.closest('[inert]')),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+  const games=[()=>{ // catch the escaping chicken
+    let n=0;name(T('Kip Crisis 3000','Chicken Crisis 3000'),T('Pak de ontsnapte kip 8 keer. 99% van de boeren faalt!','Grab the runaway chicken 8 times. 99% of farmers fail!'));say('0 / 8');
+    const b=btn('🐔','font-size:58px;left:42%;top:38%;transition:left .18s,top .18s',()=>{n++;say(n+' / 8 · '+pick(T(['Tok!','Au!','Hé, niet kietelen!','Ik bel mijn advocaat!'],['Cluck!','Ouch!','Hey, no tickling!','I am calling my lawyer!'])));if(n>=8){b.textContent='🍗';return won(T('Gevangen! De kip wil nu loon.','Caught! The chicken now wants a salary.'))}b.style.left=4+Math.random()*76+'%';b.style.top=4+Math.random()*68+'%'})
+  },()=>{ // pull the right pin
+    name(T('Red Opa Gerrit','Save Grandpa Gerrit'),T('Trek aan de juiste pin. Opa heeft het koud!','Pull the right pin. Grandpa is freezing!'));say(T('Welke pin?','Which pin?'));
+    const man=btn('🥶','font-size:60px;left:50%;bottom:8px;margin-left:-30px;pointer-events:none',()=>{});man.tabIndex=-1;man.disabled=true;
+    [['🔥',1],['🦆',0],['🧊',0]].sort(()=>Math.random()-.5).forEach(([e,ok],i)=>btn(e+' 📍','font-size:34px;top:24px;width:28%;height:92px;left:'+(4+i*32)+'%;background:#fff;border-radius:16px;box-shadow:0 5px 0 #0002',b=>{if(ok){man.textContent='😎';won(T('Opa is warm! Zijn sokken ook.','Grandpa is warm! So are his socks.'))}else{b.style.opacity=.35;b.disabled=true;man.textContent=e==='🦆'?'🤨':'🧊';say(e==='🦆'?T('Dat is een eend. Opa is verward.','That is a duck. Grandpa is confused.'):T('Nog meer ijs?! Probeer opnieuw.','More ice?! Try again.'));const f=area.querySelector('button:not(:disabled)');if(f)f.focus()}}))
+  },()=>{ // find the matching socks
+    name(T('Sokken Royale','Socks Royale'),T('Vind de twee dezelfde. Dit is echt een spel van 900 miljoen.','Find the two that match. This is honestly a 900 million game.'));say(T('Zoek het paar','Find the pair'));
+    const all=['🧦','🧤','🧢','👑','🩴','👟','🎩'].sort(()=>Math.random()-.5),set=[...all.slice(0,5),all[0]].sort(()=>Math.random()-.5);let first=null;
+    set.forEach((e,i)=>{const b=btn('❓','font-size:42px;width:29%;height:100px;left:'+(4+i%3*32)+'%;top:'+(12+(i/3|0)*112)+'px;background:#fff;border-radius:16px;box-shadow:0 5px 0 #0002',()=>{if(b===first)return;b.textContent=e;if(!first){first=b;b.dataset.e=e;return say(T('En de andere?','And the other one?'))}if(first.dataset.e===e)return won(T('Een paar! Je wasmachine is jaloers.','A pair! Your washing machine is jealous.'));say(T('Nee joh. Onthoud wat je zag!','Nope. Remember what you saw!'));const f=first;first=null;b.disabled=true;const old=b;setTimeout(()=>{f.textContent=old.textContent='❓';old.disabled=false},650)})})
+  }];
+  document.body.append(box);pick(games)();const f=area.querySelector('button:not(:disabled)');if(f)f.focus();
+}
+// One second chance per endless run, earned by playing an ad. You return at the last safe spot.
+let continued = false, paidCoins = 0;
+function goOn() { if (state !== "dead" || lvl >= 0 || continued) return; continued = true; audio(); const c = check ? Object.assign({}, check) : newState(); s = c; prev = Object.assign({}, s); acc = 0; rot = 0; trail = []; parts = []; deadT = 0; lastCheck = s.x; hold = press = false; show(null); state = "play"; $("hud").classList.add("on"); say(t("back"), 1.4); hud(); }
+function endDialog(d, rec) { dialog(`<h1>${t("over")}</h1><p style="font-size:34px;font-weight:900;color:#ffe600">${d} m</p>${rec ? `<p>🏆 ${t("record")}</p>` : ""}<p>${t("best")}: ${save.endless} m · ${t("coins")}: ${runCoins}</p>${continued ? "" : `<div class="row"><button class="btn" data-a="ad">${t("adGo")}</button></div>`}<div class="row"><button class="btn${continued ? "" : " alt"}" data-a="restart">${t("again")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`); }
 
 function update(dt) {
   if (state === "pause") return;
@@ -424,6 +454,7 @@ function update(dt) {
     if (s.dead) return die();
     if (s.x >= L.len && lvl >= 0) return win();
   }
+  if (lvl < 0) for (const q of L.checks) if (q > lastCheck && s.x > q && s.gr) { lastCheck = q; check = Object.assign({}, s); }
   if (save.practice && lvl >= 0) for (const q of L.checks) if (q > lastCheck && s.x > q && s.gr) { lastCheck = q; check = Object.assign({}, s); burst(s.x, s.y, 14, "#4dff9a", 8); }
   trail.push({ x: s.x, y: s.y }); if (trail.length > 22) trail.shift();
   if (s.gr && s.mode !== "ship" && Math.random() < dt * 40) parts.push({ x: s.x, y: s.g > 0 ? s.y : s.y + 1, vx: -3 - Math.random() * 3, vy: (2 + Math.random() * 4) * s.g, l: 0.3, c: def.c[2], s: 4 });
@@ -580,7 +611,7 @@ $("bLang").onclick = () => { save.lang = save.lang === "nl" ? "en" : "nl"; store
 for (const [b, k] of [["bSound", "sound"], ["bMusic", "music"], ["bPractice", "practice"]]) $(b).onclick = () => { save[k] = !save[k]; store(); audio(); menu(); };
 function pause() { if (state !== "play") return; state = "pause"; dialog(`<h1>${t("paused")}</h1><div class="row"><button class="btn" data-a="resume">${t("resume")}</button><button class="btn alt" data-a="restart">${t("restart")}</button><button class="btn alt" data-a="menu">${t("menu")}</button></div>`); }
 function resume() { if (state === "pause") { state = "play"; hold = press = false; show(null); } }
-$("card").onclick = e => { const a = e.target.dataset.a; if (a === "resume") resume(); if (a === "restart") startLevel(lvl); if (a === "menu") menu(); if (a === "next") startLevel(lvl + 1); };
+$("card").onclick = e => { const a = e.target.dataset.a; if (a === "ad") playAd(save.lang === "nl", goOn); if (a === "resume") resume(); if (a === "restart") startLevel(lvl); if (a === "menu") menu(); if (a === "next") startLevel(lvl + 1); };
 $("pauseBtn").onclick = pause;
 
 // ================== INPUT ==================
