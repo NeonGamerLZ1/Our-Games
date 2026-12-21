@@ -762,8 +762,8 @@
       left: 50%;
       top: 54%;
       transform: translate(-50%,-50%) rotate(-1.5deg);
-      width: min(420px,calc(100% - 28px));
-      max-height: calc(100% - 130px);
+      width: min(580px,calc(100% - 20px));
+      max-height: calc(100% - 120px);
       overflow: auto;
       background: #fff;
       border: 4px solid #22202e;
@@ -792,6 +792,24 @@
     }
     .slip #knop button {
       box-shadow: none;
+    }
+
+    /* Met vier knoppen (ook Volgend level) passen ze netjes naast elkaar, of op een smal scherm in twee rijen. */
+    .slip #knop {
+      flex-wrap: wrap;
+    }
+    .slip #knop button {
+      flex: 1 1 0;
+      min-width: 0;
+      white-space: nowrap;
+      padding-left: 8px;
+      padding-right: 8px;
+    }
+    @media (max-width:560px) {
+      .slip #knop:has(#nog:not([hidden])) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
     }
     @media (max-width:430px) {
       .slip #knop {
@@ -1662,6 +1680,11 @@
     @media (max-width: 700px) {
       .menu .start { padding-top: 136px; }
     }
+    #mtUitleg { position: fixed; z-index: 10002; top: 134px; right: 12px; width: min(300px, calc(100% - 24px)); box-sizing: border-box;
+      background: #ffc928; color: #22202e; border: 3px solid #22202e; border-radius: 16px; box-shadow: 0 5px 0 #22202e;
+      padding: 10px 14px; font: 900 15px/1.25 Arial, sans-serif; transform: rotate(-1.5deg); }
+    #mtUitleg[hidden] { display: none; }
+    #mtUitleg b { display: block; font-size: 17px; margin-bottom: 4px; }
     #mobileTouchControls[hidden] { display: none !important; }
     #mobileTouchControls {
       position: fixed; z-index: 10000; inset: auto 0 16px;
@@ -1687,6 +1710,8 @@
     #mobileTouchControls button:active, #mobileTouchControls button.mt-down {
       background: #ffc928; transform: translateY(3px); box-shadow: 0 1px 0 #22202e;
     }
+    #mobileTouchControls .mt-lr { grid-template: 64px / repeat(2,76px); gap: 12px; }
+    #mobileTouchControls .mt-pad:empty, #mobileTouchControls .mt-actions:empty { display: none; }
     #mobileTouchControls .mt-empty { visibility: hidden; pointer-events: none; }
     #mobileTouchControls .mt-actions button {
       width: 108px; min-width: 108px; min-height: 64px; box-sizing: border-box;
@@ -1721,6 +1746,7 @@
   <div id="tv" hidden></div>
   <div id="fx"></div>
   <div id="opm" aria-live="off"></div>
+  <div id="mtUitleg" hidden role="status"><b>Deze game speel je al met je vinger</b><span>Tik of druk op spatie om neer te leggen</span></div>
   <div id="ban" hidden><span id="bant"></span></div>
   <div id="hud">
     <div id="sc"><b id="s">0</b>aura</div>
@@ -1924,6 +1950,8 @@
           o[15] = 1;
           return o
         };
+        // Elke verandering van een stand krijgt een nieuw nummer. Zo zien we snel wat niet opnieuw hoeft.
+        let VERSIE = 0;
         class Object3D {
           constructor() {
             this.position = new Vector3();
@@ -1961,7 +1989,21 @@
             return o
           }
           stand() {
-            const { position: p, rotation: q, scale: s, eigen: m } = this, a = Math.cos(q.x),
+            const { position: p, rotation: q, scale: s, eigen: m } = this,
+                k = this.vk || (this.vk = [NaN, 0, 0, 0, 0, 0, 0, 0, 0]);
+            if (k[0] === p.x && k[1] === p.y && k[2] === p.z && k[3] === q.x && k[4] === q.y && k[5] === q.z
+                && k[6] === s.x && k[7] === s.y && k[8] === s.z) return m;
+            k[0] = p.x;
+            k[1] = p.y;
+            k[2] = p.z;
+            k[3] = q.x;
+            k[4] = q.y;
+            k[5] = q.z;
+            k[6] = s.x;
+            k[7] = s.y;
+            k[8] = s.z;
+            this.mv = ++VERSIE;
+            const a = Math.cos(q.x),
                 b = Math.sin(q.x), c = Math.cos(q.y), d = Math.sin(q.y), e = Math.cos(q.z),
                 f = Math.sin(q.z);
             m[0] = c * e * s.x;
@@ -1979,11 +2021,16 @@
             m[15] = 1;
             return m
           }
-          updateMatrixWorld(ouder) {
-            const m = this.stand();
-            if (ouder instanceof Float32Array) maal(ouder, m, this.wereld);
-            else this.wereld.set(m);
-            for (const c of this.children) if (c.visible) c.updateMatrixWorld(this.wereld)
+          updateMatrixWorld(ouder, ov) {
+            const m = this.stand(), o = ouder instanceof Float32Array, sleutel = o ? ov : -1;
+            if (sleutel === undefined || this.mv !== this.zm || sleutel !== this.zo) {
+              if (o) maal(ouder, m, this.wereld);
+              else this.wereld.set(m);
+              this.zm = this.mv;
+              this.zo = sleutel;
+              this.wv = ++VERSIE
+            }
+            for (const c of this.children) if (c.visible) c.updateMatrixWorld(this.wereld, this.wv)
           }
         }
         class Group extends Object3D {}
@@ -2018,6 +2065,7 @@
           }
           stand() {
             const m = this.eigen, p = this.position;
+            this.mv = ++VERSIE;
             m.set(this.draai);
             m[12] = p.x;
             m[13] = p.y;
@@ -2269,18 +2317,51 @@
           buffer(g) {
             let b = g.gpu.get(this);
             if (!b) {
-              const gl = this.gl, vao = gl.createVertexArray(), bufs = [];
+              const gl = this.gl, vao = gl.createVertexArray(), bufs = [], n = g.p.length / 3,
+                  lijst = [[g.p, 3], [g.n, 3], [g.k, 3], [g.u, 2]].filter(([a]) => a.length).map(([a, w], i) => {
+                const f = new Float32Array(a);
+                return { f, w, b: new Uint32Array(f.buffer), i: [g.p, g.n, g.k, g.u].indexOf(a) }
+              });
+
+              // Twee hoekpunten zijn gelijk als al hun getallen bit voor bit gelijk zijn. Die tekenen we maar één keer.
+              const idx = new Uint32Array(n), eerst = [], zak = new Map(), zelfde = (x, y) => {
+                for (const { b, w } of lijst) for (let c = 0; c < w; c++) if (b[x * w + c] !== b[y * w + c]) return false;
+                return true
+              };
+              for (let v = 0; v < n; v++) {
+                let hs = 0;
+                for (const { b, w } of lijst) for (let c = 0; c < w; c++) hs = Math.imul(hs ^ b[v * w + c], 16777619) + c | 0;
+                let l = zak.get(hs), x = -1;
+                if (l) {
+                  for (const j of l) if (zelfde(eerst[j], v)) {
+                    x = j;
+                    break
+                  }
+                } else zak.set(hs, l = []);
+                if (x < 0) {
+                  x = eerst.length;
+                  eerst.push(v);
+                  l.push(x)
+                }
+                idx[v] = x
+              }
               gl.bindVertexArray(vao);
-              [[g.p, 3], [g.n, 3], [g.k, 3], [g.u, 2]].forEach(([a, n], i) => {
-                if (!a.length) return;
+              this.lv = vao;
+              for (const { f, w, i } of lijst) {
+                const d = new Float32Array(eerst.length * w);
+                eerst.forEach((v, j) => d.set(f.subarray(v * w, v * w + w), j * w));
                 const h = gl.createBuffer();
                 bufs.push(h);
                 gl.bindBuffer(gl.ARRAY_BUFFER, h);
-                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW);
+                gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
                 gl.enableVertexAttribArray(i);
-                gl.vertexAttribPointer(i, n, gl.FLOAT, false, 0, 0)
-              });
-              b = { vao, bufs, n: g.p.length / 3 };
+                gl.vertexAttribPointer(i, w, gl.FLOAT, false, 0, 0)
+              }
+              const ib = gl.createBuffer(), klein = eerst.length < 65536;
+              bufs.push(ib);
+              gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+              gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, klein ? new Uint16Array(idx) : idx, gl.STATIC_DRAW);
+              b = { vao, bufs, n, t: klein ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT };
               g.gpu.set(this, b)
             }
             return b
@@ -2288,13 +2369,20 @@
           vergeet(g) {
             const b = g.gpu.get(this);
             if (!b) return;
+            if (this.lv === b.vao) this.lv = null;
             this.gl.deleteVertexArray(b.vao);
             b.bufs.forEach(h => this.gl.deleteBuffer(h));
             g.gpu.delete (this)
           }
+          teken(b) {
+            if (this.lv !== b.vao) this.gl.bindVertexArray(this.lv = b.vao);
+            this.gl.drawElements(this.gl.TRIANGLES, b.n, b.t, 0)
+          }
           plaatje(t) {
             let x = t.gpu.get(this);
             const gl = this.gl;
+            if (x && x === this.bt) return;
+            this.bt = x;
             gl.activeTexture(gl.TEXTURE0);
             if (!x) {
               x = gl.createTexture();
@@ -2302,11 +2390,13 @@
               gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
               gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t.beeld);
               gl.generateMipmap(gl.TEXTURE_2D);
-              t.gpu.set(this, x)
+              t.gpu.set(this, x);
+              this.bt = x
             } else gl.bindTexture(gl.TEXTURE_2D, x)
           }
           schaduw() {
             const gl = this.gl, n = this.shadowMap.enabled ? 1024 : 1, t = gl.createTexture();
+            this.bt = null;
             gl.activeTexture(gl.TEXTURE1);
             gl.bindTexture(gl.TEXTURE_2D, t);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, n, n, 0, gl.DEPTH_COMPONENT,
@@ -2343,35 +2433,58 @@
             lv[14] = zon.position.z;
             const LV = omgekeerd(lv);
             maal([1 / 13, 0, 0, 0, 0, 1 / 13, 0, 0, 0, 0, -2 / 39, 0, 0, 0, -41 / 39, 1], LV, S);
-            const maat = o => o.geometry.straal * Math.max(Math.hypot(o.wereld[0], o.wereld[1], o.wereld[2]),
-                Math.hypot(o.wereld[4], o.wereld[5], o.wereld[6])),
+            const maat = o => {
+              if (o.mk === o.wv && o.mg === o.geometry) return o.mr;
+              o.mk = o.wv;
+              o.mg = o.geometry;
+              return o.mr = o.geometry.straal * Math.max(Math.hypot(o.wereld[0], o.wereld[1], o.wereld[2]),
+                  Math.hypot(o.wereld[4], o.wereld[5], o.wereld[6]))
+            },
                 plek = (m, w, r) => m[r] * w[12] + m[4 + r] * w[13] + m[8 + r] * w[14] + m[12 + r];
             const schim = this.shadowMap.enabled && zon.castShadow;
-            if (schim) {
-              gl.bindFramebuffer(gl.FRAMEBUFFER, this.sm.f);
-              gl.viewport(0, 0, this.sm.n, this.sm.n);
-              gl.clear(gl.DEPTH_BUFFER_BIT);
-              gl.useProgram(this.schim.p);
-              gl.uniformMatrix4fv(this.schim.u.uS, false, S);
-              gl.enable(gl.POLYGON_OFFSET_FILL);
-              gl.polygonOffset(2, 4);
+            if (!schim) this.sS = null;
+            else {
+              const nu = this.sN || [], oud = this.sO || [];
+              nu.length = 0;
               for (const o of alles) {
                 if (!o.castShadow) continue;
                 const r = maat(o) + 13;
                 if (Math.abs(plek(LV, o.wereld, 0)) > r || Math.abs(plek(LV, o.wereld, 1)) > r) continue;
-                const b = this.buffer(o.geometry);
-                gl.uniformMatrix4fv(this.schim.u.uW, false, o.wereld);
-                gl.bindVertexArray(b.vao);
-                gl.drawArrays(gl.TRIANGLES, 0, b.n)
+                nu.push(o, o.wv, this.buffer(o.geometry))
               }
-              gl.disable(gl.POLYGON_OFFSET_FILL);
-              gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+              let zelfde = !!this.sS && nu.length === oud.length;
+              for (let i = 0; zelfde && i < 16; i++) zelfde = this.sS[i] === S[i];
+              for (let i = 0; zelfde && i < nu.length; i++) zelfde = nu[i] === oud[i];
+              this.sN = oud;
+              this.sO = nu;
+              this.sS = S;
+              if (!zelfde) {
+                gl.bindFramebuffer(gl.FRAMEBUFFER, this.sm.f);
+                gl.viewport(0, 0, this.sm.n, this.sm.n);
+                gl.clear(gl.DEPTH_BUFFER_BIT);
+                gl.useProgram(this.schim.p);
+                gl.uniformMatrix4fv(this.schim.u.uS, false, S);
+                gl.enable(gl.POLYGON_OFFSET_FILL);
+                gl.polygonOffset(2, 4);
+                for (let i = 0; i < nu.length; i += 3) {
+                  gl.uniformMatrix4fv(this.schim.u.uW, false, nu[i].wereld);
+                  this.teken(nu[i + 2])
+                }
+                gl.disable(gl.POLYGON_OFFSET_FILL);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+              }
             }
             gl.viewport(...(this.vp || [0, 0, this.domElement.width, this.domElement.height]));
             gl.clearColor(...this.lucht);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
             const { p, u } = this.hoofd, V = omgekeerd(cam.wereld),
-                rgb = (l, c, i) => gl.uniform3f(l, c.r * i, c.g * i, c.b * i);
+                rgb = (l, c, i) => gl.uniform3f(l, c.r * i, c.g * i, c.b * i), oud1 = this.u1 || (this.u1 = new Map()),
+                f1 = (l, v) => {
+                  if (oud1.get(l) !== v) {
+                    oud1.set(l, v);
+                    gl.uniform1f(l, v)
+                  }
+                }, kl = this.kl || (this.kl = [NaN, 0, 0]);
             gl.useProgram(p);
             gl.uniformMatrix4fv(u.uV, false, V);
             gl.uniformMatrix4fv(u.uP, false, cam.proj);
@@ -2384,38 +2497,49 @@
             const zr = new Vector3(zon.position.x - t.x, zon.position.y - t.y,
                 zon.position.z - t.z).normalize();
             gl.uniform3f(u.uZ, zr.x, zr.y, zr.z);
-            for (const k in U) gl.uniform1f(u[k], U[k].value);
+            for (const k in U) f1(u[k], U[k].value);
             if (scene.fog) rgb(u.uFog, scene.fog.color, 1);
             const ty = Math.tan(cam.fov * Math.PI / 360), tx = ty * cam.aspect, sx = Math.hypot(1, tx),
                 sy = Math.hypot(1, ty);
-            alles.sort((a, b) => (a.material.transparent ? 1 : 0) - (b.material.transparent ? 1 : 0));
+            const doorzichtig = [];
+            let n = 0, blend = false;
+            for (const o of alles) if (o.material.transparent) doorzichtig.push(o);
+            else alles[n++] = o;
+            alles.length = n;
+            for (const o of doorzichtig) alles.push(o);
             for (const o of alles) {
               const m = o.material, z = -plek(V, o.wereld, 2), r = maat(o) + .002 * z * z;
               if (z + r < cam.near || Math.abs(plek(V, o.wereld, 0)) > z * tx + r * sx
                   || Math.abs(plek(V, o.wereld, 1)) > z * ty + r * sy) continue;
               const mist = m.fog && scene.fog;
               gl.uniformMatrix4fv(u.uW, false, o.wereld);
-              gl.uniform1f(u.uJ, m.jelly ? 1 : 0);
-              gl.uniform1f(u.uKa, m.map ? 1 : 0);
-              gl.uniform1f(u.uB, m.basis ? 1 : 0);
-              gl.uniform1f(u.uA, m.opacity);
-              gl.uniform1f(u.uSc, schim && o.receiveShadow ? 1 : 0);
-              gl.uniform1f(u.uFn, mist ? scene.fog.near : 1e5);
-              gl.uniform1f(u.uFf, mist ? scene.fog.far : 2e5);
+              f1(u.uJ, m.jelly ? 1 : 0);
+              f1(u.uKa, m.map ? 1 : 0);
+              f1(u.uB, m.basis ? 1 : 0);
+              f1(u.uA, m.opacity);
+              f1(u.uSc, schim && o.receiveShadow ? 1 : 0);
+              f1(u.uFn, mist ? scene.fog.near : 1e5);
+              f1(u.uFf, mist ? scene.fog.far : 2e5);
               if (m.map) this.plaatje(m.map);
-              if (m.basis) rgb(u.uKl, m.color, 1);
-              if (m.transparent) {
-                gl.enable(gl.BLEND);
-                gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-                gl.depthMask(false)
+              if (m.basis && (kl[0] !== m.color.r || kl[1] !== m.color.g || kl[2] !== m.color.b)) {
+                kl[0] = m.color.r;
+                kl[1] = m.color.g;
+                kl[2] = m.color.b;
+                rgb(u.uKl, m.color, 1)
               }
-              const b = this.buffer(o.geometry);
-              gl.bindVertexArray(b.vao);
-              gl.drawArrays(gl.TRIANGLES, 0, b.n);
-              if (m.transparent) {
-                gl.disable(gl.BLEND);
-                gl.depthMask(true)
+              if (!!m.transparent !== blend) {
+                blend = !blend;
+                if (blend) {
+                  gl.enable(gl.BLEND);
+                  gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+                } else gl.disable(gl.BLEND);
+                gl.depthMask(!blend)
               }
+              this.teken(this.buffer(o.geometry))
+            }
+            if (blend) {
+              gl.disable(gl.BLEND);
+              gl.depthMask(true)
             }
           }
         }
@@ -3219,12 +3343,12 @@
           'geef.pech()': 'give.badluck()',
           'Fout op regel {0}: de computer snapt dit niet.': 'Error on line {0}: the computer does not get this.',
           'Waar blijf je? Het eten wordt koud.': 'Where are you? Dinner is getting cold.',
-          'Actie (spatiebalk)': 'Action (space bar)',
           '3D-speelveld': '3D playing field',
           'De kip': 'The chicken',
           'De directeur': 'The principal',
           'Omongus': 'Omongus',
           'Kluisje 214': 'Locker 214',
+          'Deze game speel je al met je vinger': 'You can already play this game with your finger',
           'Middelbare school': 'High school',
           'De snackbar': 'The snack bar',
           'Ver buiten Ohio': 'Far outside Ohio' };
@@ -5886,20 +6010,10 @@
   </script>
   <!-- Additive mobile touch controls -->
   <button id="mobileTouchToggle" type="button" aria-controls="mobileTouchControls" aria-expanded="false">🎮 Mobiel</button>
-  <div id="mobileTouchControls" hidden aria-label="Mobiele spelbesturing">
+  <div id="mobileTouchControls" hidden data-alleen-vinger aria-label="Mobiele spelbesturing">
     <div class="mt-pad" role="group" aria-label="Bewegen">
-      <span class="mt-empty" aria-hidden="true"></span>
-      <button type="button" data-touch-key="ArrowUp" aria-label="Omhoog">↑</button>
-      <span class="mt-empty" aria-hidden="true"></span>
-      <button type="button" data-touch-key="ArrowLeft" aria-label="Links">←</button>
-      <span class="mt-empty" aria-hidden="true"></span>
-      <button type="button" data-touch-key="ArrowRight" aria-label="Rechts">→</button>
-      <span class="mt-empty" aria-hidden="true"></span>
-      <button type="button" data-touch-key="ArrowDown" aria-label="Omlaag">↓</button>
-      <span class="mt-empty" aria-hidden="true"></span>
     </div>
     <div class="mt-actions" role="group" aria-label="Acties">
-      <button type="button" data-touch-key=" " aria-label="Actie (spatiebalk)">Leg neer</button>
     </div>
   </div>
   <script id="mobile-touch-controls-script">
@@ -5922,7 +6036,7 @@
         // Measure the actual touch-action stack and rail so tiny viewports scale the rail only as much as needed.
         clearRailLift();
         const viewportHeight = window.innerHeight;
-        const actionTop = actionButtons.getBoundingClientRect().top;
+        const actionTop = (actionButtons.children.length ? actionButtons : controls.querySelector('.mt-pad')).getBoundingClientRect().top;
         const railHeight = rail.getBoundingClientRect().height;
         const targetBottom = Math.max(8, actionTop - 10);
         const availableHeight = Math.max(1, targetBottom - 8);
@@ -5947,7 +6061,16 @@
       new MutationObserver(syncRail).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('resize', syncRail);
       window.addEventListener('orientationchange', syncRail);
-      toggle.addEventListener('click', () => show(!shown));
+      const uitleg = document.getElementById('mtUitleg'), alleenVinger = controls.hasAttribute('data-alleen-vinger');
+      let uitlegT = 0;
+      if (alleenVinger) show(false);
+      toggle.addEventListener('click', () => {
+        if (!alleenVinger) return show(!shown);
+        // Hier zijn geen knoppen nodig: laat even zien hoe het met je vinger gaat.
+        uitleg.hidden = !uitleg.hidden;
+        clearTimeout(uitlegT);
+        if (!uitleg.hidden) uitlegT = setTimeout(() => uitleg.hidden = true, 4500);
+      });
 
       const info = {
         ArrowUp: ['ArrowUp', 38], ArrowDown: ['ArrowDown', 40],
