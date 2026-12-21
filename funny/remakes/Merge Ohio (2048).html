@@ -5154,6 +5154,7 @@
         // Ohio-schuiven: bord is een lijst met vakjes. Elk blok weet zijn waarde (w) en waar hij nu getekend wordt (x, z).
         const VAK = 2.1;
         let N = 4, bord2 = [], oudB = [], zetten = 0, reeksN = 0, juich = 0, hoogst = 1, ruilT = 0;
+        let draaiT = 0;
         const los = (i, w, groei = 1) => ({ w, x: plekX(i % N), z: plekX(i / N | 0), pop: 0, groei, h: 0, dr: groei < 1 ? 1 : 0 }), plekX = i => (i - (N - 1) / 2) * VAK,
             leegV = () => bord2.map((q, i) => q ? -1 : i).filter(i => i >= 0), wild = () => MODE[mo] === 'Wilde 67' || chaos();
 
@@ -5314,6 +5315,7 @@
           },
           rust(d) {
             juich -= d;
+            draaiT += d;
             ruilT -= d;
             bord2.forEach((q, i) => {
               if (!q) return;
@@ -5398,7 +5400,8 @@
               if (!q) return;
               if (q.w === 'x') return popV.pak('kluis', q.x, -.1, q.z, 1.35);
               const s = (q.groei < 1 ? 1 - (1 - q.groei) ** 3 : 1) * (q.pop > 0 ? 1 + Math.sin(q.pop / .25 * PI) * .22 : 1), w = q.w === 'w' ? 6 : q.w, g = blokV.pak(vorm('b', q.w === 'w' ? ['#ff6fae', '#7fd4ee', '#ffc928'][Math.floor(clock * 4) % 3] : KLB[(w - 1) % 13]), q.x, .1, q.z);
-              const dr = q.dr > 0 ? (1 - q.dr ** 3) * PI * 2 : 0;
+              // Alle blokken draaien rustig rond (ongeveer één keer per 6 seconden).
+              const dr = draaiT * 1.05;
               g.rotation.set(0, dr, 0);
               g.scale.set(1.84 * s, .5, 1.84 * s);
               const k = q.w === 'w' ? 'tel' : BLOK[Math.min(12, w - 1)][0], p = popV.pak(ev === 'sus' ? PAS.sus || passend('sus') : passend(k), q.x, .35, q.z - .2, s * big);
