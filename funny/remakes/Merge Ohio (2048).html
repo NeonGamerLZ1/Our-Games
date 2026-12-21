@@ -5402,7 +5402,7 @@
               const s = (q.groei < 1 ? 1 - (1 - q.groei) ** 3 : 1) * (q.pop > 0 ? 1 + Math.sin(q.pop / .25 * PI) * .22 : 1), w = q.w === 'w' ? 6 : q.w, g = blokV.pak(vorm('b', q.w === 'w' ? ['#ff6fae', '#7fd4ee', '#ffc928'][Math.floor(clock * 4) % 3] : KLB[(w - 1) % 13]), q.x, .1, q.z);
               // Alle blokken draaien rustig rond (ongeveer één keer per 6 seconden).
               const dr = draaiT * 1.05;
-              g.rotation.set(0, dr, 0);
+              g.rotation.set(0, 0, 0);
               g.scale.set(1.84 * s, .5, 1.84 * s);
               const k = q.w === 'w' ? 'tel' : BLOK[Math.min(12, w - 1)][0], p = popV.pak(ev === 'sus' ? PAS.sus || passend('sus') : passend(k), q.x, .35, q.z - .2, s * big);
               p.rotation.set(0, (k === 'kab' || k === 'tas' || k === 'kluis' ? 0 : -1.25) + dr + (q.pop > 0 ? Math.sin(q.pop / .25 * PI) * .5 : 0), 0);
