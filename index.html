@@ -4,90 +4,227 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Our Games</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: "Segoe UI", Arial, sans-serif;
-      background: linear-gradient(135deg, #dc2626, #f97316);
-      background-attachment: fixed;
-      min-height: 100vh;
-      color: #fff;
+    :root {
+      --ink: #22202e;
+      --yellow: #ffc928;
+      --magenta: #c81b5c;
+      --white: #fff;
+      --font: "Arial Rounded MT Bold", "Segoe UI", Arial, sans-serif;
     }
 
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255,255,255,0.18) 0 120px, transparent 121px),
+        radial-gradient(circle at 85% 30%, rgba(255,255,255,0.12) 0 180px, transparent 181px),
+        linear-gradient(160deg, #dc2626, #f97316 60%, #ffb347);
+      background-attachment: fixed;
+      min-height: 100vh;
+      color: var(--ink);
+    }
+
+    /* ---------- Header ---------- */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 20px 40px;
+      padding: 18px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
     }
 
     .logo {
       font-size: 1.6rem;
-      font-weight: 800;
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: 0 3px 0 var(--ink);
       letter-spacing: 1px;
     }
 
     .lang-switch {
       display: flex;
-      gap: 6px;
-      background: rgba(255,255,255,0.12);
-      padding: 4px;
+      gap: 4px;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      padding: 3px;
       border-radius: 999px;
     }
 
     .lang-switch button {
       background: transparent;
       border: none;
-      color: #fff;
-      padding: 8px 16px;
+      color: var(--ink);
+      padding: 6px 14px;
       border-radius: 999px;
       cursor: pointer;
-      font-size: 0.95rem;
+      font: 900 0.95rem var(--font);
     }
 
     .lang-switch button.active {
-      background: #fff;
-      color: #9a3412;
-      font-weight: 600;
+      background: var(--yellow);
     }
 
+    /* ---------- Hero ---------- */
     .hero {
       text-align: center;
-      padding: 40px 20px 20px;
+      padding: 30px 20px 10px;
     }
 
     .hero h1 {
-      font-size: 2.6rem;
-      margin-bottom: 10px;
+      display: inline-block;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 900;
+      color: var(--white);
+      transform: rotate(-3deg);
+      -webkit-text-stroke: 3px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 0 6px 0 var(--ink);
+      margin-bottom: 18px;
     }
 
     .hero p {
-      opacity: 0.85;
+      color: var(--white);
+      font-size: 1.1rem;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.25);
     }
 
+    .counter {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-weight: 900;
+      transform: rotate(2deg);
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar {
+      max-width: 1100px;
+      margin: 28px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search {
+      flex: 1 1 280px;
+      max-width: 460px;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 14px 18px 14px 48px;
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 4px 0 var(--ink);
+      font: 900 1rem var(--font);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search input:focus { background: #fffbea; }
+
+    .search::before {
+      content: "🔍";
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+    }
+
+    .btn {
+      border: 4px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 0 7px 0 var(--ink);
+      padding: 12px 20px;
+      font: 900 1rem var(--font);
+      cursor: pointer;
+      color: var(--white);
+      background: var(--magenta);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 9px 0 var(--ink); }
+    .btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
+
+    .chips {
+      max-width: 1100px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .chip {
+      border: 3px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 16px;
+      background: var(--white);
+      font: 900 0.95rem var(--font);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .chip.active { background: var(--yellow); }
+
+    /* ---------- Sections ---------- */
     main {
       max-width: 1100px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 30px 20px 20px;
     }
 
-    section { margin-bottom: 50px; }
+    section { margin-bottom: 44px; }
+    section.hidden, .subcategory.hidden { display: none; }
 
     h2 {
-      font-size: 1.6rem;
-      margin-bottom: 20px;
-      padding-left: 12px;
-      border-left: 5px solid #f472b6;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      margin-bottom: 18px;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      border-radius: 18px;
+      padding: 8px 18px;
+      transform: rotate(-1.5deg);
     }
 
     h3 {
       font-size: 1.15rem;
-      margin: 10px 0 14px;
-      opacity: 0.9;
+      font-weight: 900;
+      color: var(--white);
+      text-shadow: 0 2px 0 var(--ink);
+      margin: 6px 0 14px;
     }
 
-    .subcategory { margin-bottom: 28px; }
+    .badge {
+      background: var(--magenta);
+      color: var(--white);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      padding: 2px 10px;
+    }
+
+    .subcategory { margin-bottom: 26px; }
 
     .grid {
       display: grid;
@@ -95,39 +232,105 @@
       gap: 20px;
     }
 
+    /* ---------- Cards ---------- */
     .card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: var(--white);
+      border: 4px solid var(--ink);
+      box-shadow: 0 6px 0 var(--ink);
+      color: var(--ink);
+      text-decoration: none;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .card:hover, .card:focus-visible {
+      transform: translateY(-5px) rotate(-1deg);
+      box-shadow: 0 11px 0 var(--ink);
+      outline: none;
+    }
+
+    .card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+
+    .card .art {
+      height: 110px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 120px;
-      padding: 20px;
-      border-radius: 16px;
-      background: rgba(255,255,255,0.1);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(255,255,255,0.15);
-      color: #fff;
-      text-decoration: none;
-      font-weight: 600;
-      text-align: center;
-      transition: transform 0.2s, background 0.2s;
+      font-size: 3.4rem;
+      border-bottom: 4px solid var(--ink);
+      position: relative;
     }
 
-    .card:hover {
-      transform: translateY(-5px);
-      background: rgba(244,114,182,0.25);
+    .card .art span { transition: transform 0.2s; }
+    .card:hover .art span { transform: scale(1.2) rotate(8deg); }
+
+    .card .play {
+      position: absolute;
+      right: 10px;
+      bottom: -18px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 4px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
     }
 
-    .empty {
+    .card .info { padding: 14px 14px 16px; }
+
+    .card .name {
+      font-weight: 900;
+      font-size: 1.05rem;
+      line-height: 1.2;
+      padding-right: 30px;
+    }
+
+    .card .tag {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      background: #f2f0f7;
+      border-radius: 8px;
+      padding: 3px 8px;
+      opacity: 0.85;
+    }
+
+    .empty, .message {
       grid-column: 1 / -1;
-      opacity: 0.7;
-      padding: 20px;
+      background: rgba(255,255,255,0.9);
+      border: 4px dashed var(--ink);
+      border-radius: 18px;
+      padding: 22px;
       text-align: center;
+      font-weight: 900;
     }
+
+    .message { max-width: 600px; margin: 0 auto 30px; }
+    .message.hidden { display: none; }
 
     footer {
       text-align: center;
       padding: 30px;
-      opacity: 0.7;
+      color: var(--white);
+      font-weight: 900;
+      text-shadow: 0 2px 0 rgba(0,0,0,0.3);
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 14px 16px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+      .card .art { height: 90px; font-size: 2.8rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
     }
   </style>
 </head>
@@ -143,27 +346,53 @@
 
   <div class="hero">
     <h1 data-en="Welcome to our games!" data-nl="Welkom bij onze games!">Welcome to our games!</h1>
-    <p data-en="Pick a category and start playing." data-nl="Kies een categorie en begin met spelen.">Pick a category and start playing.</p>
+    <p data-en="Pick a game and start playing." data-nl="Kies een game en begin met spelen.">Pick a game and start playing.</p>
+    <div class="counter" id="counter">…</div>
+  </div>
+
+  <div class="toolbar">
+    <label class="search">
+      <input id="search" type="search" autocomplete="off"
+             data-en-ph="Search a game..." data-nl-ph="Zoek een game..." placeholder="Search a game...">
+    </label>
+    <button class="btn" id="random" data-en="🎲 Random game" data-nl="🎲 Willekeurige game">🎲 Random game</button>
+  </div>
+
+  <div class="chips" id="chips">
+    <button class="chip active" data-filter="all" data-en="All" data-nl="Alles">All</button>
+    <button class="chip" data-filter="remakes" data-en="😂 Remakes" data-nl="😂 Remakes">😂 Remakes</button>
+    <button class="chip" data-filter="funny" data-en="🤪 Funny" data-nl="🤪 Grappig">🤪 Funny</button>
+    <button class="chip" data-filter="normal" data-en="🕹️ Normal" data-nl="🕹️ Normaal">🕹️ Normal</button>
   </div>
 
   <main>
-    <section>
-      <h2 data-en="Funny games" data-nl="Grappige games">Funny games</h2>
+    <div class="message hidden" id="message"></div>
 
-      <div class="subcategory">
+    <section id="sec-recent" class="hidden">
+      <h2><span data-en="⏱️ Recently played" data-nl="⏱️ Laatst gespeeld">⏱️ Recently played</span></h2>
+      <div class="grid" id="recent"></div>
+    </section>
+
+    <section id="sec-funny" data-group="funny">
+      <h2><span data-en="Funny games" data-nl="Grappige games">Funny games</span> <span class="badge" id="count-funnyall">0</span></h2>
+
+      <div class="subcategory" data-group="remakes">
         <h3 data-en="Game remakes" data-nl="Game remakes">Game remakes</h3>
         <div class="grid" id="remakes">
           <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
         </div>
       </div>
 
-      <div class="grid" id="funny">
-        <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
+      <div class="subcategory" data-group="funny">
+        <h3 data-en="Funny originals" data-nl="Grappige originelen">Funny originals</h3>
+        <div class="grid" id="funny">
+          <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2 data-en="Normal games" data-nl="Normale games">Normal games</h2>
+    <section id="sec-normal" data-group="normal">
+      <h2><span data-en="Normal games" data-nl="Normale games">Normal games</span> <span class="badge" id="count-normal">0</span></h2>
       <div class="grid" id="normal">
         <div class="empty" data-en="No games yet. Coming soon!" data-nl="Nog geen games. Komt eraan!">No games yet. Coming soon!</div>
       </div>
@@ -173,38 +402,232 @@
   <footer data-en="Totally not vibecoded 🤖" data-nl="Totaal niet gevibecoded 🤖">Totally not vibecoded 🤖</footer>
 
   <script>
-    function setLang(lang) {
+    // ---------- Teksten die in de code worden gemaakt ----------
+    const TEXT = {
+      en: {
+        games: n => n === 1 ? '1 game to play' : n + ' games to play',
+        remakeOf: o => 'remake of ' + o,
+        noResults: q => 'No games found for "' + q + '". Maybe it is in Ohio.',
+        loadError: 'Could not load the game list (games.json). Open the site via a web server or GitHub Pages.',
+        play: 'Play'
+      },
+      nl: {
+        games: n => n === 1 ? '1 game om te spelen' : n + ' games om te spelen',
+        remakeOf: o => 'remake van ' + o,
+        noResults: q => 'Geen games gevonden voor "' + q + '". Misschien ligt hij in Ohio.',
+        loadError: 'De gamelijst (games.json) kon niet laden. Open de site via een webserver of GitHub Pages.',
+        play: 'Speel'
+      }
+    };
+
+    let lang = 'en';
+    let allGames = { remakes: [], funny: [], normal: [] };
+    let loaded = false;
+    let loadFailed = false;
+    let filter = 'all';
+    const searchInput = document.getElementById('search');
+
+    // ---------- Plaatje en kleur per game (geraden uit de naam) ----------
+    const ICONS = [
+      ['chicken', '🐔'], ['toilet', '🚽'], ['boba', '🧋'], ['cheese', '🧀'],
+      ['principal', '👨‍🏫'], ['gnome', '🧙'], ['granny', '👵'], ['merge', '🔢'],
+      ['sausage', '🌭'], ['snake', '🐍'], ['city', '🏙️'], ['snack', '🥷'],
+      ['ninja', '🥷'], ['sus', '📮'], ['toast', '🍞'], ['tower', '🗼'],
+      ['cookie', '🍪'], ['cat', '🐱'], ['monday', '📅'], ['office', '💼'],
+      ['pigeon', '🐦'], ['pudding', '🍮'], ['castle', '🏰'], ['king', '👑'],
+      ['dragon', '🐉'], ['forest', '🌲'], ['racer', '🏎️'], ['race', '🏎️'],
+      ['car', '🚗'], ['snow', '⛄'], ['space', '🚀'], ['station', '🛰️'],
+      ['square', '🟥'], ['sprint', '🏃'], ['run', '🏃'], ['jump', '🦘'],
+      ['fish', '🐟'], ['dog', '🐶'], ['pizza', '🍕'], ['zombie', '🧟'],
+      ['robot', '🤖'], ['ball', '⚽'], ['ghost', '👻'], ['bird', '🐦']
+    ];
+    const FALLBACK_ICONS = ['🎮', '🕹️', '👾', '🎲', '⭐', '💥', '🔥', '🌈', '🍀', '🎯'];
+    const COLORS = ['#ffc928', '#7fd4ee', '#ff9cc7', '#b3e03a', '#ff8a4c', '#b9a3ff', '#5fe0b4', '#ffe27a'];
+
+    function hash(str) {
+      let h = 0;
+      for (const c of str) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+      return h;
+    }
+
+    // "Chicken in Ohio (Crossy Road)" -> titel + origineel
+    function splitName(name) {
+      const m = name.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+      return m ? { title: m[1], original: m[2] } : { title: name, original: null };
+    }
+
+    function iconFor(title) {
+      const low = title.toLowerCase();
+      for (const [word, icon] of ICONS) if (low.includes(word)) return icon;
+      return FALLBACK_ICONS[hash(title) % FALLBACK_ICONS.length];
+    }
+
+    // ---------- Laatst gespeeld ----------
+    function getRecent() {
+      try { return JSON.parse(localStorage.getItem('recentGames')) || []; }
+      catch { return []; }
+    }
+
+    function addRecent(file) {
+      const list = getRecent().filter(f => f !== file);
+      list.unshift(file);
+      localStorage.setItem('recentGames', JSON.stringify(list.slice(0, 4)));
+    }
+
+    // ---------- Kaartjes ----------
+    function makeCard(game) {
+      const { title, original } = splitName(game.name);
+      const a = document.createElement('a');
+      a.className = 'card';
+      a.href = encodeURI(game.file);
+      a.title = TEXT[lang].play + ': ' + game.name;
+      a.addEventListener('click', () => addRecent(game.file));
+
+      const art = document.createElement('div');
+      art.className = 'art';
+      art.style.background = COLORS[hash(game.name) % COLORS.length];
+      const icon = document.createElement('span');
+      icon.textContent = iconFor(title);
+      const play = document.createElement('div');
+      play.className = 'play';
+      play.textContent = '▶';
+      art.append(icon, play);
+
+      const info = document.createElement('div');
+      info.className = 'info';
+      const nameEl = document.createElement('div');
+      nameEl.className = 'name';
+      nameEl.textContent = title;
+      info.appendChild(nameEl);
+      if (original) {
+        const tag = document.createElement('div');
+        tag.className = 'tag';
+        tag.textContent = TEXT[lang].remakeOf(original);
+        info.appendChild(tag);
+      }
+
+      a.append(art, info);
+      return a;
+    }
+
+    function matches(game, q) {
+      return !q || game.name.toLowerCase().includes(q);
+    }
+
+    function renderGames(category, games, q) {
+      const grid = document.getElementById(category);
+      // Nog niks geladen of de lijst is leeg: laat "Komt eraan" staan
+      if (!games || games.length === 0) return 0;
+      const shown = games.filter(g => matches(g, q));
+      grid.innerHTML = '';
+      shown.forEach(game => grid.appendChild(makeCard(game)));
+      return shown.length;
+    }
+
+    function render() {
+      if (!loaded) return;
+      const q = searchInput.value.trim().toLowerCase();
+      const counts = {
+        remakes: renderGames('remakes', allGames.remakes, q),
+        funny: renderGames('funny', allGames.funny, q),
+        normal: renderGames('normal', allGames.normal, q)
+      };
+
+      document.getElementById('count-funnyall').textContent = counts.remakes + counts.funny;
+      document.getElementById('count-normal').textContent = counts.normal;
+
+      // Filter + zoeken: verberg lege blokken
+      const show = group => (filter === 'all' || filter === group) &&
+                            (!q || counts[group] > 0);
+      document.querySelector('.subcategory[data-group="remakes"]').classList.toggle('hidden', !show('remakes'));
+      document.querySelector('.subcategory[data-group="funny"]').classList.toggle('hidden', !show('funny'));
+      document.getElementById('sec-funny').classList.toggle('hidden', !show('remakes') && !show('funny'));
+      document.getElementById('sec-normal').classList.toggle('hidden', !show('normal'));
+
+      // Laatst gespeeld (alleen games die nog in games.json staan)
+      const everything = [...allGames.remakes, ...allGames.funny, ...allGames.normal];
+      const recent = getRecent()
+        .map(f => everything.find(g => g.file === f))
+        .filter(Boolean);
+      const recentGrid = document.getElementById('recent');
+      recentGrid.innerHTML = '';
+      recent.forEach(g => recentGrid.appendChild(makeCard(g)));
+      document.getElementById('sec-recent').classList.toggle('hidden', recent.length === 0 || !!q || filter !== 'all');
+
+      // Teller en melding
+      document.getElementById('counter').textContent = TEXT[lang].games(everything.length);
+      const visible = ['remakes', 'funny', 'normal'].filter(g => filter === 'all' || filter === g)
+                                                    .reduce((s, g) => s + counts[g], 0);
+      showMessage(q && visible === 0 ? TEXT[lang].noResults(searchInput.value.trim()) : null);
+    }
+
+    function showMessage(text) {
+      const box = document.getElementById('message');
+      box.textContent = text || '';
+      box.classList.toggle('hidden', !text);
+    }
+
+    // ---------- Taal ----------
+    function setLang(newLang) {
+      lang = newLang;
       document.documentElement.lang = lang;
       document.querySelectorAll('[data-en]').forEach(el => {
         el.textContent = el.dataset[lang];
       });
+      document.querySelectorAll('[data-en-ph]').forEach(el => {
+        el.placeholder = el.dataset[lang + 'Ph'];
+      });
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('btn-nl').classList.toggle('active', lang === 'nl');
       localStorage.setItem('lang', lang);
+      render();
+      if (loadFailed) {
+        showMessage(TEXT[lang].loadError);
+        document.getElementById('counter').textContent = '🤷';
+      }
     }
 
-    function renderGames(category, games) {
-      const grid = document.getElementById(category);
-      if (!games || games.length === 0) return;
-      grid.innerHTML = "";
-      games.forEach(game => {
-        const a = document.createElement('a');
-        a.className = 'card';
-        a.href = encodeURI(game.file);
-        a.textContent = game.name;
-        grid.appendChild(a);
-      });
-    }
+    // ---------- Knoppen ----------
+    searchInput.addEventListener('input', render);
 
-    // Laad de automatisch gegenereerde lijst
+    document.getElementById('chips').addEventListener('click', e => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      filter = chip.dataset.filter;
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === chip));
+      render();
+    });
+
+    document.getElementById('random').addEventListener('click', () => {
+      const pool = ['remakes', 'funny', 'normal']
+        .filter(g => filter === 'all' || filter === g)
+        .flatMap(g => allGames[g] || []);
+      if (pool.length === 0) return;
+      const game = pool[Math.floor(Math.random() * pool.length)];
+      addRecent(game.file);
+      location.href = encodeURI(game.file);
+    });
+
+    // Terug naar de site met de terugknop: lijst verversen
+    window.addEventListener('pageshow', render);
+
+    // ---------- Laad de automatisch gegenereerde lijst ----------
     fetch('games.json', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
-        renderGames('remakes', data.remakes);
-        renderGames('funny', data.funny);
-        renderGames('normal', data.normal);
+        allGames = {
+          remakes: data.remakes || [],
+          funny: data.funny || [],
+          normal: data.normal || []
+        };
+        loaded = true;
+        render();
       })
-      .catch(() => {});
+      .catch(() => {
+        loadFailed = true;
+        showMessage(TEXT[lang].loadError);
+        document.getElementById('counter').textContent = '🤷';
+      });
 
     setLang(localStorage.getItem('lang') || 'en');
   </script>
