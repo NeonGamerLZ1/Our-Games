@@ -5154,7 +5154,7 @@
         // Ohio-schuiven: bord is een lijst met vakjes. Elk blok weet zijn waarde (w) en waar hij nu getekend wordt (x, z).
         const VAK = 2.1;
         let N = 4, bord2 = [], oudB = [], zetten = 0, reeksN = 0, juich = 0, hoogst = 1, ruilT = 0;
-        const los = (i, w, groei = 1) => ({ w, x: plekX(i % N), z: plekX(i / N | 0), pop: 0, groei, h: 0 }), plekX = i => (i - (N - 1) / 2) * VAK,
+        const los = (i, w, groei = 1) => ({ w, x: plekX(i % N), z: plekX(i / N | 0), pop: 0, groei, h: 0, dr: groei < 1 ? 1 : 0 }), plekX = i => (i - (N - 1) / 2) * VAK,
             leegV = () => bord2.map((q, i) => q ? -1 : i).filter(i => i >= 0), wild = () => MODE[mo] === 'Wilde 67' || chaos();
 
         // Zet een model in het midden en maak het zo groot dat het op een blok past.
@@ -5245,11 +5245,14 @@
           const r = schuifB(bord2, c);
           if (!r) return beep(130, .06);
           bord2 = r[0];
+          // Elk blok dat verschuift draait één keer helemaal rond.
+          bord2.forEach((q, i) => { if (q && q.w !== "x" && Math.hypot(plekX(i % N) - q.x, plekX(i / N | 0) - q.z) > .1) q.dr = 1 });
           zetten++;
           reeksN = r[1].length ? reeksN + 1 : 0;
           tel.reeks = Math.max(tel.reeks | 0, reeksN);
           for (const [i, w] of r[1]) {
             bord2[i].pop = .25;
+            bord2[i].dr = 1;
             tel['b' + w] = (tel['b' + w] | 0) + 1;
             plus(w * w * 1.5);
             juich = .5;
@@ -5320,7 +5323,8 @@
 
               // Een nieuw blok groeit één keer op, een samengevoegd blok springt één keer op. Daarna staat alles stil.
               if (q.groei < 1) q.groei = Math.min(1, q.groei + d * 6);
-              if (q.pop > 0) q.pop = Math.max(0, q.pop - d)
+              if (q.pop > 0) q.pop = Math.max(0, q.pop - d);
+              if (q.dr > 0) q.dr = Math.max(0, q.dr - d * 2.4)
             })
           },
           val(d) {
@@ -5394,9 +5398,11 @@
               if (!q) return;
               if (q.w === 'x') return popV.pak('kluis', q.x, -.1, q.z, 1.35);
               const s = (q.groei < 1 ? 1 - (1 - q.groei) ** 3 : 1) * (q.pop > 0 ? 1 + Math.sin(q.pop / .25 * PI) * .22 : 1), w = q.w === 'w' ? 6 : q.w, g = blokV.pak(vorm('b', q.w === 'w' ? ['#ff6fae', '#7fd4ee', '#ffc928'][Math.floor(clock * 4) % 3] : KLB[(w - 1) % 13]), q.x, .1, q.z);
+              const dr = q.dr > 0 ? (1 - q.dr ** 3) * PI * 2 : 0;
+              g.rotation.set(0, dr, 0);
               g.scale.set(1.84 * s, .5, 1.84 * s);
               const k = q.w === 'w' ? 'tel' : BLOK[Math.min(12, w - 1)][0], p = popV.pak(ev === 'sus' ? PAS.sus || passend('sus') : passend(k), q.x, .35, q.z - .2, s * big);
-              p.rotation.set(0, (k === 'kab' || k === 'tas' || k === 'kluis' ? 0 : -1.25) + (q.pop > 0 ? Math.sin(q.pop / .25 * PI) * .5 : 0), 0);
+              p.rotation.set(0, (k === 'kab' || k === 'tas' || k === 'kluis' ? 0 : -1.25) + dr + (q.pop > 0 ? Math.sin(q.pop / .25 * PI) * .5 : 0), 0);
               if (juich > 0) p.position.y += Math.abs(Math.sin(clock * 14 + i)) * .12;
               const n = nrV[i];
               n.visible = true;
