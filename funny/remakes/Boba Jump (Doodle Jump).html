@@ -6071,6 +6071,9 @@
   <script id="mobile-touch-controls-script">
     (() => {
       const toggle = document.getElementById('mobileTouchToggle');
+      // Same pill as in every game: "Mobile" in English, "Mobiel" in Dutch.
+      const mobileToggleLabel = () => { const t = (document.documentElement.lang || '').startsWith('nl') ? '🎮 Mobiel' : '🎮 Mobile'; if (toggle.textContent !== t) toggle.textContent = t; };
+      mobileToggleLabel(); new MutationObserver(mobileToggleLabel).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
       const controls = document.getElementById('mobileTouchControls');
       const storageKey = 'bobajumpMobileControls';
       const rail = document.getElementById('btns');

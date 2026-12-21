@@ -276,4 +276,187 @@ currentBiome=biomeFor(S.total);S.biomes=S.biomes||[];for(let i=0;i<=currentBiome
 textUI();if(!init3d()){}$('#tapButtons').classList.toggle('visible',S.mobile);addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&(e.target===document.body||e.target===document.documentElement)){e.preventDefault();catClick()}});if(S.started)awayIncome((Date.now()-awaySince)/1000);refresh();lastIdle=Date.now();gameLoop();
 window.addEventListener('beforeunload',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{if(audio&&S.music)audio.resume();lastIdle=Date.now()}});
 </script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+<!-- chicken-ui:start -->
+<style id="chicken-ui-game">
+/* Chicken look: ink outlines, hard shadows, rounded heavy font. Cookie keeps its own colours. */
+:root{--ink:#22202e;--line:#22202e;--shadow:0 4px 0 #22202e}
+body{font-weight:900}
+.brand small,.stat em,.scene-label span,.section-title small,.price,.mobile-hint{font-family:inherit!important}
+.price strong{font-family:inherit!important}
+/* room for the EN|NL box (left) and the button row (right), like Chicken in Ohio */
+.top{min-height:62px;padding-left:122px;padding-right:140px}
+.stats{margin-right:128px}
+.brandmark{border:4px solid #22202e;box-shadow:0 4px 0 #22202e}
+.stat,.panel,.upgrade,.boost,.quest,.skill,.prestige,.scene-label,.scene-hint,.bubble,.combo,.event-note,.card>div{border:4px solid #22202e!important;box-shadow:0 4px 0 #22202e!important;border-radius:18px}
+.stat{background:#fff}
+.stage{border:4px solid #22202e!important;border-radius:22px;box-shadow:0 6px 0 #22202e!important}
+.bubble:after{border-color:#22202e!important;border-width:0 4px 4px 0!important;border-style:solid!important}
+.start-card{background:#fff!important;border:4px solid #22202e!important;border-radius:20px!important;box-shadow:0 9px 0 #22202e!important;transform:translate(-50%,-50%) rotate(-1.5deg)!important}
+.start-card button,.card button,.tap-buttons button{border:4px solid #22202e!important;border-radius:22px!important;box-shadow:0 7px 0 #22202e!important}
+.start-card button:active,.card button:active,.tap-buttons button:active{transform:translateY(5px);box-shadow:0 2px 0 #22202e!important}
+.boost button,.prestige button,.minorbtn,.quest button,.skill button{border:3px solid #22202e!important;box-shadow:0 3px 0 #22202e!important}
+.tabs{border-bottom:4px solid #22202e}
+.tab.active{background:#ffc928;color:#22202e;box-shadow:inset 0 0 0 3px #22202e}
+.buybar button{border:3px solid #22202e!important;color:#22202e}
+.furs button{border:3px solid #22202e}.furs button.on{background:#ffc928}
+.upgrade:hover{border-color:#22202e!important}
+.bar{border:2px solid #22202e}
+.toast{border:4px solid #22202e;box-shadow:0 4px 0 #22202e}
+@media(max-width:850px){.top{padding-left:118px;padding-right:130px}.stats{margin-right:124px}}
+</style>
+<script>window.CHICKEN_UI={lang:'#langBtn',langAlways:true,mobile:'#mobileBtn',mobileOn:()=>/ON|AAN/.test(document.getElementById('mobileBtn').textContent),
+icons:[{el:'#musicBtn',icon:'music',on:b=>b.classList.contains('on')},{el:'#soundBtn',icon:'sound',on:b=>b.classList.contains('on')}]};</script>
+
+<style id="chicken-ui-style">
+/* Chicken-UI: same buttons, same places, same look as Chicken in Ohio. The game's own buttons stay (hidden) and do the work. */
+html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!important;font-weight:900}
+[data-cu-gone]{position:fixed!important;left:-9999px!important;top:-9999px!important;opacity:0!important;pointer-events:none!important}
+#cuTalen,#cuBtns,#cuMob{font:900 18px/1.3 "Arial Rounded MT Bold",Arial,Helvetica,sans-serif;color:#22202e;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cuTalen button,#cuBtns button,#cuMob{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;min-height:44px;pointer-events:auto}
+#cuTalen button:focus-visible,#cuBtns button:focus-visible,#cuMob:focus-visible{outline:4px solid #ffc928;outline-offset:3px}
+#cuTalen{position:fixed;z-index:10002;left:calc(12px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;background:#fff;border:4px solid #22202e;border-radius:18px;box-shadow:0 4px 0 #22202e;overflow:hidden}
+#cuTalen button{width:50px;height:48px;padding:0;background:#fff}
+#cuTalen [aria-pressed=true]{background:#ffc928}
+#cuBtns{position:fixed;z-index:10002;right:calc(12px + env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;gap:14px}
+#cuBtns button{position:relative;width:56px;height:56px;padding:0;display:grid;place-items:center;background:#fff;border:4px solid #22202e;border-radius:18px;box-shadow:0 4px 0 #22202e;font-size:26px;line-height:1}
+#cuBtns svg{width:28px;height:28px;fill:none;stroke:#22202e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#cuBtns em{position:absolute;top:-10px;right:-8px;background:#c81b5c;color:#fff;font-style:normal;font-size:13px;line-height:1;padding:4px 6px;border-radius:10px;white-space:nowrap}
+#cuBtns em:empty{display:none}
+#cuBtns .cu-on,#cuBtns .cu-off{display:none}
+#cuBtns [aria-pressed=true] .cu-on,#cuBtns [aria-pressed=false] .cu-off{display:inline}
+#cuMob{position:fixed;z-index:10001;top:calc(82px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));min-height:42px;padding:6px 12px;border:3px solid #22202e;border-radius:14px;background:#ffc928;color:#22202e;box-shadow:0 4px 0 #22202e;font:900 15px/1 Arial,sans-serif}
+#cuTalen[hidden],#cuBtns [hidden],#cuMob[hidden]{display:none!important}
+@media (max-width:420px){#cuBtns{gap:8px}#cuBtns button{width:50px;height:50px}}
+</style>
+<script id="chicken-ui-script">
+(() => {
+  const C = window.CHICKEN_UI || {};
+  const $ = s => typeof s === 'string' ? document.querySelector(s) : s;
+  const NS = 'http://www.w3.org/2000/svg';
+  // Line icons in the same hand as Chicken in Ohio's own buttons.
+  const ICON = {
+    sound: '<path d="M3 9v6h4l5 4V5L7 9z"/><path class="cu-on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="cu-off" d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cu-off" d="M3 3l18 18"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    camera: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+  };
+  const LABEL = { sound: ['Sound', 'Geluid'], music: ['Music', 'Muziek'], pause: ['Pause', 'Pauze'], gear: ['Menu', 'Menu'], target: ['Practice mode', 'Oefenmodus'] };
+  const visible = el => !!el && el.isConnected && el.getClientRects().length > 0;
+  const isNl = () => (document.documentElement.lang || '').toLowerCase().startsWith('nl');
+  // Default on/off guess from the game's own button: class, emoji or ON/OFF text.
+  const guessOn = el => {
+    if (el.classList.contains('off') || el.classList.contains('muted')) return false;
+    if (el.getAttribute('aria-pressed') === 'false') return false;
+    const t = el.textContent || '';
+    if (/🔇|🔈|♩/.test(t) || /\b(OFF|UIT)\b/i.test(t)) return false;
+    return true;
+  };
+  const press = el => { if (el) el.click(); };
+  let syncSoon = () => {};
+
+  const hideOrig = el => { if (!el) return; el.setAttribute("data-cu-gone", ""); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; };
+  (C.hide || []).forEach(s => document.querySelectorAll(s).forEach(hideOrig));
+
+  // Language: EN | NL, top left, like Chicken in Ohio.
+  let talen = null;
+  const langOrig = $(C.lang);
+  if (langOrig) {
+    hideOrig(langOrig);
+    talen = document.createElement('div');
+    talen.id = 'cuTalen';
+    talen.setAttribute('role', 'group');
+    talen.setAttribute('aria-label', 'Taal / Language');
+    talen.innerHTML = '<button type="button" lang="en" aria-label="English (EN)">EN</button><button type="button" lang="nl" aria-label="Nederlands (NL)">NL</button>';
+    const [en, nl] = talen.children;
+    en.onclick = () => { if (isNl()) press(langOrig); syncSoon(); };
+    nl.onclick = () => { if (!isNl()) press(langOrig); syncSoon(); };
+    document.body.appendChild(talen);
+  }
+
+  // Icon buttons: white squares, top right, like Chicken in Ohio.
+  const rail = document.createElement('div');
+  rail.id = 'cuBtns';
+  const icons = (C.icons || []).map(cfg => {
+    const orig = $(cfg.el);
+    if (!orig) return null;
+    hideOrig(orig);
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (ICON[cfg.icon]) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = ICON[cfg.icon];
+      b.appendChild(svg);
+    } else {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = cfg.icon || orig.textContent.trim();
+      b.appendChild(s);
+    }
+    const em = document.createElement('em');
+    b.appendChild(em);
+    b.onclick = () => { press(orig); b.blur(); syncSoon(); };
+    rail.appendChild(b);
+    return { cfg, orig, b, em };
+  }).filter(Boolean);
+  if (icons.length) document.body.appendChild(rail);
+
+  // Mobile controls: the yellow pill under the icons, like Chicken in Ohio.
+  let mob = null;
+  const mobOrig = $(C.mobile);
+  if (mobOrig) {
+    hideOrig(mobOrig);
+    mob = document.createElement('button');
+    mob.type = 'button';
+    mob.id = 'cuMob';
+    mob.onclick = () => { press(mobOrig); mob.blur(); syncSoon(); };
+    document.body.appendChild(mob);
+  }
+
+  const set = (el, attr, val) => { if (el.getAttribute(attr) !== val) el.setAttribute(attr, val); };
+  const sync = () => {
+    const nl = isNl();
+    const playing = C.playing ? !!C.playing() : false;
+    if (talen) {
+      talen.hidden = playing || !(C.langAlways || visible(langOrig));
+      set(talen.children[0], 'aria-pressed', String(!nl));
+      set(talen.children[1], 'aria-pressed', String(nl));
+    }
+    let any = false;
+    for (const it of icons) {
+      const show = visible(it.orig);
+      it.b.hidden = !show;
+      any = any || show;
+      const std = LABEL[it.cfg.icon];
+      const label = (nl ? it.cfg.nl : it.cfg.en) || (std && std[nl ? 1 : 0]) || it.orig.getAttribute('title') || it.orig.getAttribute('aria-label') || it.orig.textContent.trim();
+      set(it.b, 'aria-label', label);
+      set(it.b, 'title', label);
+      if (it.cfg.toggle !== false && it.cfg.icon !== 'pause') {
+        const on = it.cfg.on ? !!it.cfg.on(it.orig) : guessOn(it.orig);
+        set(it.b, 'aria-pressed', String(on));
+        const badge = it.cfg.badge ? it.cfg.badge(on, nl) : '';
+        if (it.em.textContent !== badge) it.em.textContent = badge;
+      }
+    }
+    rail.hidden = !any;
+    if (mob) {
+      const txt = nl ? '🎮 Mobiel' : '🎮 Mobile';
+      if (mob.textContent !== txt) mob.textContent = txt;
+      const on = C.mobileOn ? !!C.mobileOn(mobOrig) : guessOn(mobOrig);
+      set(mob, 'aria-pressed', String(on));
+      set(mob, 'aria-label', nl ? 'Mobiele besturing' : 'Mobile controls');
+      // Chicken in Ohio shows the pill on its menu and during play; it moves down when the icons are gone.
+      mob.style.top = any ? '' : 'calc(16px + env(safe-area-inset-top,0px))';
+    }
+  };
+  syncSoon = () => setTimeout(sync, 0);
+  sync();
+  setInterval(sync, 250);
+})();
+</script>
+<!-- chicken-ui:end -->
 </body></html>
