@@ -254,6 +254,41 @@
 
     .card:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
 
+    .card { position: relative; }
+
+    /* Nog niet gespeeld: paarse rand + sticker */
+    .card.unplayed {
+      border-color: #7c3aed;
+      box-shadow: 0 6px 0 #4c1d95;
+    }
+    .card.unplayed:hover, .card.unplayed:focus-visible { box-shadow: 0 11px 0 #4c1d95; }
+    .card.unplayed:active { box-shadow: 0 2px 0 #4c1d95; }
+    .card.unplayed .art { border-bottom-color: #7c3aed; }
+
+    .card .new {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: #7c3aed;
+      color: var(--white);
+      border: 3px solid var(--white);
+      box-shadow: 0 3px 0 #4c1d95;
+      border-radius: 10px;
+      padding: 3px 9px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      transform: rotate(-10deg);
+      animation: wiggle 2.4s ease-in-out infinite;
+    }
+
+    @keyframes wiggle {
+      0%, 85%, 100% { transform: rotate(-10deg) scale(1); }
+      90% { transform: rotate(-4deg) scale(1.12); }
+      95% { transform: rotate(-14deg) scale(1.05); }
+    }
+
     .card .art {
       height: 110px;
       display: flex;
@@ -330,7 +365,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+      * { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
@@ -409,14 +444,16 @@
         remakeOf: o => 'remake of ' + o,
         noResults: q => 'No games found for "' + q + '". Maybe it is in Ohio.',
         loadError: 'Could not load the game list (games.json). Open the site via a web server or GitHub Pages.',
-        play: 'Play'
+        play: 'Play',
+        newSticker: 'NEW!'
       },
       nl: {
         games: n => n === 1 ? '1 game om te spelen' : n + ' games om te spelen',
         remakeOf: o => 'remake van ' + o,
         noResults: q => 'Geen games gevonden voor "' + q + '". Misschien ligt hij in Ohio.',
         loadError: 'De gamelijst (games.json) kon niet laden. Open de site via een webserver of GitHub Pages.',
-        play: 'Speel'
+        play: 'Speel',
+        newSticker: 'NIEUW!'
       }
     };
 
@@ -428,20 +465,404 @@
     const searchInput = document.getElementById('search');
 
     // ---------- Plaatje en kleur per game (geraden uit de naam) ----------
-    const ICONS = [
-      ['chicken', '🐔'], ['toilet', '🚽'], ['boba', '🧋'], ['cheese', '🧀'],
-      ['principal', '👨‍🏫'], ['gnome', '🧙'], ['granny', '👵'], ['merge', '🔢'],
-      ['sausage', '🌭'], ['snake', '🐍'], ['city', '🏙️'], ['snack', '🥷'],
-      ['ninja', '🥷'], ['sus', '📮'], ['toast', '🍞'], ['tower', '🗼'],
-      ['cookie', '🍪'], ['cat', '🐱'], ['monday', '📅'], ['office', '💼'],
-      ['pigeon', '🐦'], ['pudding', '🍮'], ['castle', '🏰'], ['king', '👑'],
-      ['dragon', '🐉'], ['forest', '🌲'], ['racer', '🏎️'], ['race', '🏎️'],
-      ['car', '🚗'], ['snow', '⛄'], ['space', '🚀'], ['station', '🛰️'],
-      ['square', '🟥'], ['sprint', '🏃'], ['run', '🏃'], ['jump', '🦘'],
-      ['fish', '🐟'], ['dog', '🐶'], ['pizza', '🍕'], ['zombie', '🧟'],
-      ['robot', '🤖'], ['ball', '⚽'], ['ghost', '👻'], ['bird', '🐦']
+    // Elke regel: eerst het plaatje, dan de woorden (kleine letters, Engels en Nederlands).
+    // Hoe hoger een regel staat, hoe meer voorrang hij krijgt.
+    // Een woord werkt ook als meervoud ("dogs"), en woorden van 5+ letters ook als begin ("toastie").
+    // Zelf toevoegen? Zet er gewoon een regel bij, bijvoorbeeld: '🍌 banana banaan',
+    const ICON_LINES = [
+      // --- Games die er al zijn (bovenaan voor voorrang) ---
+      '🐔 chicken chickens kip kippen hen rooster haan kuiken',
+      '🚽 toilet toilets wc plee',
+      '🧋 boba bubbletea',
+      '🧀 cheese kaas',
+      '👨‍🏫 principal directeur teacher leraar juf meester',
+      '🧙 gnome gnomes kabouter kabouters wizard tovenaar',
+      '👵 granny grandma oma',
+      '🔢 merge 2048 number numbers getal getallen nummer',
+      '🌭 sausage worst frikandel hotdog',
+      '🥷 ninja ninjas',
+      '📮 sus amogus omongus impostor imposter',
+      '🍞 toast toastie tosti brood bread',
+      '🍪 cookie cookies koekje koekjes biscuit',
+      '🐱 cat cats kat katten poes kitten kitty',
+      '📅 monday maandag tuesday dinsdag calendar kalender agenda',
+      '💼 office kantoor work werk job baan boss baas',
+      '🕊️ pigeon pigeons duif duiven dove',
+      '🍮 pudding pudding flan',
+      '🏰 castle kasteel fort fortress burcht',
+      '👑 king koning queen koningin crown kroon prince prins princess prinses royal',
+      '🐉 dragon draak draken',
+      '🌲 forest bos woud tree boom bomen woods jungle',
+      '🏎️ racer race racing racen formula f1 kart karting',
+      '⛄ snowball sneeuwbal snowman sneeuwpop snow sneeuw winter',
+      '🚀 space ruimte rocket raket astronaut galaxy',
+      '🛰️ station satellite satelliet',
+      '🟥 square vierkant block blok blocky',
+      '🏙️ city stad town dorp street straat',
+      '🌐 ohio',
+
+      // --- Dieren ---
+      '🐶 dog dogs hond honden puppy doggo',
+      '🐭 mouse muis mice rat',
+      '🐹 hamster cavia',
+      '🐰 rabbit konijn bunny haas',
+      '🦊 fox vos',
+      '🐻 bear beer teddy',
+      '🐼 panda',
+      '🐨 koala',
+      '🐯 tiger tijger',
+      '🦁 lion leeuw',
+      '🐮 cow koe koeien',
+      '🐷 pig varken varkens',
+      '🐸 frog kikker',
+      '🐵 monkey aap apen',
+      '🦍 gorilla',
+      '🐧 penguin pinguin',
+      '🐦 bird vogel vogels flappy',
+      '🦆 duck eend eenden',
+      '🦅 eagle adelaar arend',
+      '🦉 owl uil',
+      '🦇 bat vleermuis',
+      '🐺 wolf wolven',
+      '🐗 boar zwijn',
+      '🐴 horse paard paarden pony',
+      '🦄 unicorn eenhoorn',
+      '🐝 bee bij bijen',
+      '🐛 bug insect worm rups',
+      '🦋 butterfly vlinder',
+      '🐌 snail slak',
+      '🐞 ladybug lieveheersbeestje',
+      '🐜 ant mier mieren',
+      '🕷️ spider spin',
+      '🦂 scorpion schorpioen',
+      '🐢 turtle schildpad tortoise',
+      '🐍 snake slang slangen',
+      '🦎 lizard hagedis gecko',
+      '🦖 dino dinosaur dinosaurus trex',
+      '🐙 octopus inktvis',
+      '🦑 squid',
+      '🦐 shrimp garnaal',
+      '🦀 crab krab',
+      '🐡 blowfish kogelvis',
+      '🐠 fish vis vissen nemo',
+      '🐬 dolphin dolfijn',
+      '🐳 whale walvis',
+      '🦈 shark haai',
+      '🐊 crocodile krokodil alligator',
+      '🐘 elephant olifant',
+      '🦒 giraffe',
+      '🦓 zebra',
+      '🦏 rhino neushoorn',
+      '🦛 hippo nijlpaard',
+      '🐪 camel kameel',
+      '🦘 kangaroo kangoeroe',
+      '🦥 sloth luiaard',
+      '🦦 otter',
+      '🦔 hedgehog egel',
+      '🦝 raccoon wasbeer',
+      '🐿️ squirrel eekhoorn',
+      '🦩 flamingo',
+      '🦚 peacock pauw',
+      '🦜 parrot papegaai',
+      '🦢 swan zwaan',
+      '🐑 sheep schaap lamb',
+      '🐐 goat geit',
+      '🦌 deer hert rendier reindeer',
+      '🦙 llama alpaca lama',
+
+      // --- Eten en drinken ---
+      '🍕 pizza pizzas',
+      '🍔 burger hamburger',
+      '🍟 fries patat friet frietjes chips',
+      '🌮 taco tacos',
+      '🌯 burrito wrap',
+      '🥪 sandwich broodje',
+      '🥐 croissant',
+      '🥨 pretzel',
+      '🥞 pancake pannenkoek pannenkoeken',
+      '🧇 waffle wafel stroopwafel',
+      '🍳 egg ei eieren omelet',
+      '🥓 bacon spek',
+      '🍗 drumstick kipnugget nugget nuggets',
+      '🍖 meat vlees',
+      '🍝 pasta spaghetti',
+      '🍜 noodle noodles ramen',
+      '🍣 sushi',
+      '🍙 rice rijst',
+      '🥗 salad salade',
+      '🍿 popcorn snack snacks',
+      '🍩 donut doughnut',
+      '🎂 cake taart birthday verjaardag',
+      '🧁 cupcake muffin',
+      '🍫 chocolate chocolade',
+      '🍬 candy snoep',
+      '🍭 lollipop lolly',
+      '🍦 icecream ijs ijsje',
+      '🍯 honey honing',
+      '🥜 peanut pinda',
+      '🍎 apple appel',
+      '🍌 banana banaan',
+      '🍉 watermelon watermeloen melon meloen',
+      '🍓 strawberry aardbei',
+      '🍇 grape druif druiven',
+      '🍊 orange sinaasappel mandarijn',
+      '🍋 lemon citroen',
+      '🍒 cherry kers kersen',
+      '🍍 pineapple ananas',
+      '🥥 coconut kokosnoot',
+      '🥑 avocado',
+      '🥕 carrot wortel',
+      '🌽 corn mais',
+      '🥦 broccoli',
+      '🥔 potato aardappel',
+      '🍅 tomato tomaat',
+      '🍆 eggplant aubergine',
+      '🌶️ pepper peper spicy pittig',
+      '🥒 cucumber komkommer pickle augurk',
+      '🍄 mushroom paddenstoel',
+      '🍑 peach perzik',
+      '🥛 milk melk',
+      '☕ coffee koffie tea thee',
+      '🥤 soda frisdrank cola drink drinken',
+      '🧃 juice sap pakje',
+      '🍉 fruit',
+      '🍽️ food eten dinner lunch restaurant',
+      '🧂 salt zout',
+
+      // --- Mensen en figuren ---
+      '👶 baby',
+      '👴 grandpa opa',
+      '👮 police politie cop agent',
+      '👨‍🚒 firefighter brandweer',
+      '👨‍🍳 chef kok cook',
+      '👨‍⚕️ doctor dokter',
+      '👷 builder bouwer',
+      '🕵️ detective spy spion',
+      '🤠 cowboy',
+      '🏴‍☠️ pirate piraat piraten',
+      '🧛 vampire vampier',
+      '🧟 zombie zombies',
+      '🧞 genie',
+      '🧜 mermaid zeemeermin',
+      '🧚 fairy fee',
+      '🦸 hero held superhero',
+      '🦹 villain schurk',
+      '🤡 clown',
+      '👽 alien aliens ufo',
+      '👾 monster monsters invader',
+      '🤖 robot robots bot',
+      '👻 ghost spook spoken',
+      '💀 skeleton skelet skull',
+      '😈 devil duivel',
+      '👼 angel engel',
+      '🎅 santa kerstman christmas kerst',
+      '🗿 moai statue',
+      '🧑‍🎓 student school',
+
+      // --- Vervoer ---
+      '🚗 car auto autos drive driving rijden',
+      '🚕 taxi',
+      '🚌 bus',
+      '🚓 cop car',
+      '🚑 ambulance',
+      '🚒 firetruck brandweerauto',
+      '🚚 truck vrachtwagen',
+      '🚜 tractor trekker farm boerderij boer',
+      '🏍️ moto motor motorbike motorfiets',
+      '🛵 scooter',
+      '🚲 bike fiets fietsen bicycle fatbike',
+      '🛹 skate skateboard',
+      '🛴 step',
+      '🚂 train trein',
+      '🚇 subway metro',
+      '✈️ plane vliegtuig airplane flight vliegen fly flying',
+      '🚁 helicopter helikopter',
+      '⛵ boat boot sail zeilen ship schip',
+      '🚢 cruise',
+      '🛸 saucer',
+      '🎈 balloon ballon',
+
+      // --- Sport ---
+      '⚽ soccer voetbal football ball bal',
+      '🏀 basketball basket',
+      '🏈 rugby',
+      '⚾ baseball',
+      '🎾 tennis',
+      '🏐 volleyball volleybal',
+      '🏓 pingpong tafeltennis',
+      '🏸 badminton',
+      '🏒 hockey',
+      '⛳ golf',
+      '🎳 bowling',
+      '🥊 boxing boksen fight vechten punch',
+      '🥋 karate judo kungfu',
+      '🤺 sword zwaard fencing',
+      '🏹 bow arrow pijl boog archery',
+      '🎯 target dart darts aim mikken',
+      '⛸️ ice schaatsen skating',
+      '🎿 ski skiing skien',
+      '🏂 snowboard',
+      '🏄 surf surfer surfers surfen',
+      '🏊 swim zwemmen pool zwembad',
+      '🏃 run runner rennen sprint dash',
+      '🤸 jump springen jumper bounce',
+      '🧗 climb klimmen',
+      '🏋️ gym fitness',
+      '🏆 champion kampioen trophy trofee cup beker win winner',
+      '🥇 medal medaille gold goud',
+
+      // --- Natuur en weer ---
+      '🌋 volcano vulkaan lava',
+      '🏔️ mountain berg bergen',
+      '🏝️ island eiland',
+      '🏖️ beach strand',
+      '🏜️ desert woestijn',
+      '🌊 ocean oceaan sea zee wave golf golven water',
+      '🌧️ rain regen storm',
+      '⚡ lightning bliksem thunder onweer electric',
+      '🌪️ tornado',
+      '🌈 rainbow regenboog',
+      '☀️ sun zon summer zomer',
+      '🌙 moon maan night nacht',
+      '⭐ star ster sterren',
+      '🌍 world wereld earth aarde planet planeet',
+      '☄️ comet komeet meteor asteroid',
+      '🔥 fire vuur flame hot heet',
+      '❄️ ice ijs frozen frost',
+      '🌸 flower bloem bloemen',
+      '🌵 cactus',
+      '🍀 clover klaver luck geluk',
+      '🍂 autumn herfst leaf blad',
+      '🌴 palm',
+      '🪨 rock steen stone',
+      '💎 diamond diamant gem jewel',
+      '🕳️ hole gat',
+
+      // --- Dingen ---
+      '🧱 brick wall muur bricks',
+      '⛏️ mine mijn mining pickaxe',
+      '🪓 axe bijl',
+      '🔨 hammer hamer build bouwen',
+      '🔧 wrench fix repair',
+      '🔫 blaster',
+      '💣 bomb bom boom',
+      '💥 explosion explosie crash',
+      '🧨 dynamite firework vuurwerk',
+      '🛡️ shield schild defense defend',
+      '⚔️ battle strijd war oorlog knight ridder',
+      '🗡️ dagger dolk',
+      '🪄 magic magie wand toverstaf spell',
+      '🔮 crystal kristal',
+      '🧪 lab science potion drankje chemistry',
+      '🧲 magnet magneet',
+      '💡 idea idee lamp light licht',
+      '🔑 key sleutel',
+      '🔒 lock slot locker kluisje escape',
+      '🚪 door deur room kamer',
+      '🏠 house huis home thuis',
+      '🏥 hospital ziekenhuis',
+      '🏫 academy',
+      '🏭 factory fabriek',
+      '🏦 bank',
+      '🏪 shop winkel store supermarket supermarkt',
+      '🏨 hotel',
+      '⛪ church kerk',
+      '🗼 tower toren',
+      '🌉 bridge brug',
+      '🎡 park pretpark carnival kermis',
+      '🎢 rollercoaster achtbaan',
+      '🎪 circus',
+      '💰 money geld cash rich rijk coin munt munten capitalist tycoon idle',
+      '💳 card kaart',
+      '🛒 cart winkelwagen shopping',
+      '📦 box doos package pakket delivery bezorgen',
+      '🎁 gift cadeau present',
+      '📱 phone telefoon mobile tiktok',
+      '💻 computer laptop pc code coding hacker hack',
+      '⌨️ keyboard toetsenbord typing typen',
+      '🖱️ click klik clicker',
+      '📺 tv television',
+      '📷 camera photo foto',
+      '🎮 game games gamer gaming controller',
+      '🕹️ arcade retro joystick',
+      '🎲 dice dobbelsteen random luck',
+      '🃏 cards poker',
+      '♟️ chess schaak schaken',
+      '🧩 puzzle puzzel jigsaw',
+      '🎨 paint verf art kunst draw tekenen color kleur colour',
+      '🎵 music muziek song liedje beat rhythm',
+      '🎸 guitar gitaar rock',
+      '🥁 drum drums',
+      '🎹 piano',
+      '🎤 karaoke microphone sing zingen',
+      '🎬 movie film',
+      '📚 book boek books boeken library',
+      '✏️ pencil potlood homework huiswerk',
+      '📝 test toets exam quiz',
+      '⏰ clock klok time tijd alarm',
+      '⌛ timer',
+      '🧹 broom bezem clean schoonmaken',
+      '🧽 sponge spons',
+      '🧻 paper papier wcrol',
+      '🛁 bath bad',
+      '🛏️ bed sleep slapen',
+      '🪑 chair stoel',
+      '🗑️ trash afval garbage prullenbak',
+      '🧸 toy speelgoed',
+      '🪁 kite vlieger',
+      '🪀 yoyo',
+      '🧦 sock sok sokken',
+      '👟 shoe schoen sneaker sneakers',
+      '🎩 hat hoed',
+      '👓 glasses bril',
+      '💄 makeup',
+      '💇 hair haar kapsalon kapper haircut',
+      '🧠 brain brein smart slim iq',
+      '👀 eyes ogen look kijk',
+      '👃 nose neus',
+      '🦷 tooth tand tanden',
+      '💪 strong sterk muscle',
+      '❤️ love liefde heart hart',
+      '💩 poop poep',
+      '🤧 sneeze',
+      '😂 lol funny grappig meme memes',
+      '😎 cool',
+      '😱 scary eng horror',
+      '😴 sleepy',
+      '🤑 greedy',
+      '🎉 party feest',
+      '🏁 finish',
+      '🚦 traffic verkeer',
+      '🛑 stop',
+      '⚠️ danger gevaar warning',
+      '🧭 adventure avontuur explore explorer quest',
+      '🗺️ map kaart treasure schat',
+      '🏹 hunter jager hunt',
+      '🌀 spin spinning swirl',
+      '🔺 triangle driehoek',
+      '🔵 circle cirkel dot',
+      '🟢 green groen',
+      '🟣 purple paars',
+      '⚫ black zwart',
+      '🧊 cube kubus',
+      '📐 geometry',
+      '➕ math wiskunde rekenen plus',
+      '🔤 word woord words letters spelling',
+      '❓ quiz question vraag mystery',
+      '🏗️ stack stapel tower crane',
+      '🌌 alpha cosmos universe heelal',
+      '🧮 counting tellen',
+      '🦠 virus',
+      '🧬 dna',
+      '🩸 blood bloed'
     ];
-    const FALLBACK_ICONS = ['🎮', '🕹️', '👾', '🎲', '⭐', '💥', '🔥', '🌈', '🍀', '🎯'];
+
+    // Maak er een opzoeklijst van: woord -> { plaatje, voorrang }
+    const ICONS = new Map();
+    ICON_LINES.forEach((line, rank) => {
+      const [icon, ...words] = line.trim().split(/\s+/);
+      words.forEach(w => { if (!ICONS.has(w)) ICONS.set(w, { icon, rank }); });
+    });
     const COLORS = ['#ffc928', '#7fd4ee', '#ff9cc7', '#b3e03a', '#ff8a4c', '#b9a3ff', '#5fe0b4', '#ffe27a'];
 
     function hash(str) {
@@ -456,10 +877,19 @@
       return m ? { title: m[1], original: m[2] } : { title: name, original: null };
     }
 
+    // Zoekt het plaatje dat het best bij de naam past. Niks gevonden? Dan '' (leeg).
     function iconFor(title) {
-      const low = title.toLowerCase();
-      for (const [word, icon] of ICONS) if (low.includes(word)) return icon;
-      return FALLBACK_ICONS[hash(title) % FALLBACK_ICONS.length];
+      const words = title.toLowerCase().split(/[^a-z0-9à-ÿ]+/).filter(Boolean);
+      let best = null;
+      for (const word of words) {
+        for (const [kw, hit] of ICONS) {
+          const ok = word === kw || word === kw + 's' || word === kw + 'es' ||
+                     (kw.length >= 5 && word.startsWith(kw));
+          if (ok && (!best || hit.rank < best.rank)) best = hit;
+        }
+      }
+      if (!best) console.warn('Geen plaatje voor:', title);
+      return best ? best.icon : '';
     }
 
     // ---------- Laatst gespeeld ----------
@@ -472,6 +902,21 @@
       const list = getRecent().filter(f => f !== file);
       list.unshift(file);
       localStorage.setItem('recentGames', JSON.stringify(list.slice(0, 4)));
+      markPlayed(file);
+    }
+
+    // ---------- Al gespeeld (voor de NIEUW-sticker) ----------
+    function getPlayed() {
+      let list;
+      try { list = JSON.parse(localStorage.getItem('playedGames')) || []; }
+      catch { list = []; }
+      return new Set([...list, ...getRecent()]);
+    }
+
+    function markPlayed(file) {
+      const played = getPlayed();
+      played.add(file);
+      localStorage.setItem('playedGames', JSON.stringify([...played]));
     }
 
     // ---------- Kaartjes ----------
@@ -507,6 +952,14 @@
       }
 
       a.append(art, info);
+
+      if (!getPlayed().has(game.file)) {
+        a.classList.add('unplayed');
+        const sticker = document.createElement('div');
+        sticker.className = 'new';
+        sticker.textContent = TEXT[lang].newSticker;
+        a.appendChild(sticker);
+      }
       return a;
     }
 
