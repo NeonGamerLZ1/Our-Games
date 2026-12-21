@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Survive the Birthday</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎂</text></svg>">
+<style>
+:root{--ink:#22202e;--yel:#ffc928;--mag:#c81b5c;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#22202e;font-family:"Arial Rounded MT Bold","Nunito",ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.hide{display:none!important}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.box{background:#fff;border:4px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink)}
+#layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:15}
+/* knoppen rechtsboven */
+#tools{position:fixed;z-index:60;top:calc(10px + var(--st));right:calc(10px + var(--sr));display:flex;gap:7px}
+.tb{height:40px;min-width:42px;padding:0 10px;border:3px solid var(--ink);border-radius:13px;background:#fff;box-shadow:0 3px 0 var(--ink);font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.tb:active{transform:translateY(3px);box-shadow:none}.tb.off{background:#cfcbd8;color:#6b6678}
+.tb s{text-decoration:none;opacity:.35}.tb u{text-decoration:none;background:var(--yel);border-radius:6px;padding:1px 5px}#bMob.on{background:#b3e03a}
+/* HUD */
+#hud{position:fixed;z-index:20;top:calc(10px + var(--st));left:calc(10px + var(--sl));display:flex;gap:7px;align-items:flex-start;pointer-events:none;flex-wrap:wrap;max-width:calc(100vw - 350px)}
+.st{padding:4px 12px 5px;min-width:72px}.st small{display:block;font-size:10px;font-weight:900;letter-spacing:.5px;opacity:.6;text-transform:uppercase;white-space:nowrap}.st b{font-size:20px;font-weight:900;line-height:1.08;white-space:nowrap}.st:first-child{background:var(--yel)}
+.bar{min-width:150px}.bar div{height:15px;border:3px solid var(--ink);border-radius:9px;background:#e8e4f0;overflow:hidden;margin:3px 0 2px}.bar i{display:block;height:100%;width:100%;background:repeating-linear-gradient(115deg,#fff5 0 8px,transparent 8px 16px),var(--c,#5fd35f);transform-origin:left}
+#combo{position:fixed;z-index:20;top:calc(64px + var(--st));right:calc(14px + var(--sr));font-weight:900;font-size:26px;color:#fff;-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;transform:rotate(4deg);transform-origin:100% 50%;pointer-events:none}
+#combo.pop{animation:pop .25s}@keyframes pop{40%{transform:rotate(4deg) scale(1.35)}}
+#map{position:fixed;z-index:19;right:calc(12px + var(--sr));top:calc(62px + var(--st));width:150px;height:150px;border:4px solid var(--ink);border-radius:18px;box-shadow:0 4px 0 var(--ink);pointer-events:none;background:#22202ecc}
+.word{position:absolute;left:0;top:0;font-weight:900;font-size:30px;color:var(--w,#ffe94a);-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;white-space:nowrap;font-style:italic;z-index:20}
+.word span{display:block;animation:word var(--d,.95s) ease-out forwards}.word.num{font-size:21px;font-style:normal}.word.huge{font-size:clamp(54px,15vw,130px);-webkit-text-stroke-width:18px}
+@keyframes word{0%{transform:translate(-50%,-30%) scale(.3) rotate(-14deg);opacity:0}18%{transform:translate(-50%,-60%) scale(1.25) rotate(-8deg);opacity:1}35%{transform:translate(-50%,-70%) scale(1) rotate(-6deg)}75%{opacity:1}100%{transform:translate(-50%,-170%) scale(.9) rotate(-3deg);opacity:0}}
+/* commentaar en meldingen */
+#say{position:fixed;z-index:24;left:calc(10px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(440px,calc(100vw - 20px));display:flex;align-items:flex-end;gap:9px;pointer-events:none;transition:transform .25s,opacity .25s;transform:translateY(130%);opacity:0}#say.on{transform:none;opacity:1}
+.ava{flex:none;width:56px;height:56px;border:4px solid var(--ink);border-radius:50%;background:var(--yel);display:grid;place-items:center;font-size:32px;line-height:1}.on .ava{animation:ava .22s 8 alternate}@keyframes ava{to{transform:rotate(7deg) scale(1.06)}}
+#sayT{padding:9px 13px;font-size:14px;font-weight:800;line-height:1.3;border-bottom-left-radius:4px}
+#ban{position:fixed;z-index:30;left:50%;top:24%;transform:translate(-50%,-50%) rotate(-2deg) scale(0);transition:transform .25s cubic-bezier(.3,1.7,.6,1);padding:11px 22px;text-align:center;pointer-events:none;background:var(--mag);color:#fff;width:max-content;max-width:92vw}
+#ban.on{transform:translate(-50%,-50%) rotate(-2deg) scale(1)}#ban b{display:block;font-size:24px;font-weight:900}#ban span{font-size:14px;font-weight:800}#ban.gold{background:var(--yel);color:var(--ink)}
+/* mobiele knoppen */
+#joy{position:fixed;z-index:25;left:calc(16px + var(--sl));bottom:calc(16px + var(--sb));width:136px;height:136px;border-radius:50%;background:#fff5;border:4px solid #22202e99;touch-action:none}#joy i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+#acts{position:fixed;z-index:25;right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));width:178px;display:flex;flex-wrap:wrap-reverse;flex-direction:row-reverse;gap:10px;pointer-events:none}
+.act{pointer-events:auto;width:82px;height:82px;border-radius:50%;border:4px solid var(--ink);background:var(--c,#fff);box-shadow:0 5px 0 var(--ink);font-weight:900;font-size:11px;line-height:1.05;touch-action:none;padding:0;position:relative;overflow:hidden}.act i{display:block;font-style:normal;font-size:27px;line-height:1.1}.act.dn{transform:translateY(5px);box-shadow:none}.act.cd{filter:saturate(.25) brightness(.8)}
+/* schermen */
+#scr{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:calc(58px + var(--st)) 14px calc(14px + var(--sb));overflow:auto;touch-action:pan-y;background:#22202e66}#scr.clear{background:none}
+.card{width:min(500px,100%);padding:18px 20px 20px;text-align:center;border-radius:22px;box-shadow:0 8px 0 var(--ink);animation:mIn .3s cubic-bezier(.3,1.5,.6,1)}.card.wide{width:min(720px,100%)}@keyframes mIn{from{transform:scale(.5) rotate(4deg)}}
+h1{font-size:clamp(34px,10vw,54px);line-height:.95;font-weight:900;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;transform:rotate(-3deg);margin:2px 0 13px;letter-spacing:-1px}h1 span{color:var(--yel)}
+h2{font-size:27px;font-weight:900;line-height:1.05;margin-bottom:8px}h3{font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;margin:10px 0 5px;text-align:left}
+.card p{font-size:14.5px;font-weight:700;line-height:1.38;margin:8px 0}
+.go{display:block;width:100%;border:4px solid var(--ink);border-radius:18px;box-shadow:0 7px 0 var(--ink);background:var(--mag);color:#fff;font-weight:900;font-size:23px;padding:12px;margin-top:13px}.go:active{transform:translateY(7px);box-shadow:none}.go.y{background:var(--yel);color:var(--ink);font-size:16px;padding:8px;box-shadow:0 5px 0 var(--ink)}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.how div{background:#eaf7ff;border:3px solid var(--ink);border-radius:14px;padding:7px 5px;font-size:12px;font-weight:800;line-height:1.2}.how i{display:block;font-style:normal;font-size:24px;margin-bottom:3px}
+.hi{display:inline-block;background:var(--yel);border:3px solid var(--ink);border-radius:12px;padding:3px 12px;font-weight:900;font-size:14px;margin:2px}
+.rows{margin:9px 0;text-align:left}.rows div{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:800;border-bottom:2px dashed #22202e25;padding:4px 2px}
+.tot{font-size:42px;font-weight:900;line-height:1.1}
+.quote{display:flex;gap:12px;align-items:center;text-align:left}.quote p{flex:1;font-style:italic}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{flex:1 1 0;min-width:74px;border:3px solid var(--ink);border-radius:13px;background:#f1eef7;font-weight:900;font-size:12.5px;line-height:1.15;padding:7px 5px;box-shadow:0 3px 0 var(--ink)}.chip.on{background:#b3e03a}.chip:disabled{opacity:.45;cursor:default}.chip i{display:block;font-style:normal;font-size:22px}.chip small{display:block;font-size:10.5px;font-weight:700;margin-top:2px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:6px}.shop .chip{background:#e9ffd0}.shop .chip.max{background:#ddd}
+#tip{position:fixed;z-index:23;left:50%;bottom:calc(84px + var(--sb));transform:translateX(-50%);padding:8px 15px;font-weight:900;font-size:15px;pointer-events:none;background:#b3e03a;text-align:center;width:max-content;max-width:90vw}
+.mob #say{bottom:auto;top:calc(128px + var(--st));transform:translateY(-30px)}.mob #say.on{transform:none}.mob #tip{bottom:calc(175px + var(--sb))}
+@media(max-width:700px) and (orientation:portrait){
+ .tb{height:38px;padding:0 8px;min-width:38px}#tools{gap:6px}
+ #hud{top:calc(56px + var(--st));right:10px;max-width:none;gap:5px}.st{flex:1 1 auto;min-width:0;padding:2px 8px 3px;border-width:3px}.st b{font-size:15px}.st small{font-size:8.5px}.bar{min-width:90px}.bar div{height:11px;border-width:2px}
+ #combo{top:calc(158px + var(--st));font-size:22px}#map{width:100px;height:100px;top:calc(160px + var(--st));border-width:3px}
+ #say,.mob #say{bottom:auto;top:calc(156px + var(--st));max-width:calc(100vw - 130px)}#sayT{font-size:12.5px;padding:6px 10px}.ava{width:44px;height:44px;font-size:25px}.word{font-size:24px}.word.num{font-size:17px}.card{padding:14px 13px 16px}
+}
+@media(max-height:520px){.tb{height:34px}#hud{gap:5px}.st{padding:2px 8px 3px;min-width:52px;border-width:3px}.st b{font-size:15px}.st small{font-size:8px}.bar{min-width:100px}.bar div{height:11px;border-width:2px}#map{width:96px;height:96px;top:calc(52px + var(--st))}#combo{right:calc(124px + var(--sr));top:calc(52px + var(--st));font-size:20px}
+ .mob #say{top:auto;bottom:calc(8px + var(--sb));left:calc(180px + var(--sl));max-width:calc(100vw - 400px)}#sayT{font-size:12px;padding:5px 9px}#say .ava{display:none}.card{width:min(660px,100%);padding:10px 16px 14px}h1{font-size:32px}.go{font-size:18px;padding:7px;margin-top:8px}#joy{width:118px;height:118px}.act{width:72px;height:72px}#acts{width:158px}#scr{padding-top:calc(48px + var(--st))}.mob #tip{bottom:calc(60px + var(--sb))}}
+
+/* ---- Overleef de Verjaardag ---- */
+.bub{position:fixed;z-index:24;left:0;top:0;width:max-content;max-width:min(380px,72vw);padding:10px 15px 11px;font-weight:800;font-size:16px;line-height:1.3;pointer-events:none;transform:translate(-50%,-100%);opacity:0;transition:opacity .2s}
+.bub.on{opacity:1}.bub b{display:block;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;opacity:.55;margin-bottom:1px}
+.bub:before,.bub:after{content:"";position:absolute;left:50%;border:solid transparent}
+.bub:before{bottom:-21px;margin-left:-12px;border-width:17px 12px 0;border-top-color:var(--ink)}
+.bub:after{bottom:-14px;margin-left:-8px;border-width:12px 8px 0;border-top-color:#fff}
+#pbub{background:#eaf7ff}#pbub:after{border-top-color:#eaf7ff}
+#choices{position:fixed;z-index:30;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);width:min(880px,calc(100vw - 20px));display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.ch{position:relative;text-align:left;border:4px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 5px 0 var(--ink);padding:9px 12px 9px 50px;font-weight:800;font-size:15px;line-height:1.25;min-height:58px;animation:mIn .3s cubic-bezier(.3,1.5,.6,1) backwards}
+.ch:nth-child(2){animation-delay:.06s}.ch:nth-child(3){animation-delay:.12s}.ch:nth-child(4){animation-delay:.18s}
+.ch i{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:10px;background:var(--yel);border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px}
+.ch:hover{background:#fff7d6}.ch:active{transform:translateY(5px);box-shadow:none}.ch.secret{background:#ffe3f0}.ch.esc{background:#e9f4ff}
+.mob .ch{font-size:18px;min-height:78px;padding:13px 14px 13px 58px}.mob .ch i{width:38px;height:38px;font-size:18px}
+#next{position:fixed;z-index:30;right:calc(14px + var(--sr));bottom:calc(16px + var(--sb));border:4px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);background:var(--mag);color:#fff;font-weight:900;font-size:20px;padding:11px 22px;animation:mIn .3s cubic-bezier(.3,1.5,.6,1)}
+#next:active{transform:translateY(6px);box-shadow:none}.mob #next{font-size:24px;padding:16px 30px}
+#obj{position:fixed;z-index:22;left:50%;top:calc(84px + var(--st));transform:translateX(-50%);padding:6px 16px 7px;font-weight:900;font-size:16px;text-align:center;pointer-events:none;max-width:min(520px,60vw)}
+#obj small{display:block;font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.5px}
+#near{position:fixed;z-index:22;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);padding:8px 16px;font-weight:900;font-size:16px;background:#fff7d6;pointer-events:none;white-space:nowrap}
+#near kbd{display:inline-block;background:var(--yel);border:3px solid var(--ink);border-radius:8px;padding:0 7px;margin-right:7px;font-family:inherit}
+.mob #near{bottom:calc(130px + var(--sb))}
+#sing{position:fixed;z-index:26;left:50%;bottom:calc(30px + var(--sb));transform:translateX(-50%);width:min(760px,calc(100vw - 20px));height:150px;overflow:hidden;padding:0}
+#sing .lane{position:absolute;left:0;right:0;top:20px;height:62px;background:repeating-linear-gradient(90deg,#fff7d6 0 60px,#fff 60px 120px)}
+#sing .hit{position:absolute;left:62px;top:14px;width:58px;height:74px;border:5px solid var(--mag);border-radius:18px;background:#ff2d8a22}
+#sing .nt{position:absolute;top:30px;width:42px;height:42px;margin-left:-21px;border-radius:50%;border:4px solid var(--ink);background:var(--yel);display:grid;place-items:center;font-size:20px}
+#sing .nt.ok{background:#7be36a;transform:scale(1.25);transition:.15s}#sing .nt.miss{background:#bbb;opacity:.5}
+#sing .ly{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-weight:900;font-size:21px}#sing .ly span{opacity:.35}#sing .ly b{color:var(--mag)}
+#smile{position:fixed;z-index:26;right:calc(22px + var(--sr));top:50%;transform:translateY(-50%);width:62px;height:min(340px,52vh);padding:0;overflow:hidden}
+#smile i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#ffd23f,#ff8a4c)}#smile u{position:absolute;left:0;right:0;background:#7be36a66;border-top:3px dashed var(--ink);border-bottom:3px dashed var(--ink)}
+#smile b{position:absolute;left:-4px;right:-4px;height:6px;background:var(--ink);border-radius:4px}
+#smileL{position:fixed;z-index:26;right:calc(96px + var(--sr));top:50%;transform:translateY(-50%);padding:6px 10px;font-size:34px;line-height:1}
+#gift{position:fixed;z-index:26;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);padding:9px 18px;font-weight:900;font-size:18px;text-align:center;max-width:min(640px,90vw)}
+#splat{position:fixed;inset:0;z-index:21;pointer-events:none;opacity:0;transition:opacity .9s;background:radial-gradient(circle at 40% 45%,#fff3f8 0 9%,#ffb3d0 10% 16%,transparent 17%),radial-gradient(circle at 62% 58%,#fff3f8 0 6%,#ff9cc7 7% 11%,transparent 12%),radial-gradient(circle at 48% 70%,#fff 0 4%,transparent 5%)}
+#splat.on{opacity:1;transition:none}
+#fade{position:fixed;inset:0;z-index:45;background:#22202e;opacity:0;pointer-events:none;transition:opacity .35s}#fade.on{opacity:1}
+#hideO{position:fixed;inset:0;z-index:20;pointer-events:none;background:radial-gradient(circle,transparent 30%,#22202ecc 75%)}
+.endl{text-align:left;font-size:13.5px;font-weight:800;line-height:1.35;margin:6px 0}.endl div{display:flex;gap:9px;align-items:flex-start;padding:6px 4px;border-bottom:2px dashed #22202e20}.endl i{font-style:normal;font-size:24px;line-height:1}.endl small{display:block;font-weight:700;opacity:.7}.endl .no{opacity:.55}
+@media(max-width:700px) and (orientation:portrait){#choices{grid-template-columns:1fr;gap:7px}.ch{font-size:14px;min-height:48px;padding:7px 10px 7px 46px}.mob .ch{font-size:16px;min-height:60px}.bub{font-size:14px;max-width:78vw}#obj{top:calc(190px + var(--st));font-size:14px;max-width:90vw}#smile{height:40vh}#sing{height:130px}}
+@media(max-height:520px){.ch{min-height:42px;font-size:13px;padding:5px 8px 5px 44px}.mob .ch{min-height:50px;font-size:15px}#choices{gap:6px}.bub{font-size:13.5px}#obj{font-size:13px}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="layer"></div>
+<div id="hud" class="hide"></div><div id="combo" class="hide"></div>
+<div id="splat"></div><div id="hideO" class="hide"></div>
+<div id="bub" class="bub box"></div><div id="pbub" class="bub box"></div>
+<div id="obj" class="box hide"></div><div id="near" class="box hide"></div>
+<div id="choices" class="hide"></div><button id="next" class="hide"></button>
+<div id="sing" class="box hide"><div class="lane"></div><div class="hit"></div><div class="ly"></div></div>
+<div id="smile" class="box hide"><u></u><i></i><b></b></div><div id="smileL" class="box hide"></div><div id="gift" class="box hide"></div>
+<div id="fade"></div>
+<div id="ban" class="box"><b></b><span></span></div><div id="tip" class="box hide"></div>
+<div id="say"><div class="ava">🎂</div><div id="sayT" class="box"></div></div>
+<div id="joy" class="hide"><i></i></div><div id="acts" class="hide"></div>
+<div id="tools"><button class="tb" id="bLang"></button><button class="tb" id="bMob"></button><button class="tb" id="bMus">🎵</button><button class="tb" id="bSnd">🔊</button><button class="tb hide" id="bPause">⏸</button></div>
+<div id="scr"><div class="box card"><h2>Loading…</h2></div></div>
+<script type="module">
+const CFG={id:'sb',ava:'🎂',quality:true,joy:false,acts:[['use','👋',['Action','Actie'],'#ffc928']],
+ hud:[['score','score'],['gez','gezL',1],['ong','ongL',1],['round','roundL'],['high','high']],
+ tx:{title:['Survive the <span>Birthday</span>','Overleef de <span>Verjaardag</span>'],
+  intro:['Grandma turns 80. The whole family is here. Uncle Henk has a story. Survive the party without losing your mind.','Oma wordt 80. De hele familie is er. Oom Henk heeft een verhaal. Overleef het feest zonder gek te worden.'],
+  start:['Ring the doorbell','Aanbellen'],gezL:['Cosiness','Gezelligheid'],ongL:['Awkwardness','Ongemak'],roundL:['Round','Ronde'],
+  endsBtn:['Endings','Eindes'],secBtn:['Secrets','Geheimen'],endsT:['Endings found','Gevonden eindes'],secT:['Secret places','Geheime plekken'],secP:['Somewhere in this house there are things nobody was supposed to find.','Ergens in dit huis liggen dingen die niemand had mogen vinden.'],
+  hint:['Hint','Tip'],secret:['secret','geheim'],next:['Next ▶','Verder ▶'],you:['You','Jij'],newEnd:['NEW ENDING!','NIEUW EINDE!'],
+  talk:['Talk to {0}','Praat met {0}'],shake:['Shake hands with {0}','Geef {0} een hand'],hide:['Hide in the toilet','Verstop je op de wc'],unhide:['Come out','Kom eruit'],
+  gate:['Sneak out through the gate','Stiekem weg via het hek'],read:['Look at the birthday calendar','Bekijk de verjaardagskalender'],look:['Look closer','Beter bekijken'],router:['Open the cupboard under the stairs','Open de trapkast'],up:['Go up to the attic','Naar de zolder'],down:['Go downstairs','Naar beneden'],door:['Go home','Naar huis'],
+  oShake:['Shake everyone\'s hand ({0}/{1})','Geef iedereen een hand ({0}/{1})'],oTalk:['Talk to: {0}','Praat met: {0}'],oDodge:['Fleur has cake. Dodge it! {0}s','Fleur heeft taart. Ontwijk het! {0}s'],
+  oSneak:['Grab the sausage rolls ({0}/{1}) · {2}s','Pak de worstenbroodjes ({0}/{1}) · {2}s'],oDog:['Get your socks back from Bobbie ({0}/{1}) · {2}s','Pak je sokken terug van Bobbie ({0}/{1}) · {2}s'],oBye:['Say goodbye to Grandma','Neem afscheid van oma'],oLeave:['Go home through the front door','Ga naar huis via de voordeur'],
+  sing:['Tap on the beat! (Space / tap)','Tik op de maat! (spatie / tikken)'],smile:['Hold to keep smiling! (Space / hold)','Vasthouden om te blijven lachen! (spatie / vasthouden)'],
+  balls:['Catch the bitterballen! ← → / mouse','Vang de bitterballen! ← → / muis'],ballsM:['Catch the bitterballen! Joystick','Vang de bitterballen! Joystick'],
+  hiding:['🚽 Hiding… {0}','🚽 Verstopt… {0}'],
+  rEnd:['Ending','Einde'],rGez:['Cosiness','Gezelligheid'],rOng:['Awkwardness','Ongemak'],rHenk:['Lottery story heard','Loterijverhaal gehoord'],rDodge:['Uncle Henk dodged','Oom Henk ontweken'],rSec:['Secrets found','Geheimen gevonden'],
+  yes:['Yes','Ja'],no:['No','Nee'],act:['Action','Actie'],perfect:['PERFECT!','PERFECT!'],good:['Good','Goed'],miss:['Off-key','Vals'],dodged:['Dodged!','Ontweken!'],creepy:['Too much smile!','Te veel lach!']},
+ how:[['🚶',['Walk with WASD / arrows, E to talk','Lopen met WASD / pijltjes, E om te praten'],['Joystick to walk, 👋 button to talk','Joystick om te lopen, 👋-knop om te praten']],['💬',['Pick answers with the mouse or keys 1-4','Kies antwoorden met de muis of toetsen 1-4'],['Tap an answer','Tik op een antwoord']],['👴',['Uncle Henk has a story. Do not let him see you.','Oom Henk heeft een verhaal. Laat je niet zien.']]],
+ say:{start:[['Grandma turns 80. The door opens. The smell of coffee and bitterballen. There is no way back.','Oma wordt 80. De deur gaat open. De geur van koffie en bitterballen. Er is geen weg terug.']],
+  shake:[['The circle. Everyone gets a hand. Skip no one. They will remember.','De kring. Iedereen krijgt een hand. Sla niemand over. Ze onthouden het.']],
+  skip:[['You skipped someone. They will remember this until 2047.','Je hebt iemand overgeslagen. Dat onthouden ze tot 2047.']],
+  cake:[['The cake is dry. Everyone laughs anyway. This is family.','De taart is droog. Iedereen lacht toch. Dit is familie.']],
+  kitchen:[['You have been stuck in the kitchen for 12 minutes.','Je zit al 12 minuten vast in de keuken.']],
+  henk:[['Uncle Henk is walking towards you. He has That Look.','Oom Henk loopt naar je toe. Hij heeft Die Blik.']],
+  dodge:[['You lost Uncle Henk. For now.','Je bent Oom Henk kwijt. Voorlopig.']],
+  sneak:[['Uncle Henk is looking for you. He has remembered a new detail about 1987.','Oom Henk zoekt je. Hij herinnert zich een nieuw detail over 1987.']],
+  toilet:[['The toilet. The only room in the house with a lock.','De wc. De enige kamer in huis met een slot.']],
+  toilet2:[['The lock is making a strange noise.','Het slot maakt een vreemd geluid.']],
+  wifi:[['The wifi is down. Cousin Kevin is losing money every second.','De wifi ligt eruit. Neef Kevin verliest elke seconde geld.']],
+  balls:[['The bitterballen are gone. A great silence falls over the living room.','De bitterballen zijn op. Er valt een grote stilte over de woonkamer.']],
+  vroeger:[['Somebody said "back in the day". It has begun.','Iemand zei "vroeger". Het is begonnen.']],
+  garden:[['The garden party. The barbecue is on. Uncle Wim is the boss of the tongs.','Het tuinfeest. De barbecue staat aan. Oom Wim is de baas van de tang.']],
+  classmate:[['Wait. Who is that? Oh no. It is someone from your old class.','Wacht. Wie is dat? O nee. Het is iemand uit je oude klas.']],
+  dog:[['Bobbie the dog has stolen your socks. Both of them. While you were wearing them.','Bobbie de hond heeft je sokken gestolen. Allebei. Terwijl je ze aanhad.']],
+  bye:[['It is ten o\'clock. Saying goodbye takes another hour. That is the law.','Het is tien uur. Afscheid nemen duurt nog een uur. Dat is de wet.']],
+  attic:[['The attic. Dusty. Quiet. Nobody will look for you here.','De zolder. Stoffig. Stil. Hier zoekt niemand je.']],
+  secret:[['You found something you were not supposed to find.','Je hebt iets gevonden wat je niet had mogen vinden.']],
+  low:[['Your awkwardness is very high. Breathe. Eat a bitterbal.','Je ongemak is erg hoog. Ademen. Eet een bitterbal.']],
+  joop:[['Neighbour Joop says he is leaving. He has said this nine times.','Buurman Joop zegt dat hij weggaat. Dat heeft hij al negen keer gezegd.']]},
+ moods:{party:{bpm:108,root:62,sc:'maj',seed:14,prog:[[0,4,5,3],[0,3,4,4],[0,5,3,4]],bass:[0,6,8,14],lead:'triangle',lv:.05,ll:.22,sparse:.5,arp:2,pad:'triangle',hat:4,kick:[0,8],snare:[4,12],v:.8},
+  sneak:{bpm:92,root:57,sc:'min',seed:8,prog:[[0,0,5,4],[0,3,4,4]],bass:[0,3,8,11],bw:'triangle',lead:'square',lv:.03,ll:.1,sparse:.55,arp:4,aw:'square',lp:900,hat:4,kick:[0],snare:[]},
+  garden:{bpm:116,root:60,sc:'maj',seed:27,prog:[[0,3,4,0],[0,5,3,4]],bass:[0,4,8,12],lead:'sine',lv:.07,ll:.25,sparse:.45,arp:2,aw:'sine',pad:'triangle',hat:2,kick:[0,8]},
+  dog:{bpm:150,root:64,sc:'maj',seed:3,prog:[[0,4,5,3]],bass:[0,3,6,8,11,14],lead:'square',lv:.04,ll:.1,sparse:.3,arp:2,hat:2,kick:[0,4,8,12],snare:[4,12]},
+  attic:{bpm:70,root:55,sc:'dor',seed:41,prog:[[0,5,3,4]],bass:[0],lead:'sine',lv:.05,ll:.7,sparse:.6,arp:0,pad:'sine',lp:700},
+  quiet:{bpm:60,root:60,sc:'maj',seed:1,prog:[[0]],bass:[],lead:'sine',lv:0,sparse:1,arp:0},
+  end:{bpm:120,root:60,sc:'maj',seed:80,prog:[[0,3,4,0]],bass:[0,8],lead:'square',lv:.04,ll:.3,sparse:.3,arp:2,pad:'sawtooth',lp:1400,kick:[0,8],snare:[4,12],hat:2}},
+ mood:()=>window.__sbm?window.__sbm():'party',
+ sfx:(tone,noise,chord)=>({
+  pop(){tone(160,.12,{v:.4,to:600});noise(.12,2500,{v:.25,q:.8})},
+  giggle(){for(let i=0;i<5;i++)tone(rnd(700,900)*(1+i*.04),.08,{type:'triangle',v:.09,at:i*.09,to:rnd(900,1200)})},
+  laugh(){for(let i=0;i<4;i++)tone(rnd(220,330),.12,{type:'sawtooth',v:.03,at:i*.14,lp:900,to:rnd(180,260)})},
+  ticktock(){for(let i=0;i<6;i++)tone(i%2?900:1250,.04,{type:'square',v:.05,at:i*.5,lp:2400});noise(2.8,4200,{v:.012,q:8,type:'bandpass'})},
+  note(f){tone(f,.32,{type:'triangle',v:.13,a:.01});tone(f*2,.2,{type:'sine',v:.04})},
+  boo(){tone(150,.3,{type:'sawtooth',v:.1,to:110,lp:700})},
+  splat(){noise(.25,700,{v:.35,type:'lowpass'});tone(200,.15,{v:.2,to:60})},
+  pat(){noise(.06,1800,{v:.22,q:1.5});tone(300,.05,{v:.08})},
+  whoosh(){noise(.4,600,{v:.16,to:2600,q:.8})},
+  seen(){tone(880,.1,{type:'square',v:.1});tone(1175,.25,{type:'square',v:.1,at:.1})},
+  coin(){tone(988,.07,{type:'square',v:.08});tone(1319,.25,{type:'square',v:.08,at:.07})},
+  bark(){tone(420,.08,{type:'sawtooth',v:.18,to:250,lp:1500});noise(.08,900,{v:.15});tone(460,.1,{type:'sawtooth',v:.16,to:260,at:.16,lp:1500})},
+  snore(){noise(1.1,180,{v:.28,q:3,to:320,type:'bandpass'});tone(70,1.1,{type:'sawtooth',v:.06,lp:300})},
+  dingdong(){tone(784,.6,{type:'sine',v:.2});tone(622,.9,{type:'sine',v:.2,at:.45})},
+  kiss(){noise(.05,3000,{v:.25,q:2});tone(1500,.05,{v:.06,to:2500})},
+  wrap(){for(let i=0;i<6;i++)noise(.07,rnd(2500,5000),{v:.12,q:.6,at:i*.06})},
+  sizzle(){noise(.6,6000,{v:.06,type:'highpass'})},
+  fanfare(){[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f,t],i)=>tone(f,i===5?.8:.16,{type:'sawtooth',v:.09,at:t,lp:2600,a:.02}));tone(262,1.3,{type:'square',v:.05,at:.76,lp:900})},
+  cheer(){for(let i=0;i<10;i++)tone(rnd(350,900),rnd(.25,.5),{type:'sawtooth',v:.016,at:rnd(.3),to:rnd(500,1100),lp:2200});noise(.9,1500,{v:.12,q:.6,to:2400})},
+  ding(){chord([1047,1319,1568],{v:.12,d:.35},.05)},
+  bzzt(){tone(110,.35,{type:'square',v:.12,lp:900})},
+  step(){noise(.04,rnd(300,500),{v:.05,type:'lowpass'})},
+  blip(){tone(rnd(420,640),.045,{type:'square',v:.03,lp:1800})}})};
+/* ========================= Basis en opslag ========================= */
+const $=s=>document.querySelector(s);
+const mem={get(k,d){try{const v=localStorage.getItem(CFG.id+'-'+k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(CFG.id+'-'+k,v)}catch(e){}},json(k,d){try{return{...d,...JSON.parse(mem.get(k,'{}'))}}catch(e){return d}}};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),irnd=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const seeded=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const coarse=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lang=mem.get('lang','en')==='nl'?'nl':'en',mobile=mem.get('mobile',coarse?'1':'0')==='1',sound=mem.get('sound','1')==='1',music=mem.get('music','1')==='1',quality=clamp(+mem.get('quality',coarse?1:2)||0,0,2);
+const L=p=>Array.isArray(p)?p[lang==='nl'?1:0]:p;
+const TX={score:['Score','Score'],high:['High score','Highscore'],start:['Start!','Starten!'],again:['Again!','Nog een keer!'],restart:['Start over','Opnieuw'],home:['Title screen','Beginscherm'],resume:['Continue','Verder'],paused:['Paused','Pauze'],
+ newHigh:['NEW HIGH SCORE!','NIEUWE HIGHSCORE!'],langT:['Language','Taal'],mobT:['Mobile controls','Mobiele controles'],musT:['Background music','Achtergrondmuziek'],sndT:['All sound','Al het geluid'],pause:['Pause','Pauze'],on:['ON','AAN'],off:['OFF','UIT'],
+ quality:['Graphics','Grafische kwaliteit'],q0:['Low','Laag'],q1:['Medium','Middel'],q2:['High','Hoog'],err:['The 3D library could not be loaded','De 3D-library kon niet worden geladen'],errT:['Check your internet connection and reload the page.','Controleer je internet en laad de pagina opnieuw.'],
+ glT:['Your browser does not want to draw 3D. Turn on hardware acceleration or try another browser.','Je browser wil geen 3D tekenen. Zet hardwareversnelling aan of probeer een andere browser.'],...CFG.tx};
+const t=(k,...a)=>L(TX[k]||k).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const fmt=n=>Math.round(n).toLocaleString(lang==='nl'?'nl-NL':'en-GB');
+const S={state:'load',score:0,newHigh:false,hi:'high'};
+const best=(k=S.hi)=>parseFloat(mem.get(k,'0'))||0;
+function addScore(n){S.score=Math.max(0,Math.round(S.score+n));if(S.score>best()){S.newHigh=true;mem.set(S.hi,S.score)}}
+
+/* ========================= Geluid (Web Audio) ========================= */
+const Snd=(()=>{
+ let ac,master,fx,mus,nbuf,next=0,step=0,song=null,cur='';const drones=[];
+ function unlock(){
+  // iOS: gewoon mediageluid, niet het gesprekskanaal
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+   ac=new C();const comp=ac.createDynamicsCompressor();master=ac.createGain();fx=ac.createGain();mus=ac.createGain();master.gain.value=sound?.9:0;fx.gain.value=.75;mus.gain.value=music?.5:0;fx.connect(master);mus.connect(master);master.connect(comp);comp.connect(ac.destination);
+   nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;next=ac.currentTime+.1;setInterval(sched,60);drones.forEach(mkDrone)}
+  if(ac.state!=='running')ac.resume().catch(()=>{})}
+ function tone(f,d,{type='sine',v=.2,to,at=0,bus=fx,a=.005,lp}={}){if(!ac)return;const s=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);g.gain.setValueAtTime(.0001,s);g.gain.linearRampToValueAtTime(v,s+a);g.gain.exponentialRampToValueAtTime(.0001,s+Math.max(d,a+.02));let n=o;if(lp){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=lp;o.connect(l);n=l}n.connect(g);g.connect(bus);o.start(s);o.stop(s+d+.05)}
+ function noise(d,f,{v=.2,q=1,at=0,type='bandpass',bus=fx,to}={}){if(!ac)return;const s=ac.currentTime+at,b=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();b.buffer=nbuf;b.loop=true;l.type=type;l.frequency.setValueAtTime(f,s);if(to)l.frequency.exponentialRampToValueAtTime(to,s+d);l.Q.value=q;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);b.connect(l);l.connect(g);g.connect(bus);b.start(s,Math.random()*.8);b.stop(s+d+.03)}
+ const chord=(fs,o={},gap=.09)=>fs.forEach((f,i)=>tone(f,o.d||.2,{type:'triangle',v:.2,...o,at:(o.at||0)+i*gap}));
+ const F={tick(){tone(rnd(650,760),.06,{type:'triangle',v:.17})},start(){chord([523,659,784,1047])},win(){chord([523,523,784,659,1047],{d:.26},.12)},lose(){chord([392,370,349,330],{type:'sawtooth',v:.11,d:.3,lp:1300},.26)},...CFG.sfx(tone,noise,chord)};
+ // doorlopend geluid (motor, wind): type 'noise' of een golfvorm
+ function mkDrone(D){const g=D.g=ac.createGain(),l=D.l=ac.createBiquadFilter();g.gain.value=0;l.type=D.f||'lowpass';l.frequency.value=D.lp||800;if(D.type==='noise'){const b=ac.createBufferSource();b.buffer=nbuf;b.loop=true;b.connect(l);b.start()}else D.o=(D.det||[0]).map(dt=>{const o=ac.createOscillator();o.type=D.type;o.detune.value=dt;o.connect(l);o.start();return o});l.connect(g);g.connect(fx)}
+ function drone(D){drones.push(D);D.set=(v,f,lp)=>{if(!ac||!D.g)return;const n=ac.currentTime;D.g.gain.setTargetAtTime(v,n,.06);if(D.o&&f)D.o.forEach(o=>o.frequency.setTargetAtTime(f,n,.04));if(lp)D.l.frequency.setTargetAtTime(lp,n,.06)};if(ac)mkDrone(D);return D}
+ // Muziek: elk stuk van 8 maten is nieuw, het thema komt elk derde stuk terug
+ const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10]},hz=n=>440*2**((n-69)/12);
+ function newSong(M,r){const any=a=>a[Math.floor(r()*a.length)],len=M.three?12:16;let h=irnd(0,4);const w=()=>Array.from({length:len*2},(_,i)=>{if(i%4?r()<(M.sparse??.5):r()<.15)return null;h=clamp(h+any([-2,-1,-1,0,1,1,2,3]),-2,9);return h}),a=w(),b=w();return{p:any(M.prog),m:[...a,...a,...b,...a],arp:any([[0,2,4,2],[0,4,2,4],[0,2,4,6]]),lead:r()<.85}}
+ function sched(){
+  if(!ac||ac.state!=='running')return;const name=CFG.mood?CFG.mood():'main',M=CFG.moods[name]||CFG.moods.main;
+  if(name!==cur){cur=name;step=0;song=null}
+  if(next<ac.currentTime-.5)next=ac.currentTime+.05;
+  while(next<ac.currentTime+.18){
+   const bar=M.three?12:16;if(!song||step%(bar*8)===0){const part=step/(bar*8)|0;song=newSong(M,part%3?Math.random:seeded(M.seed||7))}
+   const sc=SC[M.sc||'maj'],n=d=>M.root+sc[((d%7)+7)%7]+12*Math.floor(d/7),s=step%bar,c=song.p[(step/bar|0)%4],at=Math.max(0,next-ac.currentTime),V=M.v||1,o={bus:mus};
+   if(music&&sound){
+    if(M.pad&&s===0)[0,2,4].forEach(k=>tone(hz(n(c+k)),60/M.bpm*(bar/4)*.98,{...o,type:M.pad,v:.07*V,at,a:.12,lp:M.lp||1100}));
+    if((M.bass||[0,6,10]).includes(s))tone(hz(n(c+(s>bar/2?4:0))-24),.3,{...o,type:M.bw||'sine',v:(M.bw?.16:.3)*V,at,lp:M.bw?500:0});
+    if(M.arp&&s%M.arp===0)tone(hz(n(c+song.arp[(s/M.arp)%4])+12),.16,{...o,type:M.aw||'triangle',v:.05*V,at,lp:2600});
+    const ml=song.m[(step%(bar*8))];if(song.lead&&ml!==null&&ml!==undefined)tone(hz(n(ml+(s===0?0:0))+12),M.ll||.3,{...o,type:M.lead||'triangle',v:(M.lv||.085)*V,at,a:.01,lp:3200});
+    if(M.kick&&M.kick.includes(s))tone(130,.16,{...o,v:.5*V,at,to:42});if(M.snare&&M.snare.includes(s))noise(.11,1800,{...o,v:.16*V,at,q:.7});if(M.hat&&s%M.hat===0)noise(.035,7500,{...o,v:.06*V,at,type:'highpass'})}
+   next+=60/M.bpm/4;step++}}
+ return{unlock,drone,play(n,a){if(ac&&sound&&F[n])F[n](a)},apply(){if(!ac)return;master.gain.setTargetAtTime(sound?.9:0,ac.currentTime,.03);mus.gain.setTargetAtTime(music?.5:0,ac.currentTime,.05)},sleep(z){if(ac)(z?ac.suspend():ac.resume()).catch(()=>{})}}})();
+const sfx=(n,a)=>Snd.play(n,a);
+
+/* ========================= Three.js laden ========================= */
+let THREE;
+for(const u of['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://unpkg.com/three@0.160.0/build/three.module.js']){try{THREE=await import(u);break}catch(e){}}
+if(!THREE){$('#scr').innerHTML=`<div class="box card"><h2>${t('err')}</h2><p>${t('errT')}</p></div>`;throw new Error('three.js niet geladen')}
+// Een model dat niet bewogen, gedraaid of geschaald is, hoeft zijn stand niet elk beeld opnieuw uit te rekenen.
+function stillSpeedup(T){const P=T.Object3D.prototype;if(P.__still)return;P.__still=1;const up=P.updateMatrix,add=P.add;
+ P.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,k=this.__mk;if(k&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[3]===q._x&&k[4]===q._y&&k[5]===q._z&&k[6]===q._w&&k[7]===s.x&&k[8]===s.y&&k[9]===s.z&&k[10]===this.matrix)return;up.call(this);const c=this.__mk||(this.__mk=[]);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;c[10]=this.matrix};
+ P.add=function(...o){for(const c of o)if(c&&c.isObject3D){c.__mk=null;c.matrixWorldNeedsUpdate=true}return add.apply(this,o)}}
+stillSpeedup(THREE);
+const canvas=$('#c');let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){$('#scr').innerHTML=`<div class="box card"><h2>😵</h2><p>${t('glT')}</p></div>`;throw e}
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(55,1,.1,900),V3=THREE.Vector3;
+const hemi=new THREE.HemisphereLight(0xffffff,0xd9c8f0,1.5),sun=new THREE.DirectionalLight(0xfff3dd,1.9);sun.castShadow=true;sun.shadow.normalBias=.06;sun.shadow.bias=-.0006;scene.add(hemi,sun,sun.target);
+const shadowBox=(r,far=120)=>{Object.assign(sun.shadow.camera,{left:-r,right:r,top:r,bottom:-r,near:1,far});sun.shadow.camera.updateProjectionMatrix()};shadowBox(22);
+const view={W:1,H:1};let prCut=0;
+function applyQ(){const pr=[1,1.4,2][quality];renderer.shadowMap.enabled=quality>0;sun.castShadow=quality>0;sun.shadow.mapSize.setScalar(quality>1?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});renderer.setPixelRatio(Math.max(.7,Math.min(devicePixelRatio||1,pr)-prCut))}
+function resize(){view.W=innerWidth;view.H=innerHeight;renderer.setSize(view.W,view.H,false);cam.aspect=view.W/view.H;cam.updateProjectionMatrix();if(Game.resize)Game.resize()}
+const portrait=()=>view.H>view.W;
+
+/* ========================= Bouwdoos met tekenfilmranden ========================= */
+const ramp=new THREE.DataTexture(new Uint8Array([150,205,255,255]),4,1,THREE.RedFormat);ramp.minFilter=ramp.magFilter=THREE.NearestFilter;ramp.needsUpdate=true;
+const INK=0x22202e;let OT=.042;
+const toon=new THREE.MeshToonMaterial({vertexColors:true,gradientMap:ramp});
+const inkBack=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide}),inkM=new THREE.MeshBasicMaterial({color:INK});
+const white=new THREE.MeshToonMaterial({color:0xffffff,gradientMap:ramp}),mouthM=new THREE.MeshBasicMaterial({color:0x6b1230}),tongueM=new THREE.MeshBasicMaterial({color:0xff6f91});
+function rbox(w,h,d,r){
+ r=Math.min(r,w/2-.001,h/2-.001,d/2-.001);const g=new THREE.BoxGeometry(1,1,1,3,3,3),p=g.attributes.position,n=g.attributes.normal,v=new THREE.Vector3();
+ for(let i=0;i<p.count;i++){const s=[p.getX(i),p.getY(i),p.getZ(i)],k=s.map(a=>Math.abs(a)>.4?Math.sign(a):0);v.set(...k).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setXYZ(i,Math.sign(s[0])*(w/2-r)+v.x*r,Math.sign(s[1])*(h/2-r)+v.y*r,Math.sign(s[2])*(d/2-r)+v.z*r)}
+ return g}
+const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_c=new THREE.Color();
+function merge(list,colored){
+ let nv=0,ni=0;for(const a of list){nv+=a.g.attributes.position.count;ni+=a.g.index.count}
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),C=colored&&new Float32Array(nv*3),I=new Uint32Array(ni);let vo=0,io=0;
+ for(const a of list){const g=a.g;g.applyMatrix4(a.m);P.set(g.attributes.position.array,vo*3);N.set(g.attributes.normal.array,vo*3);const c=g.attributes.position.count;
+  if(C){_c.setHex(a.c);for(let i=0;i<c;i++)C.set([_c.r,_c.g,_c.b],(vo+i)*3)}
+  const x=g.index.array;for(let i=0;i<x.length;i++)I[io+i]=x[i]+vo;io+=x.length;vo+=c;g.dispose()}
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.BufferAttribute(P,3));o.setAttribute('normal',new THREE.BufferAttribute(N,3));if(C)o.setAttribute('color',new THREE.BufferAttribute(C,3));o.setIndex(new THREE.BufferAttribute(I,1));return o}
+class Kit{
+ constructor(){this.a=[];this.o=[]}
+ _(f,c,x,y,z,rx=0,ry=0,rz=0,sc=null,line=1){const mm=new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),_q.setFromEuler(_e.set(rx,ry,rz)),sc?new THREE.Vector3(...sc):new THREE.Vector3(1,1,1));this.a.push({g:f(0),c,m:mm});if(line)this.o.push({g:f(OT*line),m:mm});return this}
+ box(w,h,d,c,x,y,z,o={}){return this._(e=>rbox(w+2*e,h+2*e,d+2*e,(o.r??.07)+e),c,x,y,z,o.rx,o.ry,o.rz,null,o.line)}
+ cyl(rt,rb,h,c,x,y,z,o={}){return this._(e=>new THREE.CylinderGeometry(rt+e,rb+e,h+2*e,o.seg||18),c,x,y,z,o.rx,o.ry,o.rz,o.s,o.line)}
+ sph(r,c,x,y,z,o={}){return this._(e=>new THREE.SphereGeometry(r+e,18,13),c,x,y,z,o.rx,o.ry,o.rz,o.s,o.line)}
+ build(shadow=true){const g=new THREE.Group(),ms=new THREE.Mesh(merge(this.a,true),toon);ms.castShadow=shadow;ms.receiveShadow=true;g.add(ms);if(this.o.length)g.add(new THREE.Mesh(merge(this.o),inkBack));return g}
+}
+/* gezichten: grote ogen die groter worden bij paniek */
+const sG=new THREE.SphereGeometry(1,18,14),bG=rbox(1,1,1,.3);
+function face(s){
+ const g=new THREE.Group(),eyes=[],pup=[],brow=[];
+ for(const k of[-1,1]){const e=new THREE.Group();e.position.set(k*.27*s,.12*s,0);const w=new THREE.Mesh(sG,white),o=new THREE.Mesh(sG,inkBack),p=new THREE.Mesh(sG,inkM);w.scale.setScalar(.24*s);o.scale.setScalar(.24*s+OT*.8);p.scale.setScalar(.1*s);p.position.z=.19*s;e.add(w,o,p);g.add(e);eyes.push(e);pup.push(p);
+  const b=new THREE.Mesh(bG,inkM);b.scale.set(.36*s,.09*s,.1*s);b.position.set(k*.28*s,.46*s,.1*s);g.add(b);brow.push(b)}
+ const mo=new THREE.Group(),a=new THREE.Mesh(sG,mouthM),l=new THREE.Mesh(sG,tongueM),oo=new THREE.Mesh(sG,inkM);a.scale.set(.2,.2,.07).multiplyScalar(s);oo.scale.set(.235,.235,.05).multiplyScalar(s);l.scale.set(.12,.08,.06).multiplyScalar(s);l.position.set(0,-.1*s,.03*s);mo.add(oo,a,l);mo.position.set(0,-.27*s,.05*s);g.add(mo);
+ g.set=(p,T,lx=0,ly=0)=>{const j=p>.75&&!calm?1:0;eyes.forEach((e,i)=>e.scale.setScalar(1+.45*p+(j?Math.sin(T*37+i*2)*.06:0)));pup.forEach((q,i)=>{q.scale.setScalar(.1*s*(1-.35*p));q.position.set(.08*s*lx+(j?Math.sin(T*51+i)*.03*s:0),.08*s*ly,.2*s)});brow.forEach((b,i)=>{b.position.y=(.46+.2*p)*s;b.rotation.z=(i?-1:1)*(.45*p-.05)});mo.scale.set(1-.15*p,.18+1.05*p+(j?Math.sin(T*29)*.1:0),1);mo.position.y=(-.27-.1*p)*s};
+ g.set(0,0);return g}
+/* Vlakken met getekende tekst (wisselen mee met de taal) */
+const signs=[];
+function sign(w,h,pxw,pxh,draw){const cv=document.createElement('canvas');cv.width=pxw;cv.height=pxh;const x=cv.getContext('2d'),tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;const ms=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));ms.redraw=()=>{x.clearRect(0,0,pxw,pxh);draw(x,pxw,pxh);tex.needsUpdate=true};signs.push(ms);ms.redraw();return ms}
+const FONT='"Arial Rounded MT Bold","Trebuchet MS",sans-serif';
+function txt(x,s,cx,cy,size,col='#22202e',max=999){x.fillStyle=col;x.font=`900 ${size}px ${FONT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(s,cx,cy,max)}
+
+const matLam=new THREE.MeshLambertMaterial({vertexColors:true}),matStd=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.32}),matGlow=new THREE.MeshBasicMaterial({vertexColors:true});
+Kit.prototype.mesh=function(mat=toon,shadow=true){const ms=new THREE.Mesh(merge(this.a,true),mat);ms.castShadow=ms.receiveShadow=shadow;this.o.forEach(a=>a.g.dispose());return ms};
+Kit.prototype.cone=function(r,h,c,x,y,z,o={}){return this.cyl(.001,r,h,c,x,y,z,o)};
+Kit.prototype.add=function(g,c,x=0,y=0,z=0,o={}){if(!g.index){const n=g.attributes.position.count;g.setIndex([...Array(n).keys()])}return this._(()=>g,c,x,y,z,o.rx,o.ry,o.rz,o.s,0)};
+/* ---- poppetjes ---- */
+function person({shirt,pants=0x3f4a8a,skin=0xffd0a6,hair=0x7a4522,tie,boss,s=1}){
+ const g=new THREE.Group(),body=new THREE.Group();g.add(body);
+ const b=new Kit();b.box(.85,.85,.6,shirt,0,1.05,0,{r:.2});if(tie)b.box(.16,.5,.06,tie,0,1.1,.32,{r:.02,line:.6});if(!boss)b.box(.22,.28,.05,0xffffff,.22,1.15,.32,{r:.01,line:.6});body.add(b.build());
+ const h=new Kit();h.sph(.58,skin,0,0,0,{s:[1.05,1,.95]});h.sph(.12,skin,-.6,-.02,0);h.sph(.12,skin,.6,-.02,0);
+ if(boss){h.cyl(.45,.5,.5,hair,0,.62,-.02);h.cyl(.75,.75,.08,hair,0,.4,-.02);h.box(.62,.16,.12,0xbfbfd0,0,-.2,.56,{r:.05})}
+ else{h.sph(.6,hair,0,.12,-.12,{s:[1.06,.95,.95]});for(let i=0;i<5;i++)h.cyl(.01,.16,.42,hair,-.36+i*.18,.6+(i%2)*.06,.02,{rz:.5-i*.25,rx:.15,seg:7})}
+ const head=h.build();head.position.y=2.02;body.add(head);const f=face(boss?.72:.92);f.position.set(0,.02,.46);head.add(f);
+ const limb=(w,l,c,ec,foot)=>{const k=new Kit();k.box(w,l,w,c,0,-l/2,0,{r:.09});k.box(w+.05,.2,w+(foot?.2:.05),ec,0,-l,foot?.07:0,{r:.08});return k.build()};
+ const legs=[-1,1].map(k=>{const l=limb(.26,.55,pants,0x22202e,true);l.position.set(k*.22,.68,0);body.add(l);return l}),arms=[-1,1].map(k=>{const l=limb(.2,.6,shirt,skin);l.position.set(k*.5,1.38,0);l.rotation.z=k*.25;body.add(l);return l});
+ const dm=new THREE.MeshBasicMaterial({color:0x5ecbff}),drops=[0,1].map(()=>{const d=new THREE.Mesh(sG,dm);d.scale.set(.07,.11,.07);head.add(d);return d});
+ g.scale.setScalar(s);scene.add(g);
+ const P={g,x:0,z:0,a:0,want:0,path:[],ph:0,sp:8,work:false,
+  place(x,z){P.x=x;P.z=z;P.path=[];P.a=P.want;g.position.set(x,0,z);g.rotation.set(0,P.a,0)},
+  upd(dt,T,panic){
+   const mv=P.path.length>0;let d=P.sp*dt;while(d>0&&P.path.length){const[n,o]=P.path[0],dx=n-P.x,dz=o-P.z,l=Math.hypot(dx,dz);if(l>.01)P.want=Math.atan2(dx,dz);if(l<=d){P.x=n;P.z=o;d-=l;P.path.shift()}else{P.x+=dx/l*d;P.z+=dz/l*d;d=0}}
+   let da=P.want-P.a;da=Math.atan2(Math.sin(da),Math.cos(da));P.a+=da*Math.min(1,dt*16);
+   const pv=Math.sin(P.ph);if(mv)P.ph+=dt*P.sp*1.75;const w=Math.sin(P.ph);
+   if(mv&&w*pv<0&&P.onStep)P.onStep();
+   g.position.set(P.x,0,P.z);g.rotation.set(0,P.a,0);body.position.y=mv?Math.abs(Math.cos(P.ph))*.16:Math.sin(T*3)*.02;body.rotation.x=mv?.22:0;
+   legs[0].rotation.x=mv?w*1.15:0;legs[1].rotation.x=mv?-w*1.15:0;
+   if(P.work){arms[0].rotation.x=-1.5+Math.sin(T*28)*.6;arms[1].rotation.x=-1.5-Math.sin(T*28)*.6}
+   else if(mv&&panic>.6){arms[0].rotation.x=-2.9+w*.3;arms[1].rotation.x=-2.9-w*.3}
+   else{arms[0].rotation.x=mv?-w*1.2:0;arms[1].rotation.x=mv?w*1.2:0}
+   head.rotation.z=mv?w*.07:Math.sin(T*1.7)*.04;f.set(panic,T);
+   drops.forEach((d,i)=>{const q=(T*1.6+i*.5)%1;d.visible=panic>.4;d.position.set((i?1:-1)*(.55+q*.3),.35+Math.sin(q*3.1)*.25-q*.3,.15)})
+  }};return P}
+
+/* lucht: verloop op een grote bol */
+const sky=new THREE.Mesh(new THREE.SphereGeometry(800,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new THREE.Color(0x3fb4e8)},b:{value:new THREE.Color(0xbfeaff)},c:{value:new THREE.Color(0xffffff)}},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 a,b,c;varying vec3 p;void main(){float h=p.y;vec3 k=h>0.?mix(b,a,pow(clamp(h*1.6,0.,1.),.7)):mix(b,c,clamp(-h*4.,0.,1.));gl_FragColor=vec4(k,1.);\n#include <colorspace_fragment>\n}'}));sky.frustumCulled=false;sky.renderOrder=-9;scene.add(sky);
+const skyTo=(a,b,c,k=1)=>{const u=sky.material.uniforms;u.a.value.lerp(_c.set(a),k);u.b.value.lerp(_c.set(b),k);u.c.value.lerp(_c.set(c),k)};
+
+/* deeltjes: gewone bolletjes en gloeiende bolletjes */
+const _v=new V3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
+function pool(n,mat){const M=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),mat,n),P=Array.from({length:n},()=>({l:0}));M.frustumCulled=false;for(let i=0;i<n;i++)M.setColorAt(i,_c.set(0xffffff));scene.add(M);let k=0,dirty=true;
+ const f=(x,y,z,col,cnt=1,o={})=>{for(let i=0;i<cnt;i++){const v=o.v??1,r=o.r??.3;P[k]={x:x+rnd(-r,r),y:y+rnd(-r,r)*.5,z:z+rnd(-r,r),vx:(o.vx||0)+rnd(-v,v),vy:(o.up??1.2)*rnd(.6,1.3)+(o.vy||0),vz:(o.vz||0)+rnd(-v,v),g:o.g??0,l:o.l??.8,m:o.l??.8,s:(o.s??.22)*rnd(.7,1.3),grow:o.grow||0};M.setColorAt(k,_c.set(Array.isArray(col)?pick(col):col));k=(k+1)%n}M.instanceColor.needsUpdate=true};
+ f.upd=dt=>{let any=false;for(let i=0;i<n;i++){const p=P[i];if(p.l>0){any=true;p.l-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const q=Math.max(0,p.l/p.m),s=p.s*Math.min(1,q*2.5)*(1+p.grow*(1-q));_m.makeScale(s,s,s).setPosition(p.x,p.y,p.z);M.setMatrixAt(i,_m)}else if(dirty)M.setMatrixAt(i,ZERO)}if(any||dirty)M.instanceMatrix.needsUpdate=true;dirty=any};f.clear=()=>{P.forEach(p=>p.l=0);dirty=true};return f}
+const puff=pool(220,new THREE.MeshToonMaterial({gradientMap:ramp})),glow=pool(260,new THREE.MeshBasicMaterial({transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+/* regen rond de camera */
+function makeRain(n=700,col=0xbfd8ff){const p=new Float32Array(n*6),s=Array.from({length:n},()=>[rnd(-25,25),rnd(-6,26),rnd(-25,25)]),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.5}));l.frustumCulled=false;l.visible=false;scene.add(l);l.upd=dt=>{if(!l.visible)return;for(let i=0;i<n;i++){const a=s[i];a[1]-=34*dt;if(a[1]<-6)a[1]+=32;p.set([a[0],a[1],a[2],a[0]+.12,a[1]+.8,a[2]],i*6)}g.attributes.position.needsUpdate=true;l.position.copy(cam.position)};return l}
+
+/* ========================= Interface ========================= */
+const layer=$('#layer');
+function proj(x,y,z){_v.set(x,y,z).project(cam);return[(_v.x*.5+.5)*view.W,(-_v.y*.5+.5)*view.H,_v.z<1&&_v.z>-1]}
+function wordAt(s,px,py,col,cls='',d=.95){const e=document.createElement('div');e.className='word '+cls;e.style.transform=`translate(${clamp(px,70,view.W-70)}px,${clamp(py,80,view.H-30)}px)`;if(col)e.style.setProperty('--w',col);e.style.setProperty('--d',d+'s');const i=document.createElement('span');i.textContent=s;e.append(i);layer.append(e);if(layer.children.length>24)layer.firstChild.remove();setTimeout(()=>e.remove(),d*1000)}
+function word(s,x,y,z,col,cls,d){const p=proj(x,y,z);if(p[2])wordAt(s,p[0],p[1],col,cls,d)}
+const huge=(s,col,d=1.6)=>wordAt(s,view.W/2,view.H*.48,col,'huge',d);
+let sayCur=null,sayTm=0,sayQ=[],said={},sayAt=-9;
+function say(key,force,gap=6){const now=clock;if(!force){if(sayTm>0){if(!said[key]&&!sayQ.includes(key)&&sayQ.length<2)sayQ.push(key);return}if(said[key]&&now-sayAt<gap)return}const a=CFG.say[key];if(!a)return;sayCur=said[key]?pick(a):a[0];said[key]=1;sayAt=now;sayTm=2.2+L(sayCur).length*.04;$('#sayT').textContent=L(sayCur);$('#say').className='on'}
+function hush(){sayQ=[];sayTm=0;sayCur=null;$('#say').className=''}
+let banCur=null,banT=0;
+const paintBan=()=>{if(banCur){$('#ban b').textContent=L(banCur[0]);$('#ban span').textContent=L(banCur[1]||'')}};
+function banner(a,b,gold,d=2.2){banCur=[a,b];banT=d;$('#ban').className='box on'+(gold?' gold':'');paintBan()}
+const hudE={},hudV={};
+function buildHud(){const h=$('#hud');h.textContent='';for(const[id,lab,bar]of CFG.hud){const e=document.createElement('div');e.className='box st'+(bar?' bar':'');e.innerHTML=`<small>${t(lab)}</small>`+(bar?'<div><i></i></div>':'<b></b>');h.append(e);hudE[id]=e;const v=hudV[id];delete hudV[id];if(v!==undefined)bar?setBar(id,v[0],v[1]):setHud(id,v)}}
+function setHud(id,v){v=String(v);if(hudV[id]!==v){hudV[id]=v;hudE[id].querySelector('b').textContent=v}}
+function setBar(id,k,col){k=clamp(k,0,1);const o=hudV[id];if(o&&Math.abs(o[0]-k)<.004&&o[1]===col)return;hudV[id]=[k,col];const i=hudE[id].querySelector('i');i.style.transform=`scaleX(${k})`;if(col)i.style.setProperty('--c',col)}
+const barCol=k=>k>.5?'#5fd35f':k>.25?'#ffb020':'#ff304f';
+function setCombo(s){const e=$('#combo');if(e.textContent===s)return;e.textContent=s;e.classList.toggle('hide',!s);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
+function tip(s){$('#tip').classList.toggle('hide',!s);tipCur=s;if(s)$('#tip').textContent=L(s)}let tipCur=null;
+const showHud=on=>{$('#hud').classList.toggle('hide',!on);$('#bPause').classList.toggle('hide',!on);if(!on){setCombo('');tip(null)}const m=$('#map');if(m)m.classList.toggle('hide',!on);paintTouch()};
+function paintTouch(){const on=mobile&&S.state==='play';$('#joy').classList.toggle('hide',!on||!CFG.joy);$('#acts').classList.toggle('hide',!on||!CFG.acts);document.body.classList.toggle('mob',mobile)}
+
+/* schermen */
+let scrFn=null;
+function setScr(f,clear){scrFn=f;$('#scr').className=clear?'clear':'';f();$('#scr').scrollTop=0}
+function closeScr(){scrFn=null;$('#scr').className='hide'}
+function card(h,wide){$('#scr').innerHTML=`<div class="box card${wide?' wide':''}">${h}</div>`;return $('#scr .card')}
+const quote=s=>`<div class="quote"><div class="ava">${CFG.ava}</div><p>“${L(s)}”</p></div>`;
+const rows=a=>`<div class="rows">${a.map(([k,v])=>`<div><span>${t(k)}</span><b>${v}</b></div>`).join('')}</div>`;
+function goBtn(c,label,fn,y){const b=document.createElement('button');b.className='go'+(y?' y':'');b.innerHTML=label;b.onclick=()=>{Snd.unlock();fn()};c.append(b);return b}
+function chips(c,label,items,cur,fn,cls='chips'){if(label){const h=document.createElement('h3');h.textContent=label;c.append(h)}const d=document.createElement('div');d.className=cls;items.forEach((it,i)=>{const b=document.createElement('button');b.className='chip'+(i===cur?' on':'')+(it.max?' max':'');b.disabled=!!it.off;b.innerHTML=(it.i?`<i>${it.i}</i>`:'')+L(it.n)+(it.d?`<small>${L(it.d)}</small>`:'');b.onclick=()=>{Snd.unlock();sfx('tick');fn(i)};d.append(b)});c.append(d)}
+const qualityChips=c=>{if(CFG.quality)chips(c,t('quality'),[0,1,2].map(i=>({n:TX['q'+i]})),quality,i=>{quality=i;prCut=0;mem.set('quality',i);applyQ();resize();if(Game.quality)Game.quality();scrFn()})};
+function title(){S.state='title';hush();showHud(false);puff.clear();glow.clear();$('#ban').className='box';if(Game.title)Game.title();
+ setScr(()=>{const c=card(`<h1>${t('title')}</h1><span class="hi">🏆 ${t('high')}: ${fmt(best())}</span><p>${t('intro')}</p>`);if(Game.menu)Game.menu(c);const h=document.createElement('div');h.className='how';h.innerHTML=CFG.how.map(([i,a,b])=>`<div><i>${i}</i>${L(mobile?b||a:a)}</div>`).join('');c.append(h);qualityChips(c);goBtn(c,t('start'),play)},true)}
+function play(){S.state='play';S.score=0;S.newHigh=false;said={};hush();closeScr();layer.textContent='';puff.clear();glow.clear();Game.start();showHud(true);sfx('start');say('start',true)}
+function pause(){if(S.state!=='play')return;S.state='pause';keys.clear();showHud(true);setScr(()=>{const c=card(`<h2>⏸ ${t('paused')}</h2>`);goBtn(c,t('resume'),unpause);qualityChips(c);goBtn(c,t('restart'),play,1);goBtn(c,t('home'),title,1)})}
+function unpause(){S.state='play';closeScr();paintTouch()}
+function endScr({head,quote:q,list=[],big,extra}){S.state='over';showHud(false);if($('#map'))$('#map').classList.add('hide');setScr(()=>{const c=card(`<h2>${t(head)}</h2>${S.newHigh?`<span class="hi">🏆 ${t('newHigh')}</span>`:''}<div class="tot">${big?big():fmt(S.score)}</div>${q?quote(q):''}${rows([['high',fmt(best())],...list])}`);if(extra)extra(c);goBtn(c,t('again'),play);goBtn(c,t('home'),title,1)})}
+function i18n(){document.documentElement.lang=lang;document.title=t('title').replace(/<[^>]+>/g,'');
+ $('#bLang').innerHTML=lang==='nl'?'<s>EN</s><u>NL</u>':'<u>EN</u><s>NL</s>';$('#bLang').title=t('langT');$('#bMob').innerHTML='📱 '+t(mobile?'on':'off');$('#bMob').className='tb '+(mobile?'on':'off');$('#bMob').title=t('mobT');$('#bMus').className='tb'+(music?'':' off');$('#bMus').title=t('musT');$('#bSnd').className='tb'+(sound?'':' off');$('#bSnd').textContent=sound?'🔊':'🔇';$('#bSnd').title=t('sndT');$('#bPause').title=t('pause');document.querySelectorAll('.tb').forEach(b=>b.setAttribute('aria-label',b.title));
+ buildHud();buildActs();signs.forEach(s=>s.redraw());if(sayCur)$('#sayT').textContent=L(sayCur);if(tipCur)$('#tip').textContent=L(tipCur);paintBan();paintTouch();if(Game.lang)Game.lang();if(scrFn)scrFn()}
+
+/* ========================= Besturing ========================= */
+const keys=new Set(),joy={x:0,y:0},act={};
+const down=(...k)=>k.some(c=>keys.has(c));
+const axX=()=>clamp((down('KeyD','ArrowRight')?1:0)-(down('KeyA','ArrowLeft')?1:0)+joy.x,-1,1),axY=()=>clamp((down('KeyW','ArrowUp')?1:0)-(down('KeyS','ArrowDown')?1:0)-joy.y,-1,1);
+addEventListener('keydown',e=>{if(/^(Arrow|Space)/.test(e.code)&&S.state==='play')e.preventDefault();if(e.repeat)return;if(e.code==='Escape'||e.code==='KeyP'){if(S.state==='play')pause();else if(S.state==='pause')unpause();return}keys.add(e.code);if(S.state==='play'&&Game.key)Game.key(e.code)});
+addEventListener('keyup',e=>{keys.delete(e.code);if(Game.keyUp)Game.keyUp(e.code)});addEventListener('blur',()=>keys.clear());
+{const j=$('#joy'),n=j.firstElementChild;let id=null;const mv=e=>{const r=j.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.8),y=(e.clientY-r.top-R)/(R*.8);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=Math.abs(x)<.12?0:x;joy.y=Math.abs(y)<.12?0:y;n.style.transform=`translate(${x*R*.7}px,${y*R*.7}px)`};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();Snd.unlock();id=e.pointerId;try{j.setPointerCapture(id)}catch(_){}mv(e)});j.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});for(const ev of['pointerup','pointercancel','lostpointercapture'])j.addEventListener(ev,e=>{if(e.pointerId===id){id=null;joy.x=joy.y=0;n.style.transform=''}})}
+function buildActs(){const a=$('#acts');a.textContent='';for(const[id,ico,lab,col]of CFG.acts||[]){const b=document.createElement('button');b.className='act';b.dataset.id=id;b.style.setProperty('--c',col||'#fff');b.innerHTML=`<i>${ico}</i>${L(lab)}`;const up=()=>{if(!act[id])return;act[id]=false;b.classList.remove('dn');if(Game.actUp)Game.actUp(id)};b.onpointerdown=e=>{e.preventDefault();Snd.unlock();try{b.setPointerCapture(e.pointerId)}catch(_){}act[id]=true;b.classList.add('dn');if(S.state==='play'&&Game.act)Game.act(id)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;a.append(b)}}
+const ptr=new Map();let pinch=0,drag=0;
+canvas.addEventListener('pointerdown',e=>{Snd.unlock();try{canvas.setPointerCapture(e.pointerId)}catch(_){}ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,done:false});if(ptr.size===1){drag=0;if(S.state==='play'&&Game.press)Game.press(e.clientX,e.clientY,e)}else{drag=99;const[a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+canvas.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(Game.hover&&e.pointerType==='mouse')Game.hover(e.clientX,e.clientY);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+ if(ptr.size===1){drag+=Math.abs(dx)+Math.abs(dy);if(drag>9&&Game.drag)Game.drag(dx,dy,e);const X=p.x-p.x0,Y=p.y-p.y0;if(!p.done&&Math.max(Math.abs(X),Math.abs(Y))>28){p.done=true;if(Game.swipe&&S.state==='play')Game.swipe(Math.abs(X)>Math.abs(Y)?(X>0?'right':'left'):(Y>0?'down':'up'))}}
+ else if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch&&d&&Game.zoom)Game.zoom(pinch/d);pinch=d;if(Game.drag)Game.drag(dx*.5,dy*.5,e)}});
+for(const n of['pointerup','pointercancel'])canvas.addEventListener(n,e=>{const p=ptr.get(e.pointerId);if(!p)return;ptr.delete(e.pointerId);if(n==='pointerup'&&drag<=9&&S.state==='play'&&Game.tap)Game.tap(e.clientX,e.clientY,e);if(Game.release)Game.release();if(ptr.size===1)drag=99});
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(Game.zoom)Game.zoom(Math.exp(clamp(e.deltaY,-120,120)*.0013))},{passive:false});
+for(const n of['gesturestart','gesturechange','contextmenu','dblclick'])document.addEventListener(n,e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(!e.target.closest('#scr'))e.preventDefault()},{passive:false});
+$('#bLang').onclick=()=>{Snd.unlock();lang=lang==='en'?'nl':'en';mem.set('lang',lang);i18n()};
+$('#bMob').onclick=()=>{Snd.unlock();mobile=!mobile;mem.set('mobile',mobile?'1':'0');i18n()};
+$('#bMus').onclick=()=>{music=!music;mem.set('music',music?'1':'0');Snd.unlock();Snd.apply();i18n()};
+$('#bSnd').onclick=()=>{sound=!sound;mem.set('sound',sound?'1':'0');Snd.unlock();Snd.apply();i18n()};
+$('#bPause').onclick=pause;for(const b of document.querySelectorAll('.tb'))b.addEventListener('click',()=>b.blur());
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();Snd.sleep(true)}else{last=performance.now();Snd.sleep(false)}});
+addEventListener('resize',()=>resize());canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause()});
+
+/* ========================= Lus ========================= */
+let last=performance.now(),clock=0,fr=0,frT=0;
+function step(dt){if(S.state==='pause')return;clock+=dt;if(S.state==='play')Game.update(dt,clock);puff.upd(dt);glow.upd(dt);
+ if(sayTm>0&&(sayTm-=dt)<=0){$('#say').className='';if(sayQ.length&&S.state==='play')say(sayQ.shift(),true)}if(banT>0&&(banT-=dt)<=0)$('#ban').className=$('#ban').className.replace(' on','');
+ Game.frame(dt,clock);sky.position.copy(cam.position)}
+function loop(now){requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;step(clamp(raw,.001,.05));if(S.state!=='pause'||fr%10===0)renderer.render(scene,cam);
+ if(raw<.5){fr++;frT+=raw}if(frT>3){if(fr/frT<34&&prCut<.8){prCut+=.25;applyQ();resize()}fr=frT=0}}
+function boot(){applyQ();resize();title();i18n();requestAnimationFrame(loop);window.__g={S,Game,step,play,title,view,cam,scene,renderer,keys,joy,act,Snd,endScr}}
+/* glans: kleine omgeving met gekleurde lampen voor spiegelende materialen */
+function makeEnv(bg,lamps){const s=new THREE.Scene(),p=new THREE.PMREMGenerator(renderer);s.background=new THREE.Color(bg);const g=new THREE.BoxGeometry(1,1,1);for(const[c,x,y,z,w,h,d,k]of lamps){const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k||3)}));m.position.set(x,y,z);m.scale.set(w,h,d);s.add(m)}const t=p.fromScene(s,.02).texture;p.dispose();return t}
+
+
+/* ========================= Overleef de Verjaardag ========================= */
+scene.environment=makeEnv(0x9a8f80,[[0xffffff,0,9,0,9,.5,9,5],[0xffe0b0,9,4,3,.5,6,6,4],[0xa8dcff,-9,4,3,.5,6,6,3],[0xffb0d0,0,3,9,8,3,.5,1.5]]);
+renderer.toneMapping=THREE.NoToneMapping;shadowBox(16,70);
+Kit.prototype.cone=function(r,h,c,x,y,z,o={}){return this._(e=>new THREE.ConeGeometry(r+e,h+2*e,o.seg||16),c,x,y,z,o.rx,o.ry,o.rz,o.s,o.line)};
+Kit.prototype.add=function(geo,c,x,y,z,o={}){return this._(e=>e?geo.clone().scale(1+e*1.5,1+e*1.5,1+e*1.5):geo,c,x,y,z,o.rx,o.ry,o.rz,o.s,o.line)};
+const eOut=k=>1-Math.pow(1-k,3);
+const save=mem.json('save',{});for(const k of['ends','items'])if(!save[k]||typeof save[k]!=='object')save[k]={};save.runs=+save.runs||0;
+const store=()=>mem.set('save',JSON.stringify(save));
+
+/* ========================= Familie ========================= */
+const FAM={
+ oma:{n:['Grandma Bep','Oma Bep'],ch:{skin:0xffd8b8,hair:0xeeeeee,style:'bun',shirt:0xb48ad8,pants:0x6a5a8a,glasses:1,pearls:1,dress:1,dc:0xb48ad8,hat:0xffc928}},
+ henk:{n:['Uncle Henk','Oom Henk'],ch:{skin:0xffc9a0,hair:0x9aa3b5,style:'bald',shirt:0x7fb07a,pants:0x5a4a3a,mous:0x9aa3b5,belly:1}},
+ ria:{n:['Aunt Ria','Tante Ria'],ch:{skin:0xffd0a6,hair:0xc8502a,style:'curly',shirt:0xe0306f,pants:0x3a3550,ear:1,glasses:1}},
+ kevin:{n:['Cousin Kevin','Neef Kevin'],ch:{skin:0xe8b48a,hair:0x22202e,style:'cap',shirt:0x2a2a3a,pants:0x3f4a8a,phone:1}},
+ opa:{n:['Grandpa Gerrit','Opa Gerrit'],ch:{skin:0xffd8b8,hair:0xffffff,style:'bald',shirt:0xb9793e,pants:0x5a5040,glasses:1,mous:0xffffff}},
+ fleur:{n:['Little Fleur','Nichtje Fleur'],ch:{skin:0xffd0a6,hair:0xffcf6a,style:'long',shirt:0xff9cc7,pants:0xff9cc7,dress:1,dc:0xff9cc7,bow:0xe0304f},sc:.36},
+ joop:{n:['Neighbour Joop','Buurman Joop'],ch:{skin:0xd9a070,hair:0x7a5a3a,style:'short',shirt:0x3f8cff,pants:0x8a7a5a,mous:0x7a5a3a,glasses:1}},
+ ans:{n:['Aunt Ans','Tante Ans'],ch:{skin:0xffd8b8,hair:0xa08ad8,style:'curly',shirt:0x3dbb8f,pants:0x3a3550,glasses:1,pearls:1}},
+ wim:{n:['Uncle Wim','Oom Wim'],ch:{skin:0xffc0a0,hair:0x7a4522,style:'short',shirt:0xff8a1c,pants:0x22305a,beard:0x7a4522,belly:1}},
+ sanne:{n:['Cousin Sanne','Nicht Sanne'],ch:{skin:0xc99070,hair:0x22202e,style:'long',shirt:0xffffff,pants:0x7fd4ee,phone:1,ear:1}},
+ gerda:{n:['Aunt Gerda','Tante Gerda'],ch:{skin:0xffd0a6,hair:0xffe0a0,style:'bun',shirt:0x3fa9f5,pants:0x3a3550,pearls:1}},
+ dennis:{n:['Dennis (from school)','Dennis (van school)'],ch:{skin:0x9c6a45,hair:0x22202e,style:'short',shirt:0x9b7bff,pants:0x3a3550,glasses:1}}};
+const PLAYER_CH={skin:0xffd0a6,hair:0x5a3a22,style:'short',shirt:0xffc928,pants:0x3f4a8a};
+const CIRCLE=['oma','henk','ria','opa','ans','kevin','wim','sanne','gerda','joop'];
+const SHAKE={oma:['Thank you, dear! Have you eaten?','Dank je, lieverd! Heb je gegeten?'],henk:['...and that was in 1987. Oh, hello.','...en dat was in 1987. O, hallo.'],ria:['Congratulations with your grandma! Still single?','Gefeliciteerd met je oma! Nog steeds vrijgezel?'],opa:['I was not sleeping!','Ik sliep niet!'],ans:['Careful, my wrist.','Voorzichtig, mijn pols.'],kevin:['Fist bump. To the moon.','Boks. To the moon.'],wim:['Firm handshake! Good. Like a striker.','Stevige hand! Goed. Als een spits.'],sanne:['Wait, again, I was not filming.','Wacht, nog een keer, ik filmde niet.'],gerda:['Congratulations with your grandma!','Gefeliciteerd met je oma!'],joop:['I am leaving soon, by the way.','Ik ga zo weer, hoor.']};
+const BARK={henk:[['1987…','1987…'],['A quarter! For a bitterbal!','Een kwartje! Voor een bitterbal!'],['Did I ever tell you…','Heb ik je ooit verteld…']],ria:[['Wedding!','Bruiloft!'],['Anyone single here?','Is hier iemand vrijgezel?']],kevin:[['To the moon! 🚀','To the moon! 🚀'],['Neefcoin is up 2%!','Neefcoin staat 2% hoger!']],opa:[['Zzz…','Zzz…'],['I am resting my eyes.','Ik rust mijn ogen.']],joop:[['I am leaving soon.','Ik ga zo.'],['Just one more coffee.','Nog één kopje koffie.']],ans:[['My knee…','Mijn knie…'],['Did you hear about Mrs Jansen?','Heb je het gehoord van mevrouw Jansen?']],wim:[['OFFSIDE!','BUITENSPEL!'],['Who wants a sausage?','Wie wil een worstje?']],sanne:[['Smile for the vlog!','Lachen voor de vlog!'],['Like and subscribe!','Like en abonneer!']],fleur:[['CAKE!','TAART!'],['Hihihi!','Hihihi!']],oma:[['Have another bitterbal!','Neem nog een bitterbal!'],['You look thin.','Je ziet er mager uit.']],gerda:[['Lovely coffee.','Lekker kopje koffie.']],dennis:[['Remember Mr Bakker?','Weet je nog, meester Bakker?']]};
+
+/* ========================= Gesprekken ========================= */
+// optie: [tekst, gezelligheid, ongemak, label, antwoord, extra]
+const D=(q,...o)=>({q,o});
+const TALK={
+ henk:[D(['Did I ever tell you about the time I almost won the lottery?','Heb ik je ooit verteld over de keer dat ik bijna de loterij won?'],
+   [['Yes. 47 times.','Ja. 47 keer.'],-2,5,'',['Then this will be number 48! So. It was 1987…','Dan wordt dit nummer 48! Dus. Het was 1987…']],
+   [['No! Tell me everything!','Nee! Vertel alles!'],6,6,'henk',['It was 1987. I had all the numbers. Except six. SIX!','Het was 1987. Ik had alle nummers. Behalve zes. ZES!']],
+   [['Oh look, bitterballen!','O kijk, bitterballen!'],1,1,'',['Bitterballen! Back then they cost a quarter. Anyway. 1987…','Bitterballen! Vroeger kostten die een kwartje. Enfin. 1987…']],
+   [['I almost won once too.','Ik heb ook bijna eens gewonnen.'],3,2,'boss',['…You? Hm. Respect. But mine was more almost.','…Jij? Hm. Respect. Maar die van mij was meer bijna.']]),
+  D(['Back in the day everything was better. A bitterbal cost a quarter.','Vroeger was alles beter, toen kostte een bitterbal nog een kwartje.'],
+   [['And the internet was a man shouting.','En het internet was een man die riep.'],6,1,'',['HA! Yes! His name was Kees!','HA! Ja! Hij heette Kees!']],
+   [['That is called inflation, Uncle Henk.','Dat heet inflatie, Oom Henk.'],-3,4,'',['Don\'t start with your science.','Begin niet met je wetenschap.']],
+   [['Shall I get you a bitterbal?','Zal ik een bitterbal voor je halen?'],6,0,'',['You are a good kid. Not like your cousin.','Jij bent een goed kind. Niet zoals je neef.']],
+   [['Back in the day you were quieter.','Vroeger was jij stiller.'],2,6,'boss',['…Fair. FAIR. I like you.','…Eerlijk. EERLIJK. Ik mag jou wel.']]),
+  D(['Do you know what you should do? Buy a house. I bought mine for three guilders.','Weet je wat jij moet doen? Een huis kopen. Ik kocht het mijne voor drie gulden.'],
+   [['Can I borrow three guilders?','Mag ik drie gulden lenen?'],6,1,'',['HAHA! No.','HAHA! Nee.']],
+   [['Good idea, I\'ll buy yours.','Goed idee, ik koop het jouwe.'],4,3,'boss',['…Make me an offer. Over coffee.','…Doe een bod. Bij de koffie.']],
+   [['I live in a tent now.','Ik woon nu in een tent.'],1,5,'',['A TENT? In MY day tents were for the army!','Een TENT? In MIJN tijd waren tenten voor het leger!']])],
+ ria:[D(['And when are YOU getting married?','En wanneer ga JIJ trouwen?'],
+   [['When you stop asking.','Als jij ophoudt met vragen.'],-4,8,'',['So… never? I will light a candle for you.','Dus… nooit? Ik steek een kaarsje voor je op.']],
+   [['I am married to my career.','Ik ben getrouwd met mijn carrière.'],2,3,'',['A career does not give grandchildren.','Een carrière geeft geen kleinkinderen.']],
+   [['Next Tuesday. Didn\'t you get the invitation?','Volgende dinsdag. Heb je de uitnodiging niet gehad?'],8,2,'marry',['WHAT? Henk! HENK! Tuesday!','WAT? Henk! HENK! Dinsdag!']],
+   [['Do you know anyone nice?','Ken jij iemand leuks?'],4,4,'marry',['Do I KNOW anyone? I have a list. A laminated list.','Of ik iemand KEN? Ik heb een lijst. Een gelamineerde lijst.']]),
+  D(['Are you seeing anyone? Just asking. For a friend. The friend is me.','Heb je iemand? Ik vraag het voor een vriendin. De vriendin ben ik.'],
+   [['I am seeing a therapist.','Ik zie een therapeut.'],3,4,'',['Is the therapist single?','Is die therapeut vrijgezel?']],
+   [['Yes, but they are imaginary.','Ja, maar die is denkbeeldig.'],6,2,'',['Bring them next year. I will set a plate.','Neem die volgend jaar mee. Ik zet een bordje neer.']],
+   [['Tell me about your list.','Vertel eens over je lijst.'],4,5,'marry',['Number one: the dentist\'s nephew. He has a boat. A small boat.','Nummer één: de neef van de tandarts. Hij heeft een boot. Een kleine boot.']],
+   [['Aunt Ria, your coffee is getting cold.','Tante Ria, je koffie wordt koud.'],2,1,'',['Oh! You are so thoughtful. You will make someone very happy.','O! Jij bent zo attent. Jij maakt nog eens iemand heel gelukkig.']]),
+  D(['My neighbour\'s son is single. He collects stamps.','De zoon van mijn buurvrouw is vrijgezel. Hij verzamelt postzegels.'],
+   [['Sounds thrilling.','Klinkt spannend.'],1,4,'',['It IS. He has one from Belgium.','Dat IS het. Hij heeft er een uit België.']],
+   [['Give him my number.','Geef hem mijn nummer.'],4,4,'marry',['I already did. In 2019.','Dat heb ik al gedaan. In 2019.']],
+   [['I collect excuses.','Ik verzamel smoesjes.'],6,1,'',['Hihi! See, you two have so much in common!','Hihi! Zie je, jullie hebben zoveel gemeen!']])],
+ kevin:[D(['Have you heard of my new coin? It is called Neefcoin.','Heb je al gehoord van mijn nieuwe munt? Hij heet Neefcoin.'],
+   [['Take my money.','Neem mijn geld.'],3,3,'crypto',['Smart. It went down 98% today. That means it is on sale.','Slim. Hij is vandaag 98% gezakt. Dat betekent dat hij in de aanbieding is.']],
+   [['Is it a real coin?','Is het een echte munt?'],0,3,'',['It is more real than your savings account.','Hij is echter dan jouw spaarrekening.']],
+   [['I am launching Auntcoin.','Ik lanceer Tantecoin.'],6,1,'boss',['…Can I invest?','…Mag ik investeren?']],
+   [['Look, Grandpa is asleep!','Kijk, opa slaapt!'],1,1,'',['Grandpa is not asleep. He is mining.','Opa slaapt niet. Hij is aan het minen.']]),
+  D(['I put Grandma\'s present money into Neefcoin.','Ik heb het cadeaugeld van oma in Neefcoin gestopt.'],
+   [['You WHAT?','Je hebt WAT?'],2,4,'',['Relax. It is a long-term investment. Like, until Tuesday.','Rustig. Het is een langetermijninvestering. Zo tot dinsdag.']],
+   [['Smart move.','Slimme zet.'],2,2,'crypto',['Finally someone who gets it. You are my co-founder now.','Eindelijk iemand die het snapt. Jij bent nu mijn medeoprichter.']],
+   [['Let\'s tell Grandma.','Laten we het oma vertellen.'],4,5,'boss',['NOOO. Okay okay, I will buy her a scarf.','NEEEE. Oké oké, ik koop een sjaal voor haar.']]),
+  D(['Bro. Do you HODL?','Bro. HODL jij?'],
+   [['I hold a bitterbal.','Ik hold een bitterbal.'],6,1,'',['…That is actually a strong position.','…Dat is eigenlijk een sterke positie.']],
+   [['To the moon!','To the moon!'],3,2,'crypto',['TO THE MOON! *high five that misses*','TO THE MOON! *high five die mist*']],
+   [['I don\'t know what that means.','Ik weet niet wat dat betekent.'],1,3,'',['Nobody does. That is the beauty of it.','Niemand. Dat is juist het mooie.']])],
+ opa:[D(['Zzz… I am not sleeping, I am resting my eyes.','Zzz… Ik slaap niet, ik rust mijn ogen.'],
+   [['Me too.','Ik ook.'],4,0,'sleep',['Good. Rest them with me.','Goed zo. Rust ze maar met mij.']],
+   [['Wake up, the cake is here!','Wakker worden, de taart is er!'],5,1,'',['Cake? Where? …Zzz.','Taart? Waar? …Zzz.']],
+   [['(quietly steal his biscuit)','(stiekem zijn koekje pakken)'],1,4,'',['I saw that. I see everything. Zzz.','Dat zag ik. Ik zie alles. Zzz.']],
+   [['Grandpa, your coffee is cold.','Opa, je koffie is koud.'],3,1,'',['That is how I like it. Since 1964.','Zo vind ik hem lekker. Sinds 1964.']]),
+  D(['In my day we walked to school. Uphill. Both ways. In the snow.','In mijn tijd liepen we naar school. Bergop. Heen en terug. Door de sneeuw.'],
+   [['In the Netherlands?','In Nederland?'],2,3,'',['…It was a big dike.','…Het was een hoge dijk.']],
+   [['I walk to the fridge. Uphill.','Ik loop naar de koelkast. Bergop.'],6,1,'',['Heh. Good kid. Wake me when there is soup.','Heh. Goed kind. Maak me wakker als er soep is.']],
+   [['Tell me more, Grandpa.','Vertel eens meer, opa.'],5,2,'sleep',['Well, it was 1952 and… Zzz. Zzz.','Nou, het was 1952 en… Zzz. Zzz.']]),
+  D(['Do you want to know the secret of a long life?','Wil je het geheim van een lang leven weten?'],
+   [['Yes!','Ja!'],5,1,'',['Naps. And never listening to Henk.','Dutjes. En nooit naar Henk luisteren.']],
+   [['Is it bitterballen?','Is het bitterballen?'],6,0,'',['…Yes. Also that.','…Ja. Dat ook.']],
+   [['Let me guess: resting your eyes.','Laat me raden: je ogen rusten.'],4,0,'sleep',['You understand. Sit. Close your eyes. Together.','Jij snapt het. Ga zitten. Ogen dicht. Samen.']])],
+ fleur:[D(['Do you want cake? *holds cake like a weapon*','Wil je taart? *houdt taart vast als een wapen*'],
+   [['Yes please, on a plate.','Ja graag, op een bordje.'],3,1,'',['Hihi! Okay! *puts it on your head*','Hihi! Oké! *zet het op je hoofd*'],'splat'],
+   [['Don\'t you dare.','Waag het niet.'],-2,4,'',['*throws it anyway*','*gooit het toch*'],'splat'],
+   [['Throw it at Uncle Henk!','Gooi het naar Oom Henk!'],7,1,'boss',['WHEEE! *SPLAT* Henk: "In 1987 that would never have happened!"','WIEEE! *SPLETS* Henk: "In 1987 was dat nooit gebeurd!"']],
+   [['Only if you can catch me!','Alleen als je me kan pakken!'],5,1,'',['*runs away screaming with joy*','*rent gillend van plezier weg*']]),
+  D(['Why is your face like that?','Waarom is je gezicht zo?'],
+   [['It is called being an adult.','Dat heet volwassen zijn.'],4,2,'',['I never want to be an adult.','Ik wil nooit volwassen worden.']],
+   [['Why is YOUR face like that?','Waarom is JOUW gezicht zo?'],5,1,'',['HIHIHI! *throws a grape*','HIHIHI! *gooit een druif*']],
+   [['Uncle Henk told me a story.','Oom Henk vertelde me een verhaal.'],3,1,'',['The lottery one? He told it to the dog too. The dog left.','Die van de loterij? Die vertelde hij ook aan de hond. De hond ging weg.']])],
+ joop:[D(['I am leaving soon, just so you know.','Ik ga zo weer, hoor.'],
+   [['Bye then!','Doei dan!'],0,2,'',['Yes, yes. Soon. First one more coffee.','Ja, ja. Zo. Eerst nog een kopje koffie.']],
+   [['Stay as long as you like.','Blijf zo lang je wilt.'],4,0,'',['Oh, I will. I will.','O, dat doe ik. Dat doe ik.']],
+   [['Shall I call you a taxi?','Zal ik een taxi voor je bellen?'],2,3,'boss',['Haha… no. …Haha. No.','Haha… nee. …Haha. Nee.']],
+   [['You said that three hours ago.','Dat zei je drie uur geleden ook.'],3,2,'',['And I meant it then too.','En toen meende ik het ook.']]),
+  D(['Did you know your grandma\'s hedge is two centimetres too high? I measured.','Wist je dat de heg van je oma twee centimeter te hoog is? Ik heb het gemeten.'],
+   [['Wow. Thank you for your service.','Wauw. Bedankt voor je dienst.'],5,1,'',['Someone has to do it.','Iemand moet het doen.']],
+   [['Did you measure it from your garden?','Heb je dat vanuit je eigen tuin gemeten?'],2,3,'',['…With binoculars. For science.','…Met een verrekijker. Voor de wetenschap.']],
+   [['I will tell Uncle Wim to cut it.','Ik zeg tegen Oom Wim dat hij hem moet knippen.'],3,1,'boss',['Finally someone who takes charge.','Eindelijk iemand die de leiding neemt.']])],
+ ans:[D(['My knee. Let me tell you about my knee.','Mijn knie. Ik zal je eens over mijn knie vertellen.'],
+   [['Please do.','Graag.'],5,5,'',['It started in 1998. Rain was coming…','Het begon in 1998. Er kwam regen aan…']],
+   [['I have a knee too.','Ik heb ook een knie.'],4,2,'',['Two, even! You lucky thing.','Twee zelfs! Bofkont.']],
+   [['Have you tried bitterballen?','Heb je bitterballen geprobeerd?'],5,1,'',['…No. Do they help?','…Nee. Helpt dat?']],
+   [['(fake phone call)','(nep-telefoontje)'],0,3,'',['Hello? Yes? Oh no, the hamster?','Hallo? Ja? O nee, de hamster?']]),
+  D(['Did you hear about Mrs Jansen? Well…','Heb je het gehoord van mevrouw Jansen? Nou…'],
+   [['Tell me EVERYTHING.','Vertel me ALLES.'],6,2,'',['*whispers for six minutes* …and the cat was in the freezer the whole time!','*fluistert zes minuten* …en de kat zat al die tijd in de vriezer!']],
+   [['I don\'t want to know.','Ik wil het niet weten.'],-1,2,'',['Oh, you WILL want to know.','O, je WILT het weten.']],
+   [['I AM Mrs Jansen.','IK BEN mevrouw Jansen.'],7,3,'',['…The resemblance is shocking.','…De gelijkenis is schokkend.']])],
+ wim:[D(['So, how is work? Still doing that… computer thing?','En, hoe is het met je werk? Nog steeds dat… computerding?'],
+   [['Yes, I press buttons.','Ja, ik druk op knoppen.'],5,1,'',['Good money in buttons.','Goed geld in knoppen.']],
+   [['I quit to become a pro gamer.','Ik ben gestopt om pro gamer te worden.'],4,4,'',['A WHAT? Like football, but sitting?','Een WAT? Zoals voetbal, maar zittend?']],
+   [['How is YOUR work, Uncle Wim?','Hoe is het met JOUW werk, Oom Wim?'],6,1,'',['I am retired! I do barbecue now. Professionally.','Ik ben met pensioen! Ik doe nu barbecue. Professioneel.']]),
+  D(['Did you see the match? Disgrace! Absolute disgrace!','Heb je de wedstrijd gezien? Schande! Absolute schande!'],
+   [['Disgraceful!','Schandalig!'],5,0,'',['THANK you. Finally someone with sense.','DANK je. Eindelijk iemand met verstand.']],
+   [['What match?','Welke wedstrijd?'],-2,5,'',['WHAT MATCH?! I need to sit down.','WELKE WEDSTRIJD?! Ik moet even zitten.']],
+   [['The referee was bribed by Henk.','De scheidsrechter was omgekocht door Henk.'],6,2,'boss',['…With what? A quarter? HAHAHA!','…Waarmee? Een kwartje? HAHAHA!']]),
+  D(['Who wants a sausage? This one is perfect. This one is… a bit black.','Wie wil een worstje? Deze is perfect. Deze is… een beetje zwart.'],
+   [['The perfect one, please.','De perfecte graag.'],5,0,'',['Good choice. The black one goes to Joop.','Goede keuze. De zwarte is voor Joop.']],
+   [['The black one. I like danger.','De zwarte. Ik hou van gevaar.'],6,2,'',['RESPECT. You are a real barbecue person.','RESPECT. Jij bent een echte barbecuemens.']],
+   [['Let me take over the tongs.','Laat mij de tang maar overnemen.'],4,3,'boss',['…Nobody touches the tongs. …Okay. Just this once.','…Niemand raakt de tang aan. …Oké. Eén keertje.']])],
+ sanne:[D(['Can you smile for my vlog? No, more natural. No, LESS natural.','Kun je lachen voor mijn vlog? Nee, natuurlijker. Nee, MINDER natuurlijk.'],
+   [['*smiles like a hostage*','*lacht als een gijzelaar*'],4,3,'',['Perfect! The algorithm loves pain.','Perfect! Het algoritme houdt van pijn.']],
+   [['Only if Grandma is in it.','Alleen als oma erin komt.'],6,1,'',['OMG yes. Grandma is going viral.','OMG ja. Oma gaat viraal.']],
+   [['No filming at family parties.','Niet filmen op familiefeestjes.'],2,3,'boss',['…Okay boomer. But you are right.','…Oké boomer. Maar je hebt gelijk.']]),
+  D(['Do you think Uncle Henk would do a TikTok dance?','Denk je dat Oom Henk een TikTok-dansje zou doen?'],
+   [['Only if it is about 1987.','Alleen als het over 1987 gaat.'],6,1,'',['OMG. "The Lottery Dance". Genius.','OMG. "De Loterijdans". Geniaal.']],
+   [['Please do not.','Doe het alsjeblieft niet.'],1,2,'',['Too late. He is already stretching.','Te laat. Hij is al aan het rekken.']],
+   [['I will dance with him.','Ik dans wel met hem.'],7,4,'',['This is the best day of my career.','Dit is de beste dag van mijn carrière.']])],
+ gerda:[D(['Lovely party, isn\'t it? Lovely coffee. Lovely chairs.','Gezellig feestje, hè? Lekker kopje koffie. Mooie stoelen.'],
+   [['Lovely indeed.','Heel gezellig.'],4,1,'',['Lovely.','Gezellig.']],
+   [['Lovely… everything.','Gezellig… alles.'],4,2,'',['Yes. Lovely.','Ja. Gezellig.']],
+   [['Aunt Gerda, are you okay?','Tante Gerda, gaat het wel?'],3,1,'',['I have said "lovely" 400 times today. Help me.','Ik heb vandaag 400 keer "gezellig" gezegd. Help me.']])],
+ dennis:[D(['Hey! Remember me? From school? We sat next to each other! …You don\'t remember me.','Hé! Ken je me nog? Van school? We zaten naast elkaar! …Je weet niet meer wie ik ben.'],
+   [['DENNIS! Of course!','DENNIS! Natuurlijk!'],7,1,'',['YOU REMEMBERED! *hug that lasts too long*','JE WEET HET NOG! *knuffel die te lang duurt*']],
+   [['Ehm… Kevin?','Eh… Kevin?'],0,5,'',['Kevin is your cousin. I am Dennis.','Kevin is je neef. Ik ben Dennis.']],
+   [['You still owe me an eraser.','Je bent me nog een gum schuldig.'],5,1,'',['…I still have it. I kept it for you. For 15 years.','…Ik heb hem nog. Ik heb hem voor je bewaard. 15 jaar lang.']],
+   [['Sorry, who are you and why are you here?','Sorry, wie ben jij en waarom ben je hier?'],-2,6,'',['I am your grandma\'s new neighbour. Joop invited me.','Ik ben de nieuwe buurman van je oma. Joop heeft me uitgenodigd.']])],
+ oma:[D(['Did you eat? You look thin. Have a cookie. Have ten.','Heb je gegeten? Je ziet er mager uit. Neem een koekje. Neem er tien.'],
+   [['Thank you, Grandma!','Dank je, oma!'],6,0,'',['Good. Now have five more.','Goed zo. Neem er nog vijf.']],
+   [['I already had twelve.','Ik heb er al twaalf gehad.'],3,1,'',['TWELVE? So you are still hungry!','TWAALF? Dus je hebt nog honger!']],
+   [['Happy birthday, Grandma!','Gefeliciteerd, oma!'],6,0,'',['Thank you, dear. 80! Can you believe it? I can\'t.','Dank je, lieverd. 80! Kun je het geloven? Ik niet.']])],
+ dog:[D(['*Bobbie looks at you. Bobbie looks at your socks. Bobbie looks at you again.*','*Bobbie kijkt naar je. Bobbie kijkt naar je sokken. Bobbie kijkt weer naar je.*'],
+   [['Good boy!','Brave hond!'],5,0,'dog',['*wags so hard he falls over*','*kwispelt zo hard dat hij omvalt*']],
+   [['These socks are NOT for you.','Deze sokken zijn NIET voor jou.'],1,2,'',['*growls softly, but in a cute way*','*gromt zachtjes, maar op een schattige manier*']],
+   [['(give him a bitterbal)','(geef hem een bitterbal)'],5,1,'dog',['*eats it in 0.2 seconds* *you are now best friends*','*eet hem op in 0,2 seconde* *jullie zijn nu beste vrienden*']])]};
+const BYE=D(['Leaving already? You only just got here!','Ga je nu al? Je bent er net!'],
+ [['Happy birthday, Grandma! *three kisses*','Gefeliciteerd, oma! *drie zoenen*'],8,0,'',['Mwah, mwah, mwah! Come back soon, dear.','Mwah, mwah, mwah! Kom gauw weer, lieverd.']],
+ [['Can I take some cake?','Mag ik wat taart meenemen?'],5,0,'',['Take the whole cake! Nobody eats it. It is dry.','Neem de hele taart mee! Niemand eet hem. Hij is droog.']],
+ [['See you next year. Same circle.','Tot volgend jaar. Zelfde kring.'],4,1,'',['Same chairs, dear. Same chairs.','Zelfde stoelen, lieverd. Zelfde stoelen.']]);
+const BYE_SECRET=[['Grandma… it is my birthday today too.','Oma… ik ben vandaag eigenlijk ook jarig.'],10,0,'secret',['…It says so on the toilet calendar. And in the photo album. OH MY. EVERYONE! SING!','…Het staat op de wc-kalender. En in het fotoalbum. O MIJN HEMEL. IEDEREEN! ZINGEN!']];
+const HENK_CAUGHT=[['Aha! There you are! Did I ever tell you about the time I almost won the lottery?','Aha! Daar ben je! Heb ik je ooit verteld over de keer dat ik bijna de loterij won?'],['So. It was 1987. A Tuesday. Or a Wednesday. Let me start again.','Dus. Het was 1987. Een dinsdag. Of een woensdag. Ik begin opnieuw.'],['I had all the numbers! Except six. It still hurts. Every day.','Ik had alle nummers! Behalve zes. Het doet nog steeds pijn. Elke dag.']];
+
+/* ========================= Eindes & geheimen ========================= */
+const ENDS=[
+ {k:'secret',i:'🎁',secret:1,n:['It Is YOUR Birthday Too','Jij Bent Ook Jarig'],d:['It turns out it is your birthday too. The whole family sings for you. Uncle Henk gives you a lottery ticket. From 1987.','Je blijkt zelf ook jarig te zijn. De hele familie zingt voor je. Oom Henk geeft je een lot. Uit 1987.'],h:['A calendar in a small room. An album high up.','Een kalender in een kleine kamer. Een album hoog in huis.']},
+ {k:'crazy',i:'🤪',n:['Completely Lost It','Volledig Doorgedraaid'],d:['Your awkwardness hit 100. You climbed on the coffee table and sang "Lang zal ze leven" alone. Eleven times.','Je ongemak raakte de 100. Je klom op de salontafel en zong elf keer in je eentje "Lang zal ze leven".'],h:['Let the awkwardness reach the top.','Laat het ongemak de top bereiken.']},
+ {k:'toilet',i:'🚽',n:['Locked in the Toilet Until Midnight','Opgesloten in het Toilet tot Middernacht'],d:['You hid so long that the lock broke. They pass you bitterballen under the door. It is actually quite nice.','Je verstopte je zo lang dat het slot brak. Ze schuiven bitterballen onder de deur door. Eigenlijk best gezellig.'],h:['The only room with a lock. Stay. Longer.','De enige kamer met een slot. Blijf. Langer.']},
+ {k:'back',i:'🚪',n:['Snuck Out Through the Back Door','Stiekem Vertrokken via de Achterdeur'],d:['You escaped through the garden gate. Nobody noticed. Except Bobbie. Bobbie always knows.','Je ontsnapte via het tuinhek. Niemand merkte het. Behalve Bobbie. Bobbie weet het altijd.'],h:['There is a gate in the garden.','Er zit een hek in de tuin.']},
+ {k:'boss',i:'👑',n:['Accidentally the New Head of the Family','Per Ongeluk de Nieuwe Familiebaas'],d:['You took charge so often that everyone now calls you for advice. About everything. Forever.','Je nam zo vaak de leiding dat iedereen jou nu om advies belt. Over alles. Voor altijd.'],h:['Take charge. Again and again.','Neem de leiding. Steeds weer.']},
+ {k:'crypto',i:'🪙',n:['Neefcoin Millionaire (for 4 minutes)','Neefcoin-miljonair (4 minuten lang)'],d:['You invested in Neefcoin. For four glorious minutes you were rich. Then the wifi came back.','Je investeerde in Neefcoin. Vier glorieuze minuten was je rijk. Toen deed de wifi het weer.'],h:['Believe in your cousin\'s coin.','Geloof in de munt van je neef.']},
+ {k:'marry',i:'💍',n:['Aunt Ria Planned Your Wedding','Tante Ria Plant Je Bruiloft'],d:['Aunt Ria has booked a venue. And a band. And a partner. You meet them on Tuesday.','Tante Ria heeft een zaal geboekt. En een band. En een partner. Je ontmoet die dinsdag.'],h:['Encourage Aunt Ria. A lot.','Moedig Tante Ria aan. Heel erg.']},
+ {k:'henk',i:'🎟️',n:['Uncle Henk\'s Best Friend','Oom Henks Beste Vriend'],d:['You heard the lottery story so often that you can tell it yourself. Henk cries. You are family now. Even more.','Je hoorde het loterijverhaal zo vaak dat je het zelf kunt vertellen. Henk huilt. Jullie zijn nu familie. Nog meer.'],h:['Listen to Uncle Henk. Many, many times.','Luister naar Oom Henk. Heel, heel vaak.']},
+ {k:'sleep',i:'😴',n:['Resting Your Eyes','Je Ogen Rusten'],d:['You sat down next to Grandpa to rest your eyes. You woke up at the next birthday.','Je ging naast opa zitten om je ogen te rusten. Je werd wakker op de volgende verjaardag.'],h:['Do what Grandpa does.','Doe wat opa doet.']},
+ {k:'dog',i:'🐶',n:['Adopted by Bobbie','Geadopteerd door Bobbie'],d:['Bobbie has decided you are his human now. He followed you home. Your socks are his.','Bobbie heeft besloten dat jij nu zijn mens bent. Hij liep met je mee naar huis. Je sokken zijn van hem.'],h:['Be nice to the dog. And win the sock chase.','Wees lief voor de hond. En win de sokkenjacht.']},
+ {k:'star',i:'⭐',n:['Star of the Party','Ster van het Feest'],d:['Everyone loved you. Grandma cried. Uncle Henk told everyone about YOU for once.','Iedereen vond je geweldig. Oma huilde. Oom Henk vertelde voor één keer over JOU.'],h:['Be very cosy and not awkward.','Wees heel gezellig en niet ongemakkelijk.']},
+ {k:'barely',i:'😵',n:['Barely Survived','Ternauwernood Overleefd'],d:['You made it home. You are lying on the floor. You will need a week. Grandma already invited you for Christmas.','Je bent thuis. Je ligt op de vloer. Je hebt een week nodig. Oma heeft je al uitgenodigd voor kerst.'],h:['Survive with a lot of awkwardness.','Overleef met veel ongemak.']},
+ {k:'normal',i:'🙂',n:['Survived the Birthday','De Verjaardag Overleefd'],d:['You survived. It was fine. Neighbour Joop is still there. He is leaving soon.','Je hebt het overleefd. Het was prima. Buurman Joop is er nog. Hij gaat zo.'],h:['Just survive.','Gewoon overleven.']}];
+const SECRETS=[
+ {k:'calendar',i:'📅',n:['The toilet birthday calendar','De verjaardagskalender op de wc'],d:['Your name is on today. Twice. Who wrote that?','Jouw naam staat bij vandaag. Twee keer. Wie heeft dat geschreven?']},
+ {k:'album',i:'📔',n:['The photo album in the attic','Het fotoalbum op zolder'],d:['A baby photo of you, with cake. The date is today.','Een babyfoto van jou, met taart. De datum is vandaag.']},
+ {k:'gnome',i:'🧙',n:['The golden garden gnome','De gouden tuinkabouter'],d:['In the shed. He has seen things. Many birthdays.','In de schuur. Hij heeft dingen gezien. Veel verjaardagen.']},
+ {k:'router',i:'📶',n:['The router under the stairs','De router in de trapkast'],d:['You can now turn the wifi off and on. You are a god.','Je kunt nu de wifi uit en aan zetten. Je bent een god.']}];
+const GIFTS=[['🧶',['A sweater for your elbow. I knitted it myself!','Een trui voor je elleboog. Zelf gebreid!']],['📅',['A calendar from 1987. Henk says it was a good year.','Een kalender uit 1987. Henk zegt dat het een goed jaar was.']],['🧦',['One sock. The other one is somewhere.','Eén sok. De andere is ergens.']],['🧼',['Soap in the shape of Grandpa.','Zeep in de vorm van opa.']],['🥀',['A plant! It was alive this morning.','Een plantje! Vanochtend leefde het nog.']],['📼',['A VHS tape: "Henk\'s lottery story, director\'s cut".','Een videoband: "Het loterijverhaal van Henk, director\'s cut".']],['🪙',['A Neefcoin certificate. Kevin printed it.','Een Neefcoin-certificaat. Kevin heeft het geprint.']],['🖼️',['A framed photo of my neighbour\'s cat.','Een ingelijste foto van de kat van de buurvrouw.']]];
+const SONG=[['Lang',67,1],['zal',67,1],['ze',67,1],['le',64,1],['ven',67,2],['lang',69,1],['zal',69,1],['ze',69,1],['le',65,1],['ven',69,2],['lang',67,1],['zal',67,1],['ze',67,1],['le',64,1],['ven',67,1],['in',65,1],['de',64,1],['glo',62,1],['ri',64,1],['a',60,2],['in',64,1],['de',64,1],['glo',62,1],['ri',60,1],['a',62,2],['in',65,1],['de',65,1],['glo',64,1],['ri',62,1],['a',64,2],['Hiep',67,1],['hiep',67,1],['hiep',67,2],['hoe',72,1],['ra!',72,3]];
+/* ========================= Modellen ========================= */
+const darker=(c,k=.82)=>new THREE.Color(c).multiplyScalar(k).getHex();
+const smileG=new THREE.TorusGeometry(.2,.05,8,20,Math.PI),grinG=new THREE.CircleGeometry(.27,20,Math.PI,Math.PI);
+const EXP={neutral:{yl:0,yr:0,rl:0,rr:0,es:1,ey:1,m:'flat'},question:{yl:.15,yr:-.02,rl:.15,rr:-.05,es:1,ey:1,m:'flat'},angry:{yl:-.06,yr:-.06,rl:-.45,rr:.45,es:1,ey:.62,m:'frown'},
+ surprised:{yl:.15,yr:.15,rl:0,rr:0,es:1.28,ey:1.18,m:'O'},confused:{yl:.15,yr:-.05,rl:.22,rr:.12,es:1,ey:1,m:'wavy',sweat:1},impressed:{yl:.12,yr:.12,rl:.15,rr:-.15,es:1.12,ey:1.05,m:'grin',blush:1},
+ happy:{yl:.04,yr:.04,rl:0,rr:0,es:1,ey:.85,m:'smile'},think:{yl:-.03,yr:.09,rl:-.22,rr:-.08,es:1,ey:.7,m:'flat'},sad:{yl:.05,yr:.05,rl:.35,rr:-.35,es:1,ey:.9,m:'frown'}};
+const hlM=new THREE.MeshBasicMaterial({color:0xffffff}),blushM=new THREE.MeshBasicMaterial({color:0xff8fb0,transparent:true,opacity:.75}),dropM=new THREE.MeshBasicMaterial({color:0x5ecbff});
+function mkFace(){const f=new THREE.Group(),eyes=[],pups=[],brows=[];
+ for(const s of[-1,1]){const e=new THREE.Group();e.position.set(s*.3,.14,0);const w=new THREE.Mesh(sG,white),o=new THREE.Mesh(sG,inkBack),p=new THREE.Mesh(sG,inkM),h=new THREE.Mesh(sG,hlM);w.scale.set(.2,.24,.12);o.scale.set(.235,.275,.125);p.scale.set(.095,.11,.05);p.position.z=.1;h.scale.setScalar(.03);h.position.set(.035,.045,.15);e.add(w,o,p,h);f.add(e);eyes.push(e);pups.push(p);
+  const b=new THREE.Group(),bm=new THREE.Mesh(bG,inkM);bm.scale.set(.34,.08,.08);b.add(bm);b.position.set(s*.3,.45,.06);f.add(b);brows.push(b)}
+ const mo=new THREE.Group();mo.position.set(0,-.44,.03);f.add(mo);
+ const sm=new THREE.Mesh(smileG,inkM);sm.rotation.z=Math.PI;sm.position.y=.1;const fr=new THREE.Mesh(smileG,inkM);fr.position.y=-.1;const O=new THREE.Mesh(sG,mouthM);O.scale.set(.13,.17,.06);const fl=new THREE.Mesh(bG,inkM);fl.scale.set(.36,.06,.06);
+ const gr=new THREE.Group(),gd=new THREE.Mesh(grinG,mouthM),gt=new THREE.Mesh(bG,hlM);gt.scale.set(.42,.07,.02);gt.position.set(0,-.03,.01);gd.position.z=.005;gr.add(gd,gt);gr.position.y=.06;mo.add(sm,fr,O,fl,gr);
+ const M={smile:sm,frown:fr,O,flat:fl,wavy:fl,grin:gr};
+ const bl=[-1,1].map(s=>{const m=new THREE.Mesh(sG,blushM);m.scale.set(.14,.08,.04);m.position.set(s*.5,-.13,-.03);f.add(m);return m});const dr=new THREE.Mesh(sG,dropM);dr.scale.set(.07,.11,.07);f.add(dr);
+ let cur={...EXP.neutral},tgt=EXP.neutral,blink=2,talk=0;
+ f.set=n=>{tgt=EXP[n]||EXP.neutral;f.expr=n};f.talk=v=>{talk=v};f.look=[0,0];
+ f.upd=(dt,T)=>{for(const k of['yl','yr','rl','rr','es','ey'])cur[k]=damp(cur[k],tgt[k],12,dt);blink-=dt;const bk=blink<0?.12:1;if(blink<-.12)blink=rnd(2,5);
+  eyes.forEach((e,i)=>{e.scale.set(cur.es,cur.es*cur.ey*bk,cur.es);pups[i].position.x=f.look[0]*.06;pups[i].position.y=f.look[1]*.06});
+  brows[0].position.y=.45+cur.yl;brows[1].position.y=.45+cur.yr;brows[0].rotation.z=cur.rl;brows[1].rotation.z=cur.rr;
+  for(const k in M)M[k].visible=false;M[tgt.m].visible=true;fl.rotation.z=tgt.m==='wavy'?.28:0;mo.scale.y=talk?1+Math.abs(Math.sin(T*19))*.9:1;
+  bl.forEach(b=>b.visible=!!tgt.blush);dr.visible=!!tgt.sweat;dr.position.set(.62,.35-(T*.6%1)*.3,-.05)};
+ f.set('neutral');return f}
+function mkChar(d,sc=1){const g=new THREE.Group(),body=new THREE.Group();g.add(body);const k=new Kit();
+ if(d.robe||d.dress)k.cyl(.45,.75,1.35,d.robe?0x22202e:(d.dc||0xffffff),0,.95,0,{seg:16});
+ k.box(1.05,1.1,.72,d.shirt,0,1.3,0,{r:.28});if(d.tie)k.box(.18,.62,.06,d.tie,0,1.38,.38,{r:.03,line:.5});if(d.robe)k.box(.5,.25,.06,0xffffff,0,1.75,.37,{r:.04,line:.5});if(d.pearls)for(let i=0;i<7;i++)k.sph(.06,0xffffff,Math.sin((i-3)*.35)*.4,1.72-Math.cos((i-3)*.35)*.1,.36,{line:0});
+ if(d.whistle){k.box(.05,.4,.05,0xffffff,0,1.6,.38,{line:0});k.sph(.08,0xd8dde6,0,1.4,.4)}
+ body.add(k.build());
+ const legs=[-1,1].map(s=>{const p=new THREE.Group(),q=new Kit();q.box(.3,.62,.32,d.pants,0,-.31,0,{r:.1});q.box(.34,.16,.46,0x22202e,0,-.66,.07,{r:.07});p.add(q.build());p.position.set(s*.24,.78,0);body.add(p);if(d.robe||d.dress)p.visible=false;return p});
+ const arms=[-1,1].map(s=>{const p=new THREE.Group(),q=new Kit();q.box(.25,.72,.25,d.shirt,0,-.36,0,{r:.1});q.sph(.16,d.skin,0,-.78,0);p.add(q.build());p.position.set(s*.66,1.72,0);p.rotation.z=s*.12;body.add(p);return p});
+ const head=new THREE.Group();head.position.y=2.62;body.add(head);const h=new Kit(),hc=d.hair;
+ h.sph(.92,d.skin,0,0,0,{s:[1,.94,.92]});h.sph(.17,d.skin,-.9,-.02,0);h.sph(.17,d.skin,.9,-.02,0);h.sph(.15,darker(d.skin),0,-.08,.86,{line:.6});
+ const st=d.style;
+ if(st==='bald'){h.sph(.3,hc,-.78,.12,-.2,{s:[.6,1,1.1]});h.sph(.3,hc,.78,.12,-.2,{s:[.6,1,1.1]})}
+ else if(st==='wig'){for(let i=0;i<9;i++){const a=i/8*Math.PI;h.sph(.3,hc,Math.cos(a)*.85,Math.sin(a)*.7+.15,-.2)}for(const s of[-1,1])for(let j=0;j<3;j++)h.sph(.27,hc,s*.92,-.25-j*.32,-.15)}
+ else{h.sph(.96,hc,0,.3,-.25,{s:[1.03,.8,1]});
+  if(st==='bun')h.sph(.36,hc,0,.88,-.35);if(st==='long'||st==='veil')h.box(1.7,1.5,.6,hc,0,-.4,-.5,{r:.28});
+  if(st==='curly')for(let i=0;i<10;i++){const a=i/10*Math.PI*2;h.sph(.3,hc,Math.cos(a)*.75,.55+Math.sin(i*1.7)*.1,Math.sin(a)*.6-.1)}
+  if(st==='cap'){h.cyl(.95,.95,.35,0xe0304f,0,.62,-.05);h.box(1.1,.08,.7,0xe0304f,0,.47,.6,{r:.04})}
+  if(st==='veil'){h.box(1.9,2.2,.06,0xffffff,0,-.3,-.75,{r:.03,line:.5});h.cyl(.55,.6,.12,0xffc928,0,.85,-.05,{seg:14})}}
+ if(d.glasses){h.add(new THREE.TorusGeometry(.24,.035,8,18),0x22202e,-.3,.14,.9,{line:.35});h.add(new THREE.TorusGeometry(.24,.035,8,18),0x22202e,.3,.14,.9,{line:.35});h.box(.14,.04,.04,0x22202e,0,.16,.9,{line:0})}
+ if(d.mous)h.box(.46,.1,.1,d.mous,0,-.25,.84,{r:.05,line:.4});if(d.ear)h.sph(.07,0xffc928,-.92,-.25,.05,{line:0}),h.sph(.07,0xffc928,.92,-.25,.05,{line:0});if(d.flower){h.sph(.16,0xff9cc7,-.6,.55,.35);h.sph(.07,0xffc928,-.6,.55,.5,{line:0})}
+ if(d.mirror){h.cyl(.22,.22,.05,0xd8dde6,0,.72,.62,{rx:1.1});h.cyl(.95,.95,.06,0x9aa3b5,0,.55,-.05,{seg:20})}
+ if(d.mask)h.box(.8,.25,.2,0x9fdcff,0,-.75,.55,{r:.08,rx:-.3});
+ if(d.headset){h.add(new THREE.TorusGeometry(.95,.05,6,24,Math.PI),0x22202e,0,0,0);h.sph(.2,0x22202e,-.95,0,0);h.box(.06,.06,.5,0x22202e,-.75,-.4,.45,{ry:-.5,line:0})}
+ head.add(h.build());const f=mkFace();f.position.z=.8;head.add(f);
+ g.scale.setScalar(sc);return{g,body,head,legs,arms,face:f,d}}
+function fig(body,skin=0xffd0a6,hair=0x5a3a22,o={}){const k=new Kit(),lg=o.legs??0x3f4a8a;
+ k.box(.17,.36,.17,lg,-.1,.18,0,{r:.06});k.box(.17,.36,.17,lg,.1,.18,0,{r:.06});k.box(.52,.52,.36,body,0,.6,0,{r:.15});k.sph(.28,skin,0,1.1,0);
+ if(hair!==null)k.sph(.29,hair,0,1.18,-.05,{s:[1,.72,1]});k.sph(.06,0x22202e,-.1,1.13,.25,{line:0});k.sph(.06,0x22202e,.1,1.13,.25,{line:0});if(o.extra)o.extra(k);return k.build(false)}
+function gull(c=0xffffff){const g=new THREE.Group(),k=new Kit();k.sph(.4,c,0,0,0,{s:[.8,.75,1.5]});k.sph(.28,c,0,.32,.45);k.cone(.09,.36,0xffb020,0,.28,.86,{rx:Math.PI/2});k.sph(.05,0x111111,-.17,.4,.6,{line:0});k.sph(.05,0x111111,.17,.4,.6,{line:0});k.cyl(.03,.03,.32,0xffb020,-.12,-.42,0);k.cyl(.03,.03,.32,0xffb020,.12,-.42,0);g.add(k.build(false));
+ g.wings=[-1,1].map(s=>{const p=new THREE.Group(),w=new Kit();w.box(1,.06,.5,darker(c,.92),s*.5,0,0,{r:.03});w.box(.35,.065,.45,0x3a3550,s*.95,0,-.02,{r:.03,line:.4});p.add(w.build(false));p.position.set(s*.25,.12,0);g.add(p);return p});return g}
+const flap=(g,t)=>g.wings.forEach((w,i)=>w.rotation.z=(i?-1:1)*Math.sin(t)*.7);
+function catModel(){const g=new THREE.Group(),k=new Kit(),o=0xff9a3c;k.sph(.55,o,0,.55,-.5,{s:[1,.9,1.3]});k.sph(.5,o,0,1.05,.15);k.cone(.17,.34,o,-.3,1.5,.12,{rz:.3});k.cone(.17,.34,o,.3,1.5,.12,{rz:-.3});k.sph(.23,0xffffff,0,.9,.55,{s:[1.2,.8,.8]});k.sph(.075,0xff6f91,0,.99,.67,{line:0});k.cyl(.13,.13,.55,o,-.26,.27,.12);k.cyl(.13,.13,.55,o,.26,.27,.12);k.cyl(.07,.1,1,o,0,.75,-1.15,{rx:-.8});
+ k.sph(.09,0x22202e,-.18,1.17,.56,{line:0});k.sph(.09,0x22202e,.18,1.17,.56,{line:0});g.add(k.build(false));return g}
+function dogM(){const k=new Kit(),c=0xb9793e;k.box(.8,.4,.4,c,0,.5,0,{r:.15});k.box(.4,.36,.38,c,.5,.75,0,{r:.14});k.box(.14,.3,.06,0x7a4522,.42,.72,.22,{line:.4});k.box(.14,.3,.06,0x7a4522,.42,.72,-.22,{line:.4});k.sph(.06,0x22202e,.72,.78,0,{line:0});for(const x of[-.28,.28])for(const z of[-.13,.13])k.box(.11,.3,.11,c,x,.16,z,{line:.4});k.box(.06,.06,.3,c,-.45,.62,0,{rz:.5,line:.4});return k.build(false)}
+const emoCache={};
+function emo(ch,s=.5){let t=emoCache[ch];if(!t){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ch,64,70);t=emoCache[ch]=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace}const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true}));sp.scale.setScalar(s);return sp}
+
+
+/* ========================= Huis ========================= */
+const WH=2.7,WT=.26,CS=.5;
+const ROOMS={L:[-12,-6,0,6],K:[0,-6,9,0],H:[0,0,9,6],T:[9,3,12,6],S:[4,-17.5,8,-14],A:[20,-4,30,4],G:[-12,-18,9,-6]};
+const RN={L:['living room','woonkamer'],K:['kitchen','keuken'],H:['hallway','gang'],T:['toilet','wc'],S:['shed','schuur'],A:['attic','zolder'],G:['garden','tuin']};
+const roomAt=(x,z)=>{for(const k of['S','T','A','L','K','H','G']){const r=ROOMS[k];if(x>=r[0]&&x<=r[2]&&z>=r[1]&&z<=r[3])return k}return 'G'};
+const DOORS=[['L','K',0,-2.75,'x'],['L','H',0,2.8,'x'],['K','H',3.75,0,'z'],['H','T',9,4.6,'x'],['K','G',6.7,-6,'z'],['L','G',-6.5,-6,'z'],['G','S',6,-14,'z']];
+const rc=k=>{const r=ROOMS[k];return[(r[0]+r[2])/2,(r[1]+r[3])/2]};
+function route(x0,z0,x1,z1){const a=roomAt(x0,z0),b=roomAt(x1,z1),pts=[];if(a!==b){const prev={[a]:null},q=[a];while(q.length){const r=q.shift();if(r===b)break;for(const d of DOORS){const o=d[0]===r?d[1]:d[1]===r?d[0]:null;if(o&&!(o in prev)){prev[o]=[r,d];q.push(o)}}}
+  if(b in prev){const chain=[];let r=b;while(prev[r]){chain.unshift([prev[r][0],r,prev[r][1]]);r=prev[r][0]}for(const[f,to,d]of chain){const[tx,tz]=rc(to),[fx,fz]=rc(f);if(d[4]==='x'){const s=Math.sign(tx-fx);pts.push(new V3(d[2]-s*.9,0,d[3]),new V3(d[2]+s*.9,0,d[3]))}else{const s=Math.sign(tz-fz);pts.push(new V3(d[2],0,d[3]-s*.9),new V3(d[2],0,d[3]+s*.9))}}}}
+ pts.push(new V3(x1,0,z1));return pts}
+const SOL=[],WALLS=[];
+const solid=(x1,z1,x2,z2,o={})=>{const s={x1:Math.min(x1,x2),z1:Math.min(z1,z2),x2:Math.max(x1,x2),z2:Math.max(z1,z2),on:true,...o};SOL.push(s);return s};
+function paper(base,draw,w=256,h=256){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.fillStyle=base;x.fillRect(0,0,w,h);draw(x,w,h);const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t}
+const flower=(x,cx,cy,r,c,mid='#ffe38a')=>{x.fillStyle=c;for(let i=0;i<5;i++){const a=i/5*Math.PI*2;x.beginPath();x.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,r*.75,0,7);x.fill()}x.fillStyle=mid;x.beginPath();x.arc(cx,cy,r*.6,0,7);x.fill()};
+const planks=(c1,c2)=>paper(c1,(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?c2:c1;x.fillRect(0,i*h/8,w,h/8-3);x.fillStyle='#0002';x.fillRect(0,i*h/8+h/8-3,w,3);x.fillRect(((i*97)%w),i*h/8,3,h/8)}});
+const PAPER={
+ L:paper('#f6d78c',(x,w,h)=>{for(let i=0;i<4;i++)for(let j=0;j<4;j++){const cx=i*64+(j%2)*32+16,cy=j*64+16;x.fillStyle='#6fae5a';x.beginPath();x.ellipse(cx+12,cy+12,9,4,.6,0,7);x.fill();flower(x,cx,cy,8,j%2?'#e0506a':'#ff8fa8')}}),
+ K:paper('#c9eedd',(x,w,h)=>{x.strokeStyle='#ffffff';x.lineWidth=5;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke()}x.fillStyle='#7fcfae';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%3===0){x.beginPath();x.arc(i*64+32,j*64+32,9,0,7);x.fill()}}),
+ H:paper('#f2c6c2',(x,w,h)=>{for(let i=0;i<8;i++){x.fillStyle=i%2?'#eab3b0':'#f7d6d2';x.fillRect(i*32,0,32,h)}for(let j=0;j<4;j++)flower(x,(j%2)*32+16+64*(j%2),j*64+32,6,'#ffffff','#e98a9a')}),
+ T:paper('#bfe0f5',(x,w,h)=>{for(let i=0;i<5;i++)for(let j=0;j<5;j++)flower(x,i*52+(j%2)*26+10,j*52+12,5,'#ffffff','#6ab7e8')}),
+ S:planks('#9c6a3e','#8a5a32'),A:planks('#c9a06a','#b88c58'),F:planks('#e8d2a8','#dcc294')};
+const FLOOR={L:planks('#c98a4e','#b97a42'),H:planks('#a8683a','#985c32'),A:planks('#a07a4e','#8e6a42'),S:planks('#7a5a3a','#6a4c30'),
+ K:paper('#ffffff',(x,w,h)=>{x.fillStyle='#3a3550';for(let i=0;i<4;i++)for(let j=0;j<4;j++)if((i+j)%2)x.fillRect(i*64,j*64,64,64)}),T:paper('#e8f4ff',(x,w,h)=>{x.strokeStyle='#9fc4e0';x.lineWidth=3;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,h);x.stroke();x.beginPath();x.moveTo(0,i*32);x.lineTo(w,i*32);x.stroke()}})};
+const wallMats={};const wallMat=(k,len,h)=>{const t=PAPER[k].clone();t.needsUpdate=true;t.repeat.set(len/2.6,h/2.6);return new THREE.MeshToonMaterial({map:t,gradientMap:ramp})};
+function wall(x1,z1,x2,z2,gaps,mat,h=WH){const hz=z1===z2,a0=hz?Math.min(x1,x2):Math.min(z1,z2),a1=hz?Math.max(x1,x2):Math.max(z1,z2),cut=[a0];for(const[g0,g1]of(gaps||[]).sort((p,q)=>p[0]-q[0]))cut.push(g0,g1);cut.push(a1);
+ for(let i=0;i<cut.length;i+=2){const s=cut[i],e=cut[i+1],len=e-s;if(len<.05)continue;const g=hz?new THREE.BoxGeometry(len+WT,h,WT):new THREE.BoxGeometry(WT,h,len+WT),m=new THREE.Mesh(g,wallMat(mat,len,h));
+  const cx=hz?(s+e)/2:x1,cz=hz?z1:(s+e)/2;m.position.set(cx,h/2,cz);m.castShadow=true;m.receiveShadow=true;scene.add(m);
+  const ed=new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:0x22202e}));m.add(ed);
+  WALLS.push({m,h,hz,z:cz,x0:hz?s:x1,x1:hz?e:x1,mat,cur:1});solid(hz?s-WT/2:x1-WT/2,hz?z1-WT/2:s-WT/2,hz?e+WT/2:x1+WT/2,hz?z1+WT/2:e+WT/2,{wall:1,low:h<1.6})}}
+function floor(k,mapK,rep){const r=ROOMS[k],w=r[2]-r[0],d=r[3]-r[1],t=FLOOR[mapK].clone();t.needsUpdate=true;t.repeat.set(w/rep,d/rep);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshToonMaterial({map:t,gradientMap:ramp}));m.rotation.x=-Math.PI/2;m.position.set((r[0]+r[2])/2,.02,(r[1]+r[3])/2);m.receiveShadow=true;scene.add(m)}
+// grond
+{const t=paper('#7ed05a',(x,w,h)=>{for(let i=0;i<500;i++){x.fillStyle=Math.random()<.5?'#72c450':'#8bdc66';x.fillRect(Math.random()*w,Math.random()*h,3,7)}});t.repeat.set(30,30);const g=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshToonMaterial({map:t,gradientMap:ramp}));g.rotation.x=-Math.PI/2;g.position.set(0,0,-6);g.receiveShadow=true;scene.add(g)}
+floor('L','L',3);floor('K','K',2);floor('H','H',3);floor('T','T',1.5);floor('S','S',3);floor('A','A',3);
+{const k=new Kit();k.box(22,.06,1.6,0xd8cbb0,-1.5,.03,-7,{line:0});for(let i=0;i<6;i++)k.cyl(.55,.55,.06,0xd8cbb0,-3+Math.sin(i)*.4,.04,-8.5-i*1.5,{line:0});scene.add(k.build())}
+// muren
+wall(-12,-6,-12,6,[],'L');wall(-12,6,0,6,[],'L');wall(-12,-6,0,-6,[[-8,-5]],'L');wall(0,-6,0,6,[[-3.5,-2],[2,3.6]],'L');
+wall(0,-6,9,-6,[[6,7.4]],'K');wall(9,-6,9,0,[],'K');wall(0,0,9,0,[[3,4.5]],'K');
+wall(0,6,9,6,[[1.5,3]],'H');wall(9,0,9,6,[[4,5.2]],'H');
+wall(9,3,12,3,[],'T');wall(12,3,12,6,[],'T');wall(9,6,12,6,[],'T');
+wall(-12,-18,-12,-6,[[-14,-12.4]],'F',1.15);wall(-12,-18,9,-18,[],'F',1.15);wall(9,-18,9,-6,[],'F',1.15);
+wall(4,-14,8,-14,[[5.4,6.6]],'S',2.2);wall(4,-17.5,4,-14,[],'S',2.2);wall(8,-17.5,8,-14,[],'S',2.2);wall(4,-17.5,8,-17.5,[],'S',2.2);
+wall(20,-4,30,-4,[],'A',2.2);wall(20,4,30,4,[],'A',2.2);wall(20,-4,20,4,[],'A',2.2);wall(30,-4,30,4,[],'A',2.2);
+const frontDoor=solid(1.5,5.8,3,6.2),gateS=solid(-12.2,-14,-11.8,-12.4);
+const doorG=new THREE.Group();{const k=new Kit();k.box(1.45,2.3,.12,0x8a3a2a,.72,1.15,0,{r:.04});k.sph(.07,0xffc928,1.3,1.1,.1,{line:.4});k.box(.5,.08,.04,0xffc928,.72,1.6,.08,{line:0});doorG.add(k.build())}doorG.position.set(1.5,0,6);scene.add(doorG);
+const gateG=new THREE.Group();{const k=new Kit();for(let i=0;i<4;i++)k.box(.12,1.05,.08,0xe8d2a8,0,.55,.2+i*.4,{line:.5});k.box(.08,.12,1.6,0xe8d2a8,0,.8,.8,{line:.5});k.box(.08,.12,1.6,0xe8d2a8,0,.3,.8,{line:.5});gateG.add(k.build())}gateG.position.set(-12,0,-14);scene.add(gateG);
+
+/* ========================= Meubels ========================= */
+const CC=new V3(-6,0,.2),CR=3.5;
+const SEATS=Array.from({length:11},(_,i)=>{const a=Math.PI/2+((i+1)%11)/11*Math.PI*2;return{x:CC.x+Math.sin(a)*CR,z:CC.z+Math.cos(a)*CR,yaw:Math.atan2(-Math.sin(a),-Math.cos(a))}});
+const placeK=(build,x,y,z,ry=0)=>{const g=build.build();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);return g};
+function chairK(c){const k=new Kit();k.box(.62,.1,.6,c,0,.42,0,{r:.04});k.box(.62,.7,.1,c,0,.8,-.27,{r:.04});for(const x of[-.25,.25])for(const z of[-.24,.24])k.box(.06,.42,.06,darker(c,.7),x,.21,z,{line:0});return k}
+// kring
+SEATS.forEach((s,i)=>{const c=chairK([0xc85a3a,0x3f8cff,0x3dbb8f,0xffc928,0x9b7bff,0xff8a4c,0xe0306f,0x7a8aa8,0xb9793e,0x5fbf4a,0xd8dde6][i]);const a=Math.atan2(s.x-CC.x,s.z-CC.z);placeK(c,CC.x+Math.sin(a)*(CR+.12),0,CC.z+Math.cos(a)*(CR+.12),s.yaw);solid(s.x-.3,s.z-.3,s.x+.3,s.z+.3,{chair:1})});
+{const k=new Kit();k.cyl(1.05,1.05,.08,0x9c5a2e,0,.48,0,{seg:28});k.cyl(.12,.25,.46,0x7a4522,0,.23,0);k.cyl(.3,.3,.04,0xffffff,.55,.54,.3,{line:.4});k.cyl(.3,.3,.04,0xffffff,-.5,.54,-.35,{line:.4});for(let i=0;i<6;i++)k.cyl(.07,.06,.12,0xffffff,Math.cos(i)*.75,.58,Math.sin(i)*.75,{line:.3});placeK(k,CC.x,0,CC.z);solid(CC.x-1.05,CC.z-1.05,CC.x+1.05,CC.z+1.05)}
+const ballsPlate=new THREE.Group();{const k=new Kit();k.cyl(.32,.3,.04,0xffffff,0,0,0,{line:.4});for(let i=0;i<9;i++)k.sph(.07,0x9c5a22,Math.cos(i*2.4)*.18*(i%3?1:.4),.07,Math.sin(i*2.4)*.18*(i%3?1:.4),{line:0});ballsPlate.add(k.build(false))}ballsPlate.position.set(CC.x-.45,.54,CC.z+.4);scene.add(ballsPlate);
+const cake=new THREE.Group();{const k=new Kit();k.cyl(.48,.5,.28,0xfff1d6,0,.14,0,{seg:24});k.cyl(.5,.5,.06,0xff9cc7,0,.3,0,{seg:24});k.cyl(.36,.38,.22,0xfff1d6,0,.44,0,{seg:24});k.cyl(.38,.38,.05,0xff9cc7,0,.56,0,{seg:24});for(let i=0;i<8;i++)k.sph(.05,0xe0304f,Math.cos(i*.785)*.42,.33,Math.sin(i*.785)*.42,{line:0});cake.add(k.build(false));
+ const s=sign(.55,.32,180,100,(x,w,h)=>{x.fillStyle='#ffc928';x.fillRect(0,0,w,h);txt(x,'80',w/2,h/2+4,80,'#e0304f')});s.position.set(0,.85,0);cake.add(s);cake.flames=[];for(const x of[-.12,.12]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.2,6),new THREE.MeshToonMaterial({color:0x7fd4ee,gradientMap:ramp}));c.position.set(x,.68,0);cake.add(c);const f=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),new THREE.MeshBasicMaterial({color:0xffb020}));f.position.set(x,.82,0);cake.add(f);cake.flames.push(f)}}
+cake.position.set(CC.x,.52,CC.z);cake.visible=false;scene.add(cake);
+const cakeSlice=new THREE.Group();{const k=new Kit();k.box(.18,.28,.3,0xfff1d6,0,.14,0,{r:.03});k.box(.19,.05,.31,0xff9cc7,0,.3,0,{r:.02});cakeSlice.add(k.build(false))}
+// woonkamer
+{const k=new Kit();k.box(1,.5,4.2,0x9b5a8a,-11.2,.25,0,{r:.15});k.box(.3,.9,4.2,0x9b5a8a,-11.6,.6,0,{r:.15});k.box(1,.7,.3,0x9b5a8a,-11.2,.5,2.2,{r:.12});k.box(1,.7,.3,0x9b5a8a,-11.2,.5,-2.2,{r:.12});for(const z of[-1,1])k.box(.6,.5,.5,[0xffc928,0x3dbb8f][z>0?1:0],-11.3,.75,z*1.2,{r:.15});
+ k.box(2.4,.8,.6,0x7a4522,-2.4,.4,-5.5);k.box(1.3,.8,.08,0x22202e,-2.4,1.25,-5.55);k.box(1.2,.7,.02,0x7fd4ee,-2.4,1.25,-5.5,{line:0});k.cyl(.04,.04,1.6,0x22202e,-.6,.8,-5.4);k.cone(.35,.4,0xfff1d6,-.6,1.7,-5.4);
+ for(const[x,z]of[[-11.3,-5.3],[-.7,5.2],[-11.3,5.2]]){k.cyl(.32,.26,.5,0xc85a3a,x,.25,z);k.sph(.5,0x5fbf4a,x,.9,z);k.sph(.35,0x6fcf5a,x+.2,1.3,z)}
+ k.box(.06,1.6,.9,0xffffff,-11.85,1.5,-3.4,{line:.5});k.box(.06,1.3,1.1,0xd8c06a,-11.85,1.6,3.6,{line:.5});scene.add(k.build())}
+solid(-11.8,-2.3,-10.6,2.3);solid(-3.6,-6,-1.2,-5.15);
+plaqueW(4.2,1,(x,w,h)=>{x.fillStyle='#e0304f';x.fillRect(0,0,w,h);for(let i=0;i<14;i++){x.fillStyle=['#ffc928','#3f8cff','#3dbb8f'][i%3];x.beginPath();x.arc(i*w/13,8,8,0,7);x.fill()}txt(x,L(['GRANDMA 80!','OMA 80 JAAR!']),w/2,h/2+8,70,'#ffffff',w-30)},-11.84,2.1,0,Math.PI/2);
+function plaqueW(w,h,draw,x,y,z,ry){const s=sign(w,h,Math.round(w*120),Math.round(h*120),draw);s.position.set(x,y,z);s.rotation.y=ry;scene.add(s);return s}
+// slingers & ballonnen
+function garland(a,b,n=14){const k=new Kit(),cs=[0xe0304f,0xffc928,0x3f8cff,0x3dbb8f,0xff9cc7];for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t),y=lerp(a.y,b.y,t)-Math.sin(t*Math.PI)*.35;k.cone(.12,.25,cs[i%5],x,y-.1,z,{rx:Math.PI,line:.4})}scene.add(k.build(false))}
+garland(new V3(-11.6,2.5,-5.6),new V3(-.4,2.5,-5.6));garland(new V3(-11.6,2.5,-5.6),new V3(-11.6,2.5,5.6));garland(new V3(.4,2.4,.4),new V3(8.6,2.4,.4),10);garland(new V3(-11,2.6,-17),new V3(8,2.6,-7),18);garland(new V3(-11,2.6,-7.2),new V3(8,2.6,-17),18);
+const BALLOONS=[];function balloons(x,z){const g=new THREE.Group();for(let i=0;i<4;i++){const c=[0xe0304f,0xffc928,0x3f8cff,0xff9cc7,0x3dbb8f][(i+Math.round(x))%5],k=new Kit();k.sph(.28,c,0,0,0,{s:[1,1.2,1]});const b=k.build(false);b.position.set(Math.cos(i*1.6)*.3,1.9+i%2*.35,Math.sin(i*1.6)*.3);g.add(b);const l=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,1.7,3),inkM);l.position.set(b.position.x/2,b.position.y/2,b.position.z/2);l.lookAt(b.position);l.rotateX(Math.PI/2);g.add(l)}g.position.set(x,0,z);scene.add(g);BALLOONS.push(g)}
+balloons(-11.2,-5.2);balloons(-.8,-5.2);balloons(-11.2,5.2);balloons(.8,5.3);balloons(8.4,-.8);balloons(-11,-7);
+// keuken
+{const k=new Kit();k.box(5.7,.9,.75,0xffffff,3,.45,-5.58);k.box(5.8,.08,.82,0x3a3550,3,.92,-5.58);k.box(1,.06,.6,0x22202e,1.4,.98,-5.6);for(const x of[1.15,1.65])k.cyl(.17,.17,.02,0x9aa3b5,x,1.02,-5.6,{line:0});k.cyl(.22,.2,.22,0x9aa3b5,1.4,1.12,-5.5);
+ k.box(.8,.5,.6,0xd8dde6,4.4,1.2,-5.55);k.box(.7,.05,.5,0xffc928,4.4,1.46,-5.55,{line:0});k.box(.5,.05,.05,0x22202e,4.4,1.6,-5.25,{line:.4});k.box(.4,.55,.35,0x22202e,2.6,1.25,-5.6);k.cyl(.07,.06,.12,0xffffff,2.6,1.08,-5.3,{line:.3});
+ k.box(.95,1.95,.75,0xe8f4ff,8.4,.98,-5.5,{r:.1});k.box(.04,.5,.04,0x9aa3b5,8.0,1.3,-5.1,{line:0});for(let i=0;i<4;i++)k.box(.12,.12,.03,[0xe0304f,0xffc928,0x3f8cff,0x3dbb8f][i],8.2+i*.15,1.6-(i%2)*.2,-5.11,{line:0});
+ k.box(1.8,.08,1.2,0xc98a4e,5,.75,-2.6);for(const x of[4.2,5.8])for(const z of[-3.1,-2.1])k.box(.07,.75,.07,0x7a4522,x,.37,z,{line:0});for(let i=0;i<3;i++)k.cyl(.06,.05,.1,0xffffff,4.5+i*.5,.84,-2.6,{line:.3});scene.add(k.build())}
+[[4.2,-3.6,0],[5.8,-3.6,0],[4.2,-1.6,Math.PI],[5.8,-1.6,Math.PI]].forEach(([x,z,r])=>placeK(chairK(0xb9793e),x,0,z,r));
+solid(0,-6,5.9,-5.15);solid(7.9,-6,9,-5.05);solid(4.05,-3.25,5.95,-1.95);
+const fryer=new V3(4.4,1.45,-5.5);
+// gang
+{const k=new Kit();for(let i=0;i<6;i++)k.box(.42,.32+i*.36,2.1,0xb9793e,6.85+i*.4,(.32+i*.36)/2,1.35,{r:.03});k.box(.05,.9,.7,0x5a3a22,7.8,.5,2.42,{line:.5});k.sph(.04,0xffc928,8.0,.5,2.47,{line:0});
+ k.cyl(.05,.05,1.8,0x5a3a22,.6,.9,5.4);for(let i=0;i<3;i++)k.box(.4,.7,.25,[0x3f4a8a,0xe0304f,0x5fbf4a][i],.6+Math.cos(i*2)*.2,1.3,5.4+Math.sin(i*2)*.2,{r:.1});for(let i=0;i<5;i++)k.box(.28,.1,.14,0x22202e,1+i*.3,.05,5.1+(i%2)*.2,{line:.3});
+ k.box(.06,1,.7,0xd8c06a,.15,1.5,1.2,{line:.5});k.box(.03,.9,.6,0xbfe8ff,.19,1.5,1.2,{line:0});scene.add(k.build())}
+solid(6.6,.3,9,2.4);solid(.3,5.1,.9,5.7);
+// wc
+{const k=new Kit();k.box(.5,.45,.6,0xffffff,11.55,.22,3.5,{r:.15});k.box(.45,.5,.25,0xffffff,11.55,.6,3.25,{r:.08});k.cyl(.25,.25,.08,0xffffff,11.55,.48,3.6,{line:.4});k.box(.6,.12,.4,0xffffff,9.5,.85,3.25,{r:.06});k.box(.06,.8,.06,0xd8dde6,9.5,.45,3.25,{line:0});k.box(.5,.6,.03,0xbfe8ff,9.5,1.4,3.05,{line:.4});k.cyl(.12,.12,.2,0xffffff,11.8,.9,4.4,{rz:Math.PI/2});scene.add(k.build())}
+solid(11.2,3,12,3.9);
+plaqueW(.9,1.1,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#e0304f';x.fillRect(0,0,w,22);txt(x,L(['BIRTHDAYS','VERJAARDAGEN']),w/2,12,16,'#fff',w-10);x.font='14px sans-serif';x.fillStyle='#22202e';for(let i=0;i<8;i++){x.fillText((i*3+2)+' ……',10,44+i*14)}},11.84,1.45,5,-Math.PI/2);
+// tuin
+{const k=new Kit();k.box(1.1,.9,.7,0x22202e,-1,.45,-10,{r:.1});k.box(1.2,.06,.8,0x5a6378,-1,.92,-10,{line:.4});for(let i=0;i<5;i++)k.cyl(.06,.06,.5,0xb9532e,-1.35+i*.17,.98,-10,{rz:Math.PI/2,line:.3});
+ k.cyl(.9,.9,.07,0xffffff,-7,.75,-12,{seg:20});k.cyl(.05,.05,.75,0x9aa3b5,-7,.37,-12);k.cyl(.04,.04,2.4,0x9aa3b5,-7,1.2,-12);k.cone(1.5,.6,0xe0304f,-7,2.4,-12,{seg:8});
+ for(const[x,z,s]of[[-10.4,-16.6,1.2],[1.8,-16.9,1],[-10.6,-7.4,.8]]){k.cyl(.18*s,.24*s,1.4*s,0x8a5a32,x,.7*s,z);k.sph(1.1*s,0x4fae4a,x,1.9*s,z);k.sph(.8*s,0x5fbf4a,x+.5*s,2.4*s,z+.2)}
+ k.cyl(1.2,1.2,.05,0x5ec8f0,-3.8,.03,-16,{seg:20,line:.4});k.box(4,.12,.12,0x7a4522,6,2.25,-15.75,{line:.4});k.box(4.2,.1,3.9,0x7a4522,6,2.28,-15.75,{line:.4});
+ for(let i=0;i<10;i++)k.sph(.11,[0xffe94a,0xff9cc7,0x7fd4ee][i%3],-11+i*2.1,2.35,-17.6,{line:0});scene.add(k.build())}
+[[-7,-13.2,0],[-8.2,-12,Math.PI/2],[-5.8,-12,-Math.PI/2],[-7,-10.8,Math.PI]].forEach(([x,z,r])=>placeK(chairK(0xffffff),x,0,z,r));
+solid(-1.6,-10.4,-.4,-9.6);solid(-7.9,-12.9,-6.1,-11.1);solid(-10.7,-16.9,-10.1,-16.3);solid(1.5,-17.2,2.1,-16.6);solid(-10.8,-7.6,-10.4,-7.2);
+const gnome=new THREE.Group();{const k=new Kit();k.cyl(.16,.2,.35,0xffc928,0,.18,0);k.sph(.16,0xffd0a6,0,.45,0);k.cone(.16,.35,0xffc928,0,.72,0);k.sph(.13,0xffe9a8,0,.36,.08,{s:[1,1.2,.6]});gnome.add(k.build(false))}gnome.position.set(7.3,0,-17);scene.add(gnome);
+// zolder
+{const k=new Kit();for(const[x,z,w,h,c]of[[22,-3,1,.8,0xc9a06a],[23.2,-3.2,.8,.6,0xb88c58],[22.6,-3.1,.7,.5,0xd8b880],[29,2.8,1.2,.9,0xc9a06a],[27.5,3.1,.8,.7,0xb88c58],[25,-3.2,1.4,1.1,0x9c6a3e]])k.box(w,h,w*.8,c,x,h/2,z,{r:.04});
+ k.box(1.1,.9,.5,0x22202e,28.6,.45,-3.3,{r:.04});k.box(.9,.6,.1,0x5a6378,28.6,1.2,-3.3);k.box(.8,.5,.02,0x7fd4ee,28.6,1.2,-3.24,{line:0});
+ k.box(1.4,.25,.5,0x8a5a32,24.5,.5,2.6);k.sph(.35,0xffffff,25,.9,2.6);k.box(.5,.1,1.2,0x7a4522,20.9,.03,0,{line:.4});for(let i=0;i<4;i++)k.box(.6,.05,.08,0x9c6a3e,20.9,.04,-.45+i*.3,{line:0});scene.add(k.build())}
+solid(21.4,-3.6,26,-2.6);solid(28,-3.7,29.2,-2.9);solid(23.7,2.2,25.4,3.1);solid(26.9,2.5,29.8,3.6);
+const album=new THREE.Group();{const k=new Kit();k.box(.5,.1,.38,0xe0306f,0,0,0,{r:.03});album.add(k.build(false))}album.position.set(28.6,1.0,-3.0);album.visible=false;scene.add(album);
+{const al=new THREE.PointLight(0xffd8a0,6,9,1.6);al.position.set(25,2,0);scene.add(al)}
+
+/* ========================= Botsing & zicht ========================= */
+function push(p,r){for(const s of SOL){if(!s.on)continue;const cx=clamp(p.x,s.x1,s.x2),cz=clamp(p.z,s.z1,s.z2),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2),k=(r-d)/d;p.x+=dx*k;p.z+=dz*k}else{const l=p.x-s.x1,ri=s.x2-p.x,t=p.z-s.z1,b=s.z2-p.z,m=Math.min(l,ri,t,b);if(m===l)p.x=s.x1-r;else if(m===ri)p.x=s.x2+r;else if(m===t)p.z=s.z1-r;else p.z=s.z2+r}}}}
+function moveC(p,dx,dz,r){const n=Math.ceil(Math.hypot(dx,dz)/.2)||1;for(let i=0;i<n;i++){p.x+=dx/n;p.z+=dz/n;push(p,r)}}
+function segHit(ax,az,bx,bz,s){let t0=0,t1=1;const dx=bx-ax,dz=bz-az;for(const[p,q,lo,hi]of[[ax,dx,s.x1,s.x2],[az,dz,s.z1,s.z2]]){if(Math.abs(q)<1e-9){if(p<lo||p>hi)return false}else{let a=(lo-p)/q,b=(hi-p)/q;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return false}}return true}
+const clearLOS=(ax,az,bx,bz)=>!SOL.some(s=>s.on&&s.wall&&!s.low&&segHit(ax,az,bx,bz,s));
+
+/* ========================= Personages ========================= */
+EXP.sleep={yl:0,yr:0,rl:0,rr:0,es:1,ey:.08,m:'flat'};
+function mkP(d,sc=CS){const c=mkChar(d,1),h=new Kit(),b=new Kit();let hn=0,bn=0;
+ if(d.beard){h.sph(.5,d.beard,0,-.86,.42,{s:[1.1,.6,.6]});hn++}
+ if(d.bow){h.sph(.2,d.bow,-.55,.78,.15);h.sph(.2,d.bow,-.2,.9,.15);h.sph(.1,d.bow,-.38,.84,.25);hn++}
+ if(d.hat){h.cone(.32,.75,d.hat,.3,1.1,0,{rz:-.3});h.sph(.1,0xffffff,.5,1.45,0);hn++}
+ if(d.belly){b.sph(.55,d.shirt,0,1.2,.24,{s:[1,.9,.8]});bn++}
+ if(hn)c.head.add(h.build(false));if(bn)c.body.add(b.build(false));
+ if(d.phone){const k=new Kit();k.box(.24,.4,.05,0x22202e,0,-.86,.2,{r:.03});c.arms[1].add(k.build(false))}
+ c.g.scale.setScalar(sc);c.S=sc;return c}
+const NPC={},NL=[];
+for(const k in FAM){const f=FAM[k],c=mkP(f.ch,f.sc||CS);scene.add(c.g);const m=emo('💬',.55);m.visible=false;scene.add(m);const n={k,c,pos:new V3(0,0,-60),yaw:0,path:[],sit:false,spd:2.3,home:null,used:0,mk:m,walk:0,t:rnd(9),sleep:false};NPC[k]=n;NL.push(n)}
+const nm=k=>L((FAM[k]||{n:['Bobbie','Bobbie']}).n);
+const DOG={k:'dog',pos:new V3(0,0,-60),yaw:0,path:[],spd:3,used:0,t:0,m:dogM(),sock:emo('🧦',.35)};DOG.m.scale.setScalar(1.05);scene.add(DOG.m);DOG.sock.visible=false;scene.add(DOG.sock);DOG.mk=emo('💬',.5);DOG.mk.visible=false;scene.add(DOG.mk);
+const PL={c:mkP(PLAYER_CH),pos:new V3(2.25,0,5),yaw:Math.PI,walk:0,hidden:false};scene.add(PL.c.g);
+const plate=new THREE.Group();{const k=new Kit();k.cyl(.36,.32,.05,0xffffff,0,0,0,{line:.5});plate.add(k.build(false))}plate.visible=false;scene.add(plate);
+const cone=new THREE.Mesh(new THREE.CircleGeometry(6.5,28,-Math.PI/2-.62,1.24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff304f,transparent:true,opacity:.22,depthWrite:false}));cone.position.y=.05;cone.visible=false;scene.add(cone);
+function place(n,x,z,yaw=0,sit=false){n.pos.set(x,0,z);n.yaw=yaw;n.path=[];n.sit=sit;n.goal=null}
+function go(n,x,z,sit=false,yaw){n.path=route(n.pos.x,n.pos.z,x,z);n.sit=false;n.goal={sit,yaw}}
+function animChar(c,dt,T,walk,sit,phone){const s=Math.sin(T*11);c.legs.forEach((l,i)=>l.rotation.x=sit?-1.45:walk?(i?-1:1)*s*.7:damp(l.rotation.x,0,10,dt));c.arms.forEach((a,i)=>{if(i===1&&phone)a.rotation.x=-1.1;else if(!c.lift)a.rotation.x=walk?(i?1:-1)*s*.6:damp(a.rotation.x,0,8,dt)});c.body.position.y=walk?Math.abs(Math.cos(T*11))*.08:0}
+function stepNPC(n,dt){let mv=false;if(n.path.length){const p=n.path[0],dx=p.x-n.pos.x,dz=p.z-n.pos.z,d=Math.hypot(dx,dz);if(d<.15){n.path.shift();if(!n.path.length&&n.goal){n.sit=n.goal.sit;if(n.goal.yaw!==undefined)n.yaw=n.goal.yaw}}else{const v=Math.min(d,n.spd*dt);moveC(n.pos,dx/d*v,dz/d*v,.28);n.yaw=angTo(n.yaw,Math.atan2(dx,dz),10*dt);mv=true}}return mv}
+const angTo=(a,b,k)=>{let d=((b-a+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;return a+d*Math.min(1,k)};
+const d2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const headY=n=>(n.c?n.c.S:CS)*3.75;
+
+/* ========================= Toestand ========================= */
+const PLAN=[
+ {k:'enter',i:'🚪',n:['Arriving','Binnenkomen'],min:15*60,steps:['shake']},
+ {k:'cake',i:'🎂',n:['Cake','Taart'],min:15*60+40,steps:['sing','cut','dodge']},
+ {k:'coffee',i:'☕',n:['Coffee','Koffie'],min:16*60+20,steps:['gift','talk'],need:['ria','kevin','opa']},
+ {k:'living',i:'🛋️',n:['The living room','De woonkamer'],min:17*60+30,steps:['sneak']},
+ {k:'kitchen',i:'🍳',n:['The kitchen','De keuken'],min:18*60+30,steps:['balls','talk'],need:['joop','ans']},
+ {k:'garden',i:'🌳',n:['Garden party','Tuinfeestje'],min:19*60+45,steps:['dennis','dog','talk'],need:['dennis','wim']},
+ {k:'bye',i:'👋',n:['Saying goodbye','Afscheid'],min:22*60,steps:['bye']}];
+const PT={mode:'idle',ri:-1,need:[],shaken:new Set(),sec:{},tags:{},min:15*60,gez:50,ong:15,step:''};
+let ITEMS=[],CAKES=[],BALLS=[],DECALS=[];
+const fade=fn=>{$('#fade').classList.add('on');setTimeout(()=>{fn();$('#fade').classList.remove('on')},380)};
+function meter(g,o,quiet){PT.gez=clamp(PT.gez+g,0,100);PT.ong=clamp(PT.ong+o,0,100);addScore(g*12-o*4);if(!quiet){const y=headY(PL)+.4;if(g)word((g>0?'+':'')+Math.round(g)+' 😊',PL.pos.x-.4,y,PL.pos.z,g>0?'#ff7eb6':'#999');if(o)word((o>0?'+':'')+Math.round(o)+' 😬',PL.pos.x+.4,y+.3,PL.pos.z,o>0?'#9b6bff':'#7be36a')}if(PT.ong>=85)say('low',false,60)}
+const tag=(k,n=1)=>{if(k)PT.tags[k]=(PT.tags[k]||0)+n};
+function arrange(k){const vis=(n,v)=>{n.c.g.visible=v;if(!v)n.pos.set(0,0,-60)};NL.forEach(n=>{vis(n,true);n.sleep=false;n.path=[];n.goal=null});
+ if(k!=='garden'&&k!=='bye'){CIRCLE.forEach((key,i)=>{const s=SEATS[i];place(NPC[key],s.x,s.z,s.yaw,true);NPC[key].home=[s.x,s.z,s.yaw,true]});vis(NPC.dennis,false);place(NPC.fleur,-2,-3.5,0);NPC.fleur.home=null;place(DOG,3,3,0)}
+ if(k==='kitchen'){place(NPC.joop,2.2,-2.2,Math.PI*.8);place(NPC.ans,4.2,-1.6,Math.PI,true);place(NPC.kevin,7.8,-3,-1.6);place(NPC.fleur,6.8,-1,2);for(const q of['joop','ans','kevin'])NPC[q].home=[NPC[q].pos.x,NPC[q].pos.z,NPC[q].yaw,NPC[q].sit]}
+ if(k==='garden'){const G=[['oma',-7,-10.8,Math.PI,true],['ria',-8.2,-12,Math.PI/2,true],['ans',-5.8,-12,-Math.PI/2,true],['opa',-7,-13.2,0,true],['wim',-1,-9.2,Math.PI],['henk',-3.6,-8.6,2.4],['kevin',-3,-13.5,.6],['sanne',2.5,-10.4,-1.2],['gerda',-9.6,-9.4,2],['joop',3.6,-8,-2],['fleur',-2,-14,0]];G.forEach(([q,x,z,y,s])=>{place(NPC[q],x,z,y,s);NPC[q].home=[x,z,y,!!s]});vis(NPC.dennis,false);place(DOG,0,-12,0);NPC.opa.sleep=true}
+ if(k==='bye'){const B=[['oma',2.25,4.6,Math.PI],['henk',4.2,4.8,-2.6],['ria',5.6,3.6,-2],['opa',-10.9,1,Math.PI/2,true],['kevin',1.2,1.6,2.4],['sanne',3,1.4,3],['wim',-2,3,1.6],['gerda',-2.5,-1.5,2],['ans',-10.9,-1,Math.PI/2,true],['joop',-10.9,0,Math.PI/2,true],['dennis',6.6,4.8,-1.6],['fleur',-4,3,0]];B.forEach(([q,x,z,y,s])=>{place(NPC[q],x,z,y,s);NPC[q].home=[x,z,y,!!s]});place(DOG,4.5,2.2,0)}
+ cake.visible=k!=='enter';}
+function setRoam(){PT.mode='roam';CFG.joy=true;paintTouch()}
+function startRound(i){if(i>=PLAN.length)return;const first=i===0;const go2=()=>{PT.ri=i;PT.si=0;const r=PLAN[i];PT.min=Math.max(PT.min,r.min);arrange(r.k);setHud('round',`${i+1}/${PLAN.length}`);banner([`${r.i} ${L(r.n)}`,`${r.i} ${L(r.n)}`],[clk(),clk()],false,2.4);beginStep(r.steps[0])};if(first)go2();else{PT.mode='wait';fade(go2)}}
+function nextStep(){const r=PLAN[PT.ri];PT.si++;if(PT.si>=r.steps.length)startRound(PT.ri+1);else beginStep(r.steps[PT.si])}
+const clk=()=>{const m=Math.floor(PT.min)%1440;return`🕒 ${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`};
+function playerTo(x,z,yaw){PL.pos.set(x,0,z);PL.yaw=yaw;PL.hidden=false;PL.c.g.visible=true}
+function beginStep(s){PT.step=s;PT.t=0;PT.stepT=0;hideSing();hideGift();cone.visible=false;plate.visible=false;ITEMS.forEach(i=>scene.remove(i.m));ITEMS=[];PL.c.lift=false;
+ const r=PLAN[PT.ri];PT.need=(s==='talk'&&r.need)?[...r.need]:[];
+ if(s==='shake'){playerTo(2.25,4.6,Math.PI);PT.shaken=new Set();PT.last=-1;PT.skipped=0;setRoam();say('shake',true)}
+ else if(s==='sing'){PT.mode='sing';CFG.joy=false;paintTouch();playerTo(SEATS[10].x+.3,SEATS[10].z,-Math.PI/2);cake.visible=true;cake.flames.forEach(f=>f.visible=true);startSing()}
+ else if(s==='cut'){PT.mode='cut';CFG.joy=false;paintTouch()}
+ else if(s==='dodge'){setRoam();PT.stepT=18;place(NPC.fleur,-1.8,-3,0);PT.fleurT=1.5;PT.dodged=0}
+ else if(s==='gift'){startGift()}
+ else if(s==='talk'){setRoam();PT.henkSt='seat';PT.henkT=rnd(18,26);PT.evT=rnd(18,26);PT.fleurT=rnd(25,40);if(r.k==='coffee')playerTo(SEATS[10].x+.8,SEATS[10].z,-Math.PI/2);if(r.k==='kitchen')playerTo(4.6,-1.2,Math.PI);if(r.k==='garden'){NPC.dennis.c.g.visible=true}}
+ else if(s==='sneak'){setRoam();PT.stepT=80;PT.got=0;PT.grace=2;PT.dodgeCd=0;playerTo(-1.6,2.8,Math.PI/2);place(NPC.henk,5,-3,Math.PI);NPC.henk.spd=2.5;PT.henkSt='hunt';PT.look=0;cone.visible=true;spawnItems();say('sneak',true)}
+ else if(s==='balls'){startBalls()}
+ else if(s==='dennis'){PT.mode='cut';CFG.joy=false;paintTouch();playerTo(-3,-7.6,Math.PI);NPC.dennis.c.g.visible=true;place(NPC.dennis,-11.4,-13.2,Math.PI/2);go(NPC.dennis,-8.6,-9.6);sfx('dingdong');say('classmate',true);gateS.on=false;gateG.rotation.y=-1.3}
+ else if(s==='dog'){setRoam();PT.stepT=45;PT.socks=0;place(DOG,-2,-12.5,0);DOG.dash=0;DOG.sock.visible=true;say('dog',true);sfx('bark')}
+ else if(s==='bye'){setRoam();playerTo(-4,-2,0);PT.byeDone=false;say('bye',true)}}
+
+/* ========================= Interactie ========================= */
+const objNPC=k=>NPC[k];
+function canTalk(n){return n.c.g.visible&&n.used<(TALK[n.k]||[]).length}
+function nearAct(){if(PT.mode!=='roam'||PL.hidden&&PT.step!=='x')return PL.hidden?{t:t('unhide'),f:unhide}:null;const p=PL.pos,room=roomAt(p.x,p.z),st=PT.step;
+ if(room==='A'){if(d2(p,{x:21,z:0})<1.5)return{t:t('down'),f:()=>stairs(false)};if(d2(p,{x:28.6,z:-2.6})<1.6&&!PT.sec.album)return{t:t('look'),f:()=>found('album')};return null}
+ if(st==='shake'){let best=null,bd=1.8;CIRCLE.forEach((k,i)=>{if(PT.shaken.has(k))return;const d=d2(p,NPC[k].pos);if(d<bd){bd=d;best=i}});if(best!==null){const k=CIRCLE[best];return{t:t('shake',nm(k)),f:()=>shakeHand(best)}}}
+ if(st==='bye'&&PT.byeDone&&p.z>4.6&&p.x>1.2&&p.x<3.3)return{t:t('door'),f:()=>finish(decide())};
+ if(st!=='shake'){let best=null,bd=1.9;for(const n of NL){if(!n.c.g.visible)continue;const d=d2(p,n.pos);if(d<bd&&(canTalk(n)||PT.need.includes(n.k)||(st==='bye'&&n.k==='oma'&&!PT.byeDone))){bd=d;best=n}}
+  if(st==='bye'&&best&&best.k==='oma'&&!PT.byeDone)return{t:t('talk',nm('oma')),f:()=>openTalk(best,PT.sec.calendar&&PT.sec.album?{q:BYE.q,o:[...BYE.o,BYE_SECRET]}:BYE,true)};
+  if(best)return{t:t('talk',nm(best.k)),f:()=>openTalk(best)};if(d2(p,DOG.pos)<1.6&&DOG.used<TALK.dog.length&&st!=='dog')return{t:t('talk','Bobbie'),f:()=>openTalk(DOG)}}
+ if(room==='T'&&!['shake','sneak'].includes(st)||room==='T'&&st==='sneak'){if(d2(p,{x:11.6,z:5})<1.2&&!PT.sec.calendar)return{t:t('read'),f:()=>found('calendar')};return{t:t('hide'),f:hide}}
+ if(d2(p,{x:6.2,z:1.4})<1.2&&st!=='shake')return{t:t('up'),f:()=>stairs(true)};
+ if(d2(p,{x:7.8,z:2.9})<1.1)return{t:PT.wifi&&PT.sec.router?L(['Fix the wifi','Repareer de wifi']):t('router'),f:router};
+ if(d2(p,{x:7.2,z:-16.6})<1.3&&!PT.sec.gnome)return{t:t('look'),f:()=>found('gnome')};
+ if(PT.ri>=2&&d2(p,{x:-11.4,z:-13.2})<1.6&&!['dennis'].includes(st))return{t:t('gate'),f:()=>openTalk(null,{q:[['Sneak away? Nobody will notice. Probably.','Stiekem weg? Niemand merkt het. Waarschijnlijk.']][0],o:[[TX.yes,0,0,'',['Run!','Rennen!'],'leave'],[TX.no,1,0,'',['Fine. Back to the party.','Goed. Terug naar het feest.']]]},true)};
+ return null}
+function shakeHand(i){const k=CIRCLE[i],n=NPC[k];if(PT.last>=0){const N=CIRCLE.length,ok=[];for(const dir of[1,-1]){let j=PT.last;for(let s=0;s<N;s++){j=(j+dir+N)%N;if(!PT.shaken.has(CIRCLE[j])){ok.push(j);break}}}if(!ok.includes(i)){PT.skipped++;const sk=CIRCLE[ok[0]];meter(-3,6);say('skip',true);word(`😠 ${nm(sk)}`,NPC[sk].pos.x,headY(NPC[sk])+.5,NPC[sk].pos.z,'#ff5c7a');n.c.face.set('angry')}}
+ PT.shaken.add(k);PT.last=i;meter(3,0,true);addScore(40);sfx('pat');PL.c.lift=true;PL.c.arms[1].rotation.x=-1.3;setTimeout(()=>PL.c.lift=false,350);PL.yaw=Math.atan2(n.pos.x-PL.pos.x,n.pos.z-PL.pos.z);n.c.face.set(k==='opa'?'surprised':'happy');word(L(SHAKE[k]),n.pos.x,headY(n)+.6,n.pos.z,'#fff7d6','',1.8);
+ if(PT.shaken.size===CIRCLE.length){if(!PT.skipped){addScore(300);banner(L(['PERFECT CIRCLE!','PERFECTE KRING!']),'+300',true)}PT.pending=()=>nextStep();PT.pendT=1.6}}
+function found(k){if(PT.sec[k])return;PT.sec[k]=1;const isNew=!save.items[k];save.items[k]=1;store();const s=SECRETS.find(x=>x.k===k);addScore(500);sfx('ding');sfx('cheer');banner(`${s.i} ${L(s.n)}`,L(s.d),true,3.2);say('secret',false,10);if(k==='album')album.visible=false;if(k==='gnome')gnome.visible=false;glow(PL.pos.x,1.5,PL.pos.z,[0xffc928,0xffffff,0xff9cc7],24,{v:3,up:3,g:3,s:.08,l:1})}
+function router(){if(!PT.sec.router)found('router');if(PT.wifi){PT.wifi=0;meter(8,-3);tag('boss');banner(L(['WIFI HERO!','WIFI-HELD!']),L(['Kevin cries with joy.','Kevin huilt van geluk.']),true);sfx('ding')}}
+function stairs(up){PT.mode='wait';fade(()=>{if(up){playerTo(22,0,Math.PI/2);if(!PT.atticSaid){say('attic',true);PT.atticSaid=1}album.visible=!PT.sec.album}else playerTo(5.8,1.4,-Math.PI/2);PT.mode='roam'})}
+function hide(){PL.hidden=true;PL.c.g.visible=false;PT.hideT=0;$('#hideO').classList.remove('hide');sfx('pat');if(!PT.toiletSaid){say('toilet',true);PT.toiletSaid=1}}
+function unhide(){PL.hidden=false;PL.c.g.visible=true;$('#hideO').classList.add('hide');sfx('pat')}
+function spawnItems(){const SP=[[-10,-4.5],[-1.5,4.6],[-10.4,4.4],[1.2,-4.4],[8.2,-1],[6.6,-.8],[1.2,3.6],[5.5,5.2],[10.3,5.2],[-9,-9],[6,-16.2],[-1,-16],[3,-8.4],[-4,4.8],[-8.5,-4.8],[24,0]];shuffle(SP).slice(0,5).forEach(([x,z])=>{const k=new Kit();k.box(.42,.16,.2,0xd99a4a,0,0,0,{r:.08});k.box(.3,.06,.12,0x9c5a22,0,.09,0,{r:.03,line:0});const m=k.build(false);m.position.set(x,.5,z);scene.add(m);ITEMS.push({m,x,z})})}
+
+/* ========================= Gesprekken ========================= */
+const bubE=$('#bub'),pbE=$('#pbub'),chE=$('#choices'),nxE=$('#next');
+const BUB={c:{txt:null,shown:0,who:'',n:null},p:{txt:null,shown:0}};
+function bub(w,txt,who,n){const b=BUB[w];b.txt=txt;b.shown=0;b.who=who;b.n=n;if(!txt)(w==='c'?bubE:pbE).classList.remove('on')}
+function paintBub(w,el,ax,ay,az,dt){const b=BUB[w];if(!b.txt||S.state!=='play'){el.classList.remove('on');return}const full=L(b.txt),was=Math.floor(b.shown);b.shown=Math.min(full.length,b.shown+dt*55);const n=Math.floor(b.shown);if(n>was&&n%3===0&&n<full.length)sfx('blip');
+ el.innerHTML=(b.who?`<b>${L(b.who)}</b>`:'')+`${full.slice(0,n)}<span style="opacity:0">${full.slice(n)}</span>`;el.classList.add('on');const p=proj(ax,ay,az),w2=el.offsetWidth/2,h=el.offsetHeight;el.style.left=clamp(p[0],w2+8,view.W-w2-8)+'px';el.style.top=clamp(p[1],h+70,view.H-170)+'px'}
+const typed=w=>BUB[w].txt&&BUB[w].shown>=L(BUB[w].txt).length;
+let DL=null;
+function openTalk(n,convo,keep){if(!convo){const list=n===DOG?TALK.dog:TALK[n.k];if(!list||n.used>=list.length){if(n.k&&PT.need.includes(n.k)){PT.need=PT.need.filter(x=>x!==n.k);addScore(50)}if(n.k){const b=BARK[n.k];if(b)word(L(pick(b)),n.pos.x,headY(n)+.5,n.pos.z,'#fff7d6','',1.6)}return}convo=list[n.used];n.used++}
+ DL={n,c:convo,ph:'q',t:0,prev:'roam'};PT.mode='dlg';CFG.joy=false;paintTouch();$('#near').classList.add('hide');
+ if(n){n.path=[];if(n!==DOG){n.yaw=Math.atan2(PL.pos.x-n.pos.x,PL.pos.z-n.pos.z);n.c.face.set(n.sleep?'sleep':'question')}PL.yaw=Math.atan2(n.pos.x-PL.pos.x,n.pos.z-PL.pos.z)}
+ bub('c',convo.q,n?(n===DOG?['Bobbie','Bobbie']:FAM[n.k].n):['🎂','🎂'],n);sfx('pop')}
+function openSeq(n,lines,after){DL={n,seq:lines,i:0,ph:'seq',t:0,after};PT.mode='dlg';CFG.joy=false;paintTouch();$('#near').classList.add('hide');n.yaw=Math.atan2(PL.pos.x-n.pos.x,PL.pos.z-n.pos.z);n.c.face.set('happy');bub('c',lines[0],FAM[n.k].n,n)}
+function showChoices(){chE.innerHTML='';DL.c.o.forEach((o,i)=>{const b=document.createElement('button');b.className='ch'+(o[3]==='secret'?' secret':'');b.innerHTML=`<i>${i+1}</i>${L(o[0])}`;b.onclick=()=>{Snd.unlock();choose(i)};chE.append(b)});chE.classList.remove('hide')}
+function choose(i){if(!DL||DL.ph!=='c')return;const o=DL.c.o[i];if(!o)return;chE.classList.add('hide');const[txt0,g,ong,tg,rep,ex]=o;DL.opt=o;
+ bub('p',txt0,TX.you);meter(g,ong);tag(tg);if(tg==='secret')PT.secretBye=true;if(DL.n&&DL.n.k==='henk'&&tg==='henk')PT.henkN++;if(DL.n&&DL.n.k==='henk'&&DL.c===TALK.henk[0])PT.henkN++;
+ if(g>=5)sfx('giggle');else if(g>0)sfx('pop');if(ong>=4){sfx('ticktock');PT.awkT=2.8}
+ if(DL.n&&DL.n!==DOG)DL.n.c.face.set(ong>=5?'angry':g>=6?'impressed':g>=3?'happy':ong>=3?'confused':'neutral');
+ DL.ph='p';DL.t=0;DL.rep=rep;DL.ex=ex}
+function advance(){if(!DL)return;if(DL.ph==='seq'){if(!typed('c')){BUB.c.shown=999;return}DL.i++;if(DL.i<DL.seq.length){bub("c",DL.seq[DL.i],FAM[DL.n.k].n,DL.n);return}{const af=DL_after;closeTalk();if(af)af()}return}
+ if(DL.ph==='q'){if(!typed('c'))BUB.c.shown=999;return}if(DL.ph==='p'){BUB.p.shown=999;return}if(DL.ph==='r'){if(!typed('c')){BUB.c.shown=999;return}closeTalk()}}
+let DL_after=null;
+function closeTalk(){const d=DL;DL=null;DL_after=null;bub('c',null);bub('p',null);chE.classList.add('hide');nxE.classList.add('hide');if(PT.mode==='dlg')setRoam();
+ if(d&&d.n&&d.n!==DOG){d.n.c.face.set(d.n.sleep?'sleep':'neutral');if(PT.need.includes(d.n.k)){PT.need=PT.need.filter(x=>x!==d.n.k);addScore(100)}}
+ if(d&&d.ex==='splat')splat();if(d&&d.ex==='leave')finish('back');if(d&&d.c===BYE||d&&d.c&&d.c.q===BYE.q){PT.byeDone=true;frontDoor.on=false;doorG.rotation.y=-1.4;sfx('kiss')}
+ if(d&&d.n===DOG&&d.opt&&d.opt[3]==='dog')sfx('bark')}
+function dlgUpd(dt){if(!DL)return;DL.t+=dt;
+ if(DL.ph==='q'&&typed('c')&&chE.classList.contains('hide')){DL.ph='c';showChoices()}
+ if(DL.ph==='p'&&typed('p')&&DL.t>.9){DL.ph='r';DL.t=0;bub('c',DL.rep,DL.n?(DL.n===DOG?['Bobbie','Bobbie']:FAM[DL.n.k].n):['🎂','🎂'],DL.n);if(DL.ex==='splat')splat()}
+ if((DL.ph==='r'||DL.ph==='seq')&&typed('c')&&DL.t>.5&&nxE.classList.contains('hide')){nxE.textContent=t('next');nxE.classList.remove('hide')}
+ if((DL.ph==='r'||DL.ph==='seq')&&typed('c')&&DL.t>4.5)advance()}
+function splat(){$('#splat').classList.add('on');PT.splatT=1.2;sfx('splat')}
+
+/* ========================= Taart & projectielen ========================= */
+function throwCake(n){const a=n.pos.clone();a.y=.9;const lead=PL.vel?PL.vel.clone().multiplyScalar(.6):new V3();const b=new V3(PL.pos.x+lead.x+rnd(-.3,.3),.05,PL.pos.z+lead.z+rnd(-.3,.3));const m=cakeSlice.clone();scene.add(m);CAKES.push({m,a,b,t:0,T:.9});n.yaw=Math.atan2(b.x-a.x,b.z-a.z);sfx('whoosh');word(L(['TAART!','TAART!']),a.x,headY(n)+.4,a.z,'#ff9cc7')}
+function cakesUpd(dt){for(let i=CAKES.length-1;i>=0;i--){const c=CAKES[i];c.t+=dt;const k=Math.min(1,c.t/c.T);c.m.position.lerpVectors(c.a,c.b,k);c.m.position.y+=Math.sin(k*Math.PI)*2;c.m.rotation.set(c.t*9,c.t*5,0);
+  if(k>=1){scene.remove(c.m);CAKES.splice(i,1);const d=d2(PL.pos,c.b);if(d<.8&&!PL.hidden){splat();meter(0,3);PL.c.face.set('surprised');puff(PL.pos.x,1.4,PL.pos.z,[0xffffff,0xff9cc7],10,{v:2,up:2,g:5,s:.12,l:.6})}else if(d<2.6){addScore(30);PT.dodged=(PT.dodged||0)+1;word(t('dodged')+' +30',PL.pos.x,headY(PL)+.5,PL.pos.z,'#7be36a')}
+   const dc=new THREE.Mesh(new THREE.CircleGeometry(.35,12).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xffc4dc}));dc.position.set(c.b.x,.04,c.b.z);scene.add(dc);DECALS.push(dc);if(DECALS.length>14)scene.remove(DECALS.shift())}}}
+
+/* ========================= Zingen ========================= */
+const singE=$('#sing');let SG=null;
+function startSing(){const beat=.42;let at=0;const notes=SONG.map(([w,m,b])=>{const n={w,f:440*2**((m-69)/12),t:at,done:0};at+=b*beat;return n});SG={notes,t:-2.2,end:at+1.2,hits:0,perf:0,miss:0,next:0};
+ singE.querySelector('.lane').innerHTML=notes.map((n,i)=>`<div class="nt" data-i="${i}">🎵</div>`).join('');singE.classList.remove('hide');tip(TX.sing)}
+function hideSing(){singE.classList.add('hide');tip(null)}
+function singTap(){if(!SG)return;let b=null,bd=.26;for(const n of SG.notes){if(n.done)continue;const d=Math.abs(n.t-SG.t);if(d<bd){bd=d;b=n}}if(!b){sfx('boo');return}b.done=bd<.1?2:1;const el=singE.querySelector(`[data-i="${SG.notes.indexOf(b)}"]`);el.classList.add('ok');if(b.done===2){SG.perf++;addScore(50);word(t('perfect'),PL.pos.x,headY(PL)+.6,PL.pos.z,'#ffc928')}else addScore(25);SG.hits++}
+function singUpd(dt){SG.t+=dt;const W=singE.offsetWidth;for(const[i,n]of SG.notes.entries()){if(SG.next===i&&SG.t>=n.t){sfx('note',n.f);SG.next++}if(!n.done&&SG.t>n.t+.26){n.done=-1;SG.miss++;singE.querySelector(`[data-i="${i}"]`).classList.add('miss');meter(0,.6,true)}}
+ singE.querySelectorAll('.nt').forEach((e,i)=>{const x=91+(SG.notes[i].t-SG.t)*230;e.style.left=x+'px';e.style.display=x<-40||x>W+40?'none':''});
+ const cur=SG.notes.findIndex(n=>n.t+.2>SG.t);const lo=Math.max(0,cur-3);singE.querySelector('.ly').innerHTML=SG.notes.slice(lo,lo+11).map((n,j)=>{const i=j+lo,w=n.w+(['le','glo','ri','hoe'].includes(n.w)?'-':' ');return i===cur?`<b>${w}</b>`:i<cur?w:`<span>${w}</span>`}).join('');
+ if(SG.t>SG.end){const r=SG.hits/SG.notes.length;meter(Math.round(r*12),r<.5?6:0);banner(L(['Lang zal ze leven!','Lang zal ze leven!']),`${SG.hits}/${SG.notes.length} 🎵`,r>.7,2.2);if(r>.85)sfx('cheer');SG=null;hideSing();nextStep()}}
+
+/* ========================= Cadeaus ========================= */
+const giftG=new THREE.Group(),giftBox=new THREE.Group(),giftLid=new THREE.Group();{const k=new Kit();k.box(.6,.55,.6,0x7a4522,0,.27,0);k.box(.66,.06,.66,0x9c5a2e,0,.56,0);giftG.add(k.build());const b=new Kit();b.box(.5,.36,.5,0xe0304f,0,.18,0,{r:.04});b.box(.1,.37,.52,0xffc928,0,.18,0,{line:0});giftBox.add(b.build(false));const l=new Kit();l.box(.54,.1,.54,0xe0304f,0,.05,0,{r:.03});l.sph(.1,0xffc928,0,.14,0,{line:.4});giftLid.add(l.build(false));giftLid.position.y=.36;giftBox.add(giftLid);giftBox.position.y=.59;giftG.add(giftBox)}
+giftG.visible=false;giftG.position.set(4.6,0,3.75);scene.add(giftG);let GF=null,giftEmo=null;
+const smileE=$('#smile');
+function startGift(){PT.mode='gift';CFG.joy=false;paintTouch();playerTo(4.6,2.85,0);place(NPC.oma,5.8,3.5,-1.15);NPC.oma.c.g.visible=true;giftG.visible=true;GF={i:-1,t:0,s:.72,list:shuffle(GIFTS).slice(0,3),zone:0};nextGift();smileE.classList.remove('hide');$('#smileL').classList.remove('hide');$('#gift').classList.remove('hide');tip(TX.smile);
+ smileE.querySelector('u').style.cssText='bottom:60%;height:28%'}
+function nextGift(){GF.i++;GF.t=0;giftLid.position.set(0,.36,0);giftLid.rotation.set(0,0,0);giftBox.visible=true;if(giftEmo){scene.remove(giftEmo);giftEmo=null}if(GF.i>=GF.list.length){endGift();return}sfx('wrap');$('#gift').textContent=L(['Grandma has presents for YOU. "I found them in the attic!"','Oma heeft cadeautjes voor JOU. "Ik vond ze op zolder!"']);bub('c',['Open it, dear!','Maak open, lieverd!'],FAM.oma.n,NPC.oma)}
+function hideGift(){smileE.classList.add('hide');$('#smileL').classList.add('hide');$('#gift').classList.add('hide');giftG.visible=false;if(giftEmo){scene.remove(giftEmo);giftEmo=null}}
+function endGift(){const z=GF.zone;hideGift();{const H=NPC.oma.home;place(NPC.oma,H[0],H[1],H[2],H[3])}bub('c',null);tip(null);banner(L(['Presents survived','Cadeaus overleefd']),`${Math.round(z)}s 😊`,z>9,2);GF=null;nextStep()}
+function giftUpd(dt){const g=GF;g.t+=dt;const hold=keys.has('Space')||keys.has('KeyE')||act.use||PT.hold;g.s=clamp(g.s+(hold?.62:-(.2+g.i*.07))*dt,0,1);
+ if(g.t>1&&!giftEmo){const[e,txt]=g.list[g.i];giftLid.position.set(-.55,-.2,.25);giftLid.rotation.z=1.2;giftEmo=emo(e,.6);giftEmo.position.set(3.75,1.45,3.7);scene.add(giftEmo);g.s-=.35;sfx('gasp');sfx('wrap');bub('c',txt,FAM.oma.n,NPC.oma);$('#gift').textContent=`${e} ${L(txt)}`}
+ if(giftEmo)giftEmo.position.y=1.4+Math.sin(g.t*3)*.05;
+ const inZ=g.s>=.6&&g.s<=.88;if(inZ){g.zone+=dt;addScore(25*dt);PT.gez=Math.min(100,PT.gez+.7*dt)}else if(g.s<.6)PT.ong=Math.min(100,PT.ong+1.1*dt);else if(g.s>.95){PT.ong=Math.min(100,PT.ong+.7*dt);if(!g.cr){g.cr=1;word(t('creepy'),PL.pos.x,headY(PL)+.5,PL.pos.z,'#9b6bff')}}
+ smileE.querySelector('i').style.height=(g.s*100)+'%';smileE.querySelector('b').style.bottom=`calc(${g.s*100}% - 3px)`;$('#smileL').textContent=g.s<.35?'😠':g.s<.6?'😐':g.s<=.88?'😊':g.s<=.95?'😁':'🤪';
+ PL.c.face.set(g.s<.35?'angry':g.s<.6?'neutral':g.s<=.88?'happy':'impressed');NPC.oma.c.face.set(inZ?'happy':g.s<.6?'sad':'confused');
+ if(g.t>5.6)nextGift()}
+
+/* ========================= Bitterballen ========================= */
+function startBalls(){PT.mode='balls';CFG.joy=true;paintTouch();PT.bx=4.6;PT.caught=0;PT.missB=0;PT.stepT=24;PT.spawn=.5;BALLS.forEach(b=>scene.remove(b.m));BALLS=[];playerTo(4.6,-4.25,Math.PI);plate.visible=true;PL.c.lift=true;PL.c.arms.forEach(a=>a.rotation.x=-3);tip(mobile?TX.ballsM:TX.balls);PT.mx=null;sfx('sizzle')}
+function ballsUpd(dt){PT.stepT-=dt;let tx=PT.bx+axX()*7*dt;if(PT.mx!=null){const a=proj(1.4,2.1,-4.3),b=proj(7.8,2.1,-4.3);tx=lerp(1.4,7.8,clamp((PT.mx-a[0])/(b[0]-a[0]),0,1))}PT.bx=damp(PT.bx,clamp(tx,1.4,7.8),18,dt);PL.pos.x=PT.bx;plate.position.set(PT.bx,2.08,-4.3);
+ if(PT.stepT>1&&(PT.spawn-=dt)<=0){PT.spawn=rnd(.42,.68);const r=Math.random(),ty=r<.1?'gold':r<.22?'hot':'n',k=new Kit();k.sph(.11,ty==='gold'?0xffd23f:ty==='hot'?0xff4a2a:0x9c5a22,0,0,0,{line:.5});const m=k.build(false);scene.add(m);BALLS.push({m,ty,a:fryer.clone(),b:new V3(rnd(1.6,7.6),2.13,-4.3),t:0,T:rnd(.95,1.3)});if(Math.random()<.3)sfx('sizzle')}
+ for(let i=BALLS.length-1;i>=0;i--){const o=BALLS[i];o.t+=dt;const k=o.t/o.T;if(k<=1){o.m.position.lerpVectors(o.a,o.b,k);o.m.position.y+=Math.sin(k*Math.PI)*1.8}else o.m.position.y-=dt*6;
+  if(k>=1&&!o.done){o.done=1;if(Math.abs(o.b.x-PT.bx)<.5){scene.remove(o.m);BALLS.splice(i,1);if(o.ty==='hot'){meter(0,3);word(L(['HOT!','HEET!']),PT.bx,1.8,-4.5,'#ff5c7a');sfx('bzzt')}else{PT.caught+=o.ty==='gold'?3:1;addScore(o.ty==='gold'?250:50);sfx(o.ty==='gold'?'coin':'pop');word(o.ty==='gold'?'+3 ✨':'+1',PT.bx,1.8,-4.5,o.ty==='gold'?'#ffc928':'#fff')}continue}else PT.missB++}
+  if(k>1.5){scene.remove(o.m);BALLS.splice(i,1)}}
+ if(PT.stepT<=0){BALLS.forEach(b=>scene.remove(b.m));BALLS=[];plate.visible=false;PL.c.lift=false;tip(null);{const H=NPC.kevin.home;place(NPC.kevin,H[0],H[1],H[2],H[3])}const win=PT.caught>=15;if(win){addScore(400);meter(8,0)}else meter(2,2);banner(win?L(['BITTERBAL CHAMPION!','BITTERBALKAMPIOEN!']):L(['Bitterballen caught','Bitterballen gevangen']),`${PT.caught} 🟤`,win,2.4);sfx(win?'cheer':'pop');nextStep()}}
+
+/* ========================= Eindes ========================= */
+function decide(){const T=PT.tags;if(PT.secretBye&&PT.sec.calendar&&PT.sec.album)return'secret';if((T.boss||0)>=4)return'boss';if((T.crypto||0)>=3)return'crypto';if((T.marry||0)>=3)return'marry';if(PT.henkN>=5)return'henk';if((T.sleep||0)>=3)return'sleep';if((T.dog||0)>=3)return'dog';if(PT.gez>=75&&PT.ong<=40)return'star';if(PT.ong>=70)return'barely';return'normal'}
+function finish(k){if(PT.mode==='ending'||PT.ended)return;PT.ended=true;if(DL){DL=null;bub('c',null);bub('p',null);chE.classList.add('hide');nxE.classList.add('hide')}unhide();$('#near').classList.add('hide');hideSing();hideGift();tip(null);cone.visible=false;
+ const e=ENDS.find(x=>x.k===k),isNew=!save.ends[k];save.ends[k]=(save.ends[k]||0)+1;save.runs++;store();const b=(e.secret?3000:500)+(isNew?500:0)+(k==='star'?1000:0)+Math.round(PT.gez*10-PT.ong*5);addScore(Math.max(0,b));
+ PT.mode='ending';PT.t=0;PT.end=e;CFG.joy=false;paintTouch();huge(L(e.n),'#ffc928',2.6);sfx(k==='star'||k==='secret'?'fanfare':'ding');setTimeout(()=>sfx('cheer'),600);if(isNew)setTimeout(()=>banner(TX.newEnd,`${e.i} ${L(e.n)}`,true,2.4),900);
+ if(k==='crazy'){playerTo(CC.x,CC.z,0);PL.pos.y=.55}else if(k==='back'){playerTo(-12.8,-13.2,-Math.PI/2);place(DOG,-11.6,-13.2,-Math.PI/2)}else if(k==='toilet'){playerTo(10,4.6,-Math.PI/2)}else if(k==='secret'||k==='star'){playerTo(-6,-2,0);NL.forEach((n,i)=>{if(!n.c.g.visible)return;const a=i/NL.length*Math.PI*2;place(n,-6+Math.sin(a)*2.6,-2+Math.cos(a)*2.6,Math.atan2(-Math.sin(a),-Math.cos(a)));n.c.face.set('impressed')})}else if(k==='dog'){place(DOG,PL.pos.x+.9,PL.pos.z,0)}else if(k==='sleep'){PL.c.face.set('sleep')}}
+function endUpd(dt){const tt=PT.t,e=PT.end;if(e.k==='crazy'){PL.pos.y=.55+Math.abs(Math.sin(tt*6))*.3;PL.c.face.set('impressed');if(Math.random()<dt*4)sfx('note',440*2**(irnd(-5,7)/12))}if(e.k==='back'){PL.pos.x-=dt*2;DOG.pos.x-=dt*2}if(e.k==='sleep')PL.c.face.set('sleep');if(e.k!=='crazy'&&e.k!=='toilet'&&Math.random()<dt*14)glow(PL.pos.x+rnd(-3,3),rnd(1,3.5),PL.pos.z+rnd(-3,3),[0xffc928,0xff9cc7,0x7fd4ee,0xb3e03a],2,{v:1,up:1,g:2,s:.06,l:1.4});
+ if(tt>3.4){$('#obj').classList.add('hide');endScr({head:e.n,quote:e.d,list:[['rEnd',`${e.i} ${L(e.n)}`],['rGez',Math.round(PT.gez)],['rOng',Math.round(PT.ong)],['rHenk',PT.henkN+'×'],['rDodge',PT.dodges+'×'],['rSec',`${Object.keys(PT.sec).length}/${SECRETS.length}`]],extra:c=>{goBtn(c,'🏆 '+t('endsBtn'),endsScr,1)}});PT.mode='idle'}}
+function endsScr(){setScr(()=>{const n=ENDS.filter(e=>save.ends[e.k]).length;const c=card(`<h2>🏆 ${t('endsT')}</h2><span class="hi">${n}/${ENDS.length}</span><div class="endl">${ENDS.map(e=>save.ends[e.k]?`<div><i>${e.i}</i><span>${L(e.n)}${e.secret?' ✨':''}<small>${L(e.d)}</small></span></div>`:`<div class="no"><i>❔</i><span>???${e.secret?` (${t('secret')})`:''}<small>${t('hint')}: ${L(e.h)}</small></span></div>`).join('')}</div>`,true);goBtn(c,t('home'),title)})}
+function secScr(){setScr(()=>{const n=SECRETS.filter(e=>save.items[e.k]).length;const c=card(`<h2>🔍 ${t('secT')}</h2><span class="hi">${n}/${SECRETS.length}</span><p>${t('secP')}</p><div class="endl">${SECRETS.map(e=>save.items[e.k]?`<div><i>${e.i}</i><span>${L(e.n)}<small>${L(e.d)}</small></span></div>`:`<div class="no"><i>❔</i><span>???</span></div>`).join('')}</div>`,true);goBtn(c,t('home'),title)})}
+
+/* ========================= Gebeurtenissen ========================= */
+const EVENTS=['wifi','vroeger','ballsop','snore','joop','sanne','doorbell'];
+function runEvent(){const pool=EVENTS.filter(e=>!PT.evUsed.includes(e));const e=pick(pool.length?pool:EVENTS);PT.evUsed.push(e);const n=NPC;
+ if(e==='wifi'){PT.wifi=1;PT.wifiT=35;banner('📶 WIFI DOWN!',L(['Kevin is losing money.','Kevin verliest geld.']),false,2.4);say('wifi',true);meter(0,3);for(const q of['kevin','sanne'])if(n[q].c.g.visible){word(L(['NOOOO!','NEEEE!']),n[q].pos.x,headY(n[q])+.5,n[q].pos.z,'#ff5c7a');n[q].c.face.set('surprised')}}
+ if(e==='vroeger'){say('vroeger',true);if(PT.henkSt==='seat'){PT.henkT=0}}
+ if(e==='ballsop'){say('balls',true);meter(-4,1);ballsPlate.visible=false;setTimeout(()=>ballsPlate.visible=true,20000)}
+ if(e==='snore'){sfx('snore');n.opa.sleep=true;word('ZZZZZ',n.opa.pos.x,headY(n.opa)+.6,n.opa.pos.z,'#7fd4ee');meter(1,0,true)}
+ if(e==='joop'){say('joop',true);word(L(['I am leaving now!','Ik ga nu echt!']),n.joop.pos.x,headY(n.joop)+.5,n.joop.pos.z,'#fff7d6','',2);setTimeout(()=>{if(S.state==='play')word(L(['…after one more coffee.','…na nog één kopje koffie.']),n.joop.pos.x,headY(n.joop)+.5,n.joop.pos.z,'#fff7d6','',2)},6000)}
+ if(e==='sanne'){banner(L(['📸 GROUP PHOTO!','📸 GROEPSFOTO!']),L(['Get close to Sanne!','Ga bij Sanne staan!']),false,2.2);PT.photoT=5}
+ if(e==='doorbell'){sfx('dingdong');banner(L(['Ding dong!','Ding dong!']),L(['…It was the wind. Or Joop pretending to leave.','…Het was de wind. Of Joop die deed alsof hij wegging.']),false,2.6)}}
+
+/* ========================= Hoofdlus per modus ========================= */
+PL.vel=new V3();
+function roamUpd(dt,T){const st=PT.step;PT.min+=dt/1.5;
+ // speler
+ if(!PL.hidden){let ix=axX(),iz=-axY();const l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l}const sp=4.4;PL.vel.set(ix*sp,0,iz*sp);const ox=PL.pos.x,oz=PL.pos.z;moveC(PL.pos,ix*sp*dt,iz*sp*dt,.32);
+  for(const n of NL)if(n.c.g.visible){const d=d2(PL.pos,n.pos);if(d<.62&&d>1e-4){const k=(.62-d)/d;PL.pos.x+=(PL.pos.x-n.pos.x)*k;PL.pos.z+=(PL.pos.z-n.pos.z)*k;push(PL.pos,.32)}}
+  PL.walk=Math.hypot(PL.pos.x-ox,PL.pos.z-oz)/dt>.4;if(l>.1)PL.yaw=angTo(PL.yaw,Math.atan2(ix,iz),14*dt)}
+ else{PT.hideT+=dt;PT.hideTot+=dt;PT.ong=Math.max(0,PT.ong-1.6*dt);PT.gez=Math.max(0,PT.gez-.5*dt);if(PT.hideTot>50&&!PT.t2){PT.t2=1;say('toilet2',true);sfx('bzzt')}if(PT.hideTot>78){finish('toilet');return}}
+ // items
+ for(let i=ITEMS.length-1;i>=0;i--){const it=ITEMS[i];it.m.position.y=.55+Math.sin(T*3+i)*.08;it.m.rotation.y+=dt*2;if(!PL.hidden&&d2(PL.pos,it)<.8){scene.remove(it.m);ITEMS.splice(i,1);PT.got++;addScore(100);sfx('coin');glow(it.x,.7,it.z,[0xffc928,0xffffff],12,{v:2,up:2,g:3,s:.07,l:.6});const hd=d2(PL.pos,NPC.henk.pos);if(hd<5){PT.dodges++;addScore(150);word(t('dodged')+' +150',PL.pos.x,headY(PL)+.8,PL.pos.z,'#7be36a')}}}
+ // keuken-grap
+ if(roomAt(PL.pos.x,PL.pos.z)==='K'&&!PL.hidden){PT.kT+=dt;if(PT.kT>12&&!PT.kSaid){PT.kSaid=1;say('kitchen',true)}}else PT.kT=0;
+ // stap-doelen
+ if(st==='dodge'){PT.stepT-=dt;const f=NPC.fleur;if((PT.fleurT-=dt)<=0&&PT.stepT>1){PT.fleurT=rnd(.8,1.2);if(d2(f.pos,PL.pos)<11&&roomAt(PL.pos.x,PL.pos.z)!=='T')throwCake(f)}if(!f.path.length&&Math.random()<dt*1.2)go(f,rnd(-10.5,-1.5),rnd(-5,5));if(PT.stepT<=0){addScore(PT.dodged*10);banner(L(['Out of cake!','Taart op!']),`${PT.dodged||0}× ${t('dodged')}`,true,2);PT.pending=()=>nextStep();PT.pendT=.8;PT.step='x'}}
+ if(st==='sneak'){PT.stepT-=dt;sneakUpd(dt,T);if(PT.got>=5||PT.stepT<=0){const w=PT.got>=5;if(w){addScore(400);meter(6,0)}banner(w?L(['ALL SAUSAGE ROLLS!','ALLE WORSTENBROODJES!']):L(['Time is up','De tijd is op']),`${PT.got}/5`,w,2.2);cone.visible=false;PT.step='x';PT.pending=()=>nextStep();PT.pendT=1.2;place(NPC.henk,...NPC.henk.home.slice(0,2),NPC.henk.home[2],true);NPC.henk.spd=2.3}}
+ if(st==='dog'){PT.stepT-=dt;dogChase(dt);if(PT.socks>=3||PT.stepT<=0){const w=PT.socks>=3;if(w){addScore(300);tag('dog');meter(5,0)}else meter(0,3);banner(w?L(['SOCKS BACK!','SOKKEN TERUG!']):L(['Bobbie keeps your socks.','Bobbie houdt je sokken.']),`🧦 ${PT.socks}/3`,w,2.4);DOG.sock.visible=false;PT.step='x';PT.pending=()=>nextStep();PT.pendT=1.2}}
+ if(st==='talk'&&!PT.need.length&&!PT.pending){PT.pending=()=>nextStep();PT.pendT=1.4}
+ if(st==='talk'||st==='bye')henkUpd(dt);
+ if(st==='talk'){if((PT.evT-=dt)<=0){PT.evT=rnd(24,34);runEvent()}if((PT.fleurT-=dt)<=0){PT.fleurT=rnd(22,36);const f=NPC.fleur;if(f.c.g.visible&&d2(f.pos,PL.pos)<9&&!PL.hidden)throwCake(f)}const f=NPC.fleur;if(!f.path.length&&Math.random()<dt*.5){const r=roomAt(f.pos.x,f.pos.z),R=ROOMS[r==='T'||r==='S'?'L':r];go(f,rnd(R[0]+1,R[2]-1),rnd(R[1]+1,R[3]-1))}}
+ if(PT.wifi&&(PT.wifiT-=dt)<=0)PT.wifi=0;
+ if(PT.photoT>0){PT.photoT-=dt;if(PT.photoT<=0){const near=d2(PL.pos,NPC.sanne.pos)<5;sfx('pop');$('#fade').style.background='#fff';$('#fade').classList.add('on');setTimeout(()=>{$('#fade').classList.remove('on');setTimeout(()=>$('#fade').style.background='',400)},120);if(near)meter(4,0);else{meter(0,2);word(L(['You missed the photo!','Je mist de foto!']),PL.pos.x,headY(PL)+.5,PL.pos.z,'#9b6bff')}}}
+ // geblaf
+ if((PT.barkT-=dt)<=0){PT.barkT=rnd(3.5,6);const near=NL.filter(n=>n.c.g.visible&&BARK[n.k]&&d2(n.pos,PL.pos)<8&&n!==(DL&&DL.n));if(near.length){const n=pick(near);word(L(pick(BARK[n.k])),n.pos.x,headY(n)+.5,n.pos.z,'#fff7d6','',1.6);if(Math.random()<.3)sfx('laugh')}}
+ // hond zwerft
+ if(st!=='dog'){if(!DOG.path.length&&Math.random()<dt*.4){const r=roomAt(PL.pos.x,PL.pos.z);if(r!=='A'){const tx=PL.pos.x+rnd(-3,3),tz=PL.pos.z+rnd(-3,3),rr=roomAt(tx,tz);if(rr!=='T'&&rr!=='S'&&rr!=='A')go(DOG,tx,tz)}}}}
+function henkUpd(dt){const h=NPC.henk;if(!h.c.g.visible)return;const st=PT.henkSt,dist=d2(h.pos,PL.pos),away=PL.hidden||roomAt(PL.pos.x,PL.pos.z)==='A';
+ if(st==='seat'){if((PT.henkT-=dt)<=0&&!away&&dist<15){PT.henkSt='follow';PT.reT=0;say('henk',true);h.c.face.set('happy');word('!',h.pos.x,headY(h)+.6,h.pos.z,'#ff5c7a')}}
+ else if(st==='follow'){h.spd=2.6;if((PT.reT-=dt)<=0){PT.reT=.5;go(h,PL.pos.x,PL.pos.z)}if(dist<1.3&&PT.mode==='roam'){PT.henkSt='ret';PT.henkT=rnd(28,40);h.path=[];if(h.used<TALK.henk.length)openTalk(h);else{PT.henkN++;meter(-1,6);openSeq(h,HENK_CAUGHT)}}else if(dist>13||away){PT.henkSt='ret';PT.dodges++;addScore(100);say('dodge',true);word(L(['Henk dodged! +100','Henk ontweken! +100']),PL.pos.x,headY(PL)+.7,PL.pos.z,'#7be36a');PT.henkT=rnd(20,30)}}
+ if(PT.henkSt==='ret'&&PT.mode==='roam'){h.spd=2.3;const H=h.home;if(H&&!h.path.length){if(d2(h.pos,{x:H[0],z:H[1]})>.3)go(h,H[0],H[1],H[3],H[2]);else{h.sit=H[3];h.yaw=H[2];PT.henkSt='seat'}}}}
+function sneakUpd(dt,T){const h=NPC.henk;PT.grace=Math.max(0,PT.grace-dt);
+ if(!h.path.length){PT.look+=dt;h.yaw+=Math.sin(T*1.6)*dt*1.8;if(PT.look>1.6){PT.look=0;const SP=[[-9,-3],[-3,4],[-9,4],[-3,-4],[2,-3],[7,-2],[2,3],[6,4.5],[-6,-10],[3,-10],[-9,-15],[0,-15]];let p=pick(SP);if(Math.random()<.4)p=[PL.pos.x+rnd(-3,3),PL.pos.z+rnd(-3,3)];const rr=roomAt(p[0],p[1]);if(rr!=='T'&&rr!=='A'&&rr!=='S')go(h,p[0],p[1])}}
+ cone.position.set(h.pos.x,.05,h.pos.z);cone.rotation.y=h.yaw;
+ if(PL.hidden||PT.grace>0||roomAt(PL.pos.x,PL.pos.z)==='A')return;const dx=PL.pos.x-h.pos.x,dz=PL.pos.z-h.pos.z,d=Math.hypot(dx,dz);
+ if(d<6.5){let a=Math.atan2(dx,dz)-h.yaw;a=Math.atan2(Math.sin(a),Math.cos(a));if((Math.abs(a)<.62||d<1.1)&&clearLOS(h.pos.x,h.pos.z,PL.pos.x,PL.pos.z)){sfx('seen');PT.henkN++;meter(-1,7);h.path=[];DL_after=()=>{h.yaw+=Math.PI;PT.grace=3.5};openSeq(h,HENK_CAUGHT)}}}
+function dogChase(dt){const D=DOG;D.dash=Math.max(0,D.dash-dt);const dx=D.pos.x-PL.pos.x,dz=D.pos.z-PL.pos.z,d=Math.hypot(dx,dz);
+ if(d<1.05&&D.dash<=0){PT.socks++;D.dash=1.6;sfx('bark');word(`🧦 ${PT.socks}/3`,D.pos.x,1.4,D.pos.z,'#ffc928');addScore(80)}
+ let bx=0,bz=0,bs=-1e9;for(let i=0;i<12;i++){const a=i/12*Math.PI*2,vx=Math.sin(a),vz=Math.cos(a),px=D.pos.x+vx*1.5,pz=D.pos.z+vz*1.5;let s=Math.hypot(px-PL.pos.x,pz-PL.pos.z)-(d<5?0:Math.hypot(px-PL.pos.x,pz-PL.pos.z)*.6);if(px<-11.2||px>8.4||pz<-17.4||pz>-6.6||(px>3.6&&px<8.4&&pz<-13.6))s-=50;s+=(vx*(D.vx||0)+vz*(D.vz||0))*.6+rnd(-.3,.3);if(s>bs){bs=s;bx=vx;bz=vz}}
+ D.vx=damp(D.vx||0,bx,6,dt);D.vz=damp(D.vz||0,bz,6,dt);const sp=d<6?(D.dash>0?6:3.9):1.2;moveC(D.pos,D.vx*sp*dt,D.vz*sp*dt,.4);D.pos.x=clamp(D.pos.x,-11.4,8.6);D.pos.z=clamp(D.pos.z,-17.6,-6.5);D.yaw=angTo(D.yaw,Math.atan2(D.vx,D.vz),10*dt);D.moving=true}
+
+/* ========================= Game ========================= */
+let murmurV=-1;const murmur=Snd.drone({type:'noise',f:'bandpass',lp:480});
+window.__sbm=()=>{if(S.state!=='play')return'party';if(PT.awkT>0||PT.mode==='sing')return'quiet';if(PT.mode==='ending')return'end';if(PT.step==='sneak')return'sneak';if(PT.step==='dog')return'dog';if(roomAt(PL.pos.x,PL.pos.z)==='A')return'attic';if(PLAN[PT.ri]&&PLAN[PT.ri].k==='garden')return'garden';return'party'};
+const camP=new V3(2,12,16),camL=new V3(0,0,0);
+function action(){if(PT.mode==='dlg'){advance();return}if(PT.mode==='sing'){singTap();return}if(PT.mode==='roam'){const a=nearAct();if(a){sfx('tick');a.f()}}}
+let nearTxt='',objTxt='';
+const Game={
+ menu(c){const n=ENDS.filter(e=>save.ends[e.k]).length,s=SECRETS.filter(e=>save.items[e.k]).length;c.insertAdjacentHTML('beforeend',`<span class="hi">🏆 ${t('endsBtn')}: ${n}/${ENDS.length}</span><span class="hi">🔍 ${s}/${SECRETS.length}</span>`);chips(c,null,[{i:'🏆',n:TX.endsBtn},{i:'🔍',n:TX.secBtn}],-1,i=>i?secScr():endsScr())},
+ title(){PT.mode='idle';PT.step='';DL=null;bub('c',null);bub('p',null);chE.classList.add('hide');nxE.classList.add('hide');$('#obj').classList.add('hide');$('#near').classList.add('hide');hideSing();hideGift();$('#hideO').classList.add('hide');cone.visible=false;plate.visible=false;
+  [...CAKES,...BALLS].forEach(c=>scene.remove(c.m));CAKES=[];BALLS=[];ITEMS.forEach(i=>scene.remove(i.m));ITEMS=[];DECALS.forEach(d=>scene.remove(d));DECALS=[];arrange('coffee');cake.visible=true;playerTo(-1.5,2.8,-Math.PI/2);frontDoor.on=true;doorG.rotation.y=0;gateS.on=true;gateG.rotation.y=0;CFG.joy=false;paintTouch()},
+ start(){Object.assign(PT,{ri:-1,si:0,step:'',mode:'wait',t:0,gez:50,ong:15,tags:{},henkN:0,dodges:0,sec:{},need:[],hideTot:0,awkT:0,evT:28,evUsed:[],wifi:0,wifiT:0,min:15*60,kT:0,kSaid:0,secretBye:false,henkSt:'seat',henkT:25,fleurT:20,barkT:3,ended:false,stepT:0,pending:null,pendT:0,photoT:0,splatT:0,t2:0,toiletSaid:0,atticSaid:0,hold:false});
+  NL.forEach(n=>{n.used=0;n.c.face.set('neutral')});DOG.used=0;album.visible=false;gnome.visible=true;frontDoor.on=true;doorG.rotation.y=0;gateS.on=true;gateG.rotation.y=0;cake.flames.forEach(f=>f.visible=true);ballsPlate.visible=true;$('#obj').classList.remove('hide');startRound(0)},
+ key(c){const m=c.match(/^Digit([1-4])$/);if(m&&DL&&DL.ph==='c'){choose(+m[1]-1);return}if(c==='KeyE'||c==='Space'||c==='Enter')action()},
+ act(id){if(id==='use')action()},
+ tap(){if(PT.mode==='sing')singTap();else if(PT.mode==='dlg'&&DL&&DL.ph!=='c')advance()},
+ press(){PT.hold=true},release(){PT.hold=false},
+ hover(x){if(PT.mode==='balls')PT.mx=x},
+ lang(){if(DL&&DL.ph==='c')showChoices();nearTxt='';objTxt=''},
+ update(dt,T){PT.t+=dt;if(PT.awkT>0)PT.awkT-=dt;if(PT.splatT>0&&(PT.splatT-=dt)<=0)$('#splat').classList.remove('on');
+  if(PT.pending&&PT.mode==='roam'&&!DL&&(PT.pendT-=dt)<=0){const f=PT.pending;PT.pending=null;f()}
+  const md=PT.mode;
+  if(md==='roam')roamUpd(dt,T);else if(md==='dlg')dlgUpd(dt);else if(md==='sing')singUpd(dt);else if(md==='gift')giftUpd(dt);else if(md==='balls')ballsUpd(dt);else if(md==='ending')endUpd(dt);
+  else if(md==='cut'){if(PT.step==='cut'){if(PT.t>1&&!PT.popped){PT.popped=1;sfx('pop');puff(CC.x,1,CC.z,[0xfff1d6,0xff9cc7],14,{v:2,up:2,g:4,s:.1,l:.7});cake.flames.forEach(f=>f.visible=false);const sl=cakeSlice.clone();sl.position.set(CC.x+.5,.56,CC.z+.3);scene.add(sl);DECALS.push(sl)}if(PT.t>1.4&&!PT.cs){PT.cs=1;say('cake',true);meter(3,0,true)}if(PT.t>4.6){PT.popped=0;PT.cs=0;nextStep()}}
+   else if(PT.step==='dennis'){if(PT.t>4.2&&!NPC.dennis.path.length){NPC.dennis.home=[NPC.dennis.pos.x,NPC.dennis.pos.z,NPC.dennis.yaw,false];gateS.on=true;gateG.rotation.y=0;nextStep()}}}
+  if(PT.mode!=='ending'&&PT.mode!=='idle'&&PT.ong>=100&&!DL)finish('crazy');
+  cakesUpd(dt);
+  for(const n of NL){if(!n.c.g.visible)continue;const mv=md==='roam'||md==='cut'||md==='dlg'&&n!==(DL&&DL.n)?stepNPC(n,dt):false;n.walk=mv}
+  if(PT.step!=='dog')DOG.moving=stepNPC(DOG,dt);
+  setHud('score',fmt(S.score));setHud('high',fmt(best()));setBar('gez',PT.gez/100,'#ff7eb6');setBar('ong',PT.ong/100,PT.ong>70?'#ff304f':'#9b6bff');
+  // doel
+  let o='';const st=PT.step;if(st==='shake')o=t('oShake',PT.shaken.size,CIRCLE.length);else if(st==='talk')o=t('oTalk',PT.need.map(nm).join(', ')||'✓');else if(st==='dodge')o=t('oDodge',Math.ceil(Math.max(0,PT.stepT)));else if(st==='sneak')o=t('oSneak',PT.got,5,Math.ceil(Math.max(0,PT.stepT)));else if(st==='dog')o=t('oDog',PT.socks,3,Math.ceil(Math.max(0,PT.stepT)));else if(st==='bye')o=PT.byeDone?t('oLeave'):t('oBye');else if(st==='sing')o='🎵 Lang zal ze leven';else if(st==='gift')o='🎁 '+L(['Presents from Grandma','Cadeautjes van oma']);else if(st==='balls')o=`🟤 ${PT.caught} · ${Math.ceil(Math.max(0,PT.stepT))}s`;
+  if(PL.hidden)o=t('hiding',Math.round(PT.hideTot)+'s');o=`<small>${clk()} · ${L(RN[roomAt(PL.pos.x,PL.pos.z)])}</small>${o}`;if(o!==objTxt){objTxt=o;$('#obj').innerHTML=o}
+  const a=md==='roam'?nearAct():null,nt=a?(mobile?'👋 ':'<kbd>E</kbd>')+a.t:'';if(nt!==nearTxt){nearTxt=nt;$('#near').innerHTML=nt;$('#near').classList.toggle('hide',!nt)}},
+ frame(dt,T){const md=PT.mode;
+  // camera
+  let tp,tl;const por=portrait();
+  if(md==='dlg'&&DL&&DL.n){const n=DL.n,mx=(PL.pos.x+n.pos.x)/2,mz=(PL.pos.z+n.pos.z)/2;const sx=clamp((n.pos.x-PL.pos.x)*.25,-1,1);tp=new V3(mx+sx,por?6.8:4.4,mz+(por?6.2:4.9));tl=new V3(mx,1.05,mz)}
+  else if(md==='sing'||(md==='cut'&&PT.step==='cut')){tp=md==='sing'?new V3(CC.x+3,6.2,CC.z+8.2):new V3(CC.x+1.6,2.4,CC.z+2.8);tl=new V3(CC.x,md==='sing'?.6:.7,CC.z)}
+  else if(md==='cut'&&PT.step==='dennis'){const d=NPC.dennis.pos;tp=new V3(d.x+2.5,3.2,d.z+5.5);tl=new V3(d.x,1,d.z)}
+  else if(md==='gift'){tp=new V3(4.85,2.05,7.3);tl=new V3(4.75,1.2,3.1)}
+  else if(md==='balls'){tp=new V3(4.6,5.6,.2);tl=new V3(4.6,.9,-4.6)}
+  else if(md==='ending'&&PT.end){tp=new V3(PL.pos.x+1.2,3.6,PL.pos.z+6.5);tl=new V3(PL.pos.x,1,PL.pos.z)}
+  else if(S.state==='title'){tp=new V3(CC.x+Math.sin(T*.12)*8,7,CC.z+Math.cos(T*.12)*8);tl=new V3(CC.x,.8,CC.z)}
+  else{tl=new V3(PL.pos.x,.7,PL.pos.z);tp=tl.clone().add(por?new V3(0,15.5,9.2):new V3(0,10.2,7.4))}
+  const k=1-Math.exp(-dt*(md==='roam'?6:3.5));camP.lerp(tp,k);camL.lerp(tl,k);cam.position.copy(camP);cam.lookAt(camL);cam.fov=por?60:45;cam.updateProjectionMatrix();
+  sun.position.set(camL.x+6,15,camL.z+8);sun.target.position.set(camL.x,0,camL.z);sun.target.updateMatrixWorld();
+  // muren wegsnijden
+  const fz=S.state==='title'?-99:md==='gift'?3:md==='balls'?-2:camL.z;for(const w of WALLS){if(w.mat==='F')continue;const low=w.hz&&w.z>fz+.3&&w.x1>camL.x-12&&w.x0<camL.x+12&&!(md==='dlg'&&w.z>camL.z+5&&false);const tg=low?.09:1;if(Math.abs(w.cur-tg)>.003){w.cur=damp(w.cur,tg,10,dt);w.m.scale.y=w.cur;w.m.position.y=w.h*w.cur/2}}{const tg=6>fz+.3?.09:1;doorG.scale.y=damp(doorG.scale.y,tg,10,dt)}
+  // personages
+  for(const n of NL){if(!n.c.g.visible)continue;const c=n.c;c.g.position.copy(n.pos);c.g.rotation.y=n.yaw;animChar(c,dt,T+n.t,n.walk,n.sit&&!n.walk,n.c===NPC.kevin.c||n.c===NPC.sanne.c);c.face.talk(BUB.c.n===n&&BUB.c.txt&&!typed('c'));if(n.sleep&&!(DL&&DL.n===n))c.face.set('sleep');c.face.upd(dt,T);c.head.rotation.z=n.sleep?.25:Math.sin(T*1.3+n.t)*.04;
+   const need=PT.need.includes(n.k)||(PT.step==='bye'&&n.k==='oma'&&!PT.byeDone)||(PT.step==='shake'&&!PT.shaken.has(n.k)&&CIRCLE.includes(n.k));n.mk.visible=S.state==='play'&&md==='roam'&&(need||canTalk(n)&&d2(n.pos,PL.pos)<5);if(n.mk.visible){n.mk.position.set(n.pos.x,headY(n)+.55+Math.sin(T*3+n.t)*.06,n.pos.z);n.mk.material.opacity=need?1:.45;n.mk.scale.setScalar(need?.55:.4)}}
+  DOG.m.position.copy(DOG.pos);DOG.m.rotation.y=DOG.yaw-Math.PI/2;DOG.m.position.y=DOG.moving?Math.abs(Math.sin(T*14))*.08:0;DOG.sock.visible=PT.step==='dog'&&md==='roam';if(DOG.sock.visible)DOG.sock.position.set(DOG.pos.x+Math.sin(DOG.yaw)*.6,.75,DOG.pos.z+Math.cos(DOG.yaw)*.6);
+  const pc=PL.c;pc.g.position.copy(PL.pos);pc.g.rotation.y=PL.yaw;animChar(pc,dt,T,PL.walk&&md==='roam',false,false);pc.face.talk(BUB.p.txt&&!typed('p'));if(md==='roam'&&!PT.splatT)pc.face.set(PT.ong>75?'confused':PT.gez>70?'happy':'neutral');pc.face.upd(dt,T);
+  cake.flames.forEach(f=>f.scale.setScalar(1+Math.sin(T*20+f.position.x*9)*.2));BALLOONS.forEach((b,i)=>b.rotation.z=Math.sin(T*.8+i)*.05);
+  // bellen
+  const cn=BUB.c.n;paintBub('c',bubE,cn?cn.pos.x:PL.pos.x,cn?(cn===DOG?1.4:headY(cn)+.3):3,cn?cn.pos.z:PL.pos.z,dt);paintBub('p',pbE,PL.pos.x,headY(PL)+.3,PL.pos.z,dt);
+  // geroezemoes
+  const mv=music&&S.state==='play'&&md!=='sing'&&!PL.hidden&&roomAt(PL.pos.x,PL.pos.z)!=='A'?(PLAN[PT.ri]&&PLAN[PT.ri].k==='garden'?.025:.04):0;if(mv!==murmurV){murmurV=mv;murmur.set(mv)}}};
+nxE.onclick=()=>{Snd.unlock();advance()};
+
+boot();
+</script>
+<!-- chicken-ui:start -->
+<style id="chicken-ui-game">
+/* The Chicken button row plus the yellow Mobile pill are taller than the old toolbar: move what sat under it down. */
+#combo,#map,#bPh,#mini,#chaos,#tasks,#evt{--st:calc(env(safe-area-inset-top,0px) + 74px)}
+#scr{--st:calc(env(safe-area-inset-top,0px) + 66px)}
+@media(max-width:700px) and (orientation:portrait){#hud,#say,.mob #say{--st:calc(env(safe-area-inset-top,0px) + 74px)}}
+</style>
+<script>window.CHICKEN_UI={lang:'#bLang',mobile:'#bMob',mobileOn:b=>b.classList.contains('on'),
+icons:[{el:'#bPause',icon:'pause'},{el:'#bMus',icon:'music'},{el:'#bSnd',icon:'sound'}],
+playing:()=>{const p=document.getElementById('bPause');return !!p&&!p.classList.contains('hide')}};</script>
+
+<style id="chicken-ui-style">
+/* Chicken-UI: same buttons, same places, same look as Chicken in Ohio. The game's own buttons stay (hidden) and do the work. */
+html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!important;font-weight:900}
+[data-cu-gone]{position:fixed!important;left:-9999px!important;top:-9999px!important;opacity:0!important;pointer-events:none!important}
+#cuTalen,#cuBtns,#cuMob{font:900 18px/1.3 "Arial Rounded MT Bold",Arial,Helvetica,sans-serif;color:#22202e;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#cuTalen button,#cuBtns button,#cuMob{font:inherit;color:inherit;border:0;margin:0;cursor:pointer;min-height:44px;pointer-events:auto}
+#cuTalen button:focus-visible,#cuBtns button:focus-visible,#cuMob:focus-visible{outline:4px solid #ffc928;outline-offset:3px}
+#cuTalen{position:fixed;z-index:10002;left:calc(12px + env(safe-area-inset-left,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;background:#fff;border:4px solid #22202e;border-radius:18px;box-shadow:0 4px 0 #22202e;overflow:hidden}
+#cuTalen button{width:50px;height:48px;padding:0;background:#fff}
+#cuTalen [aria-pressed=true]{background:#ffc928}
+#cuBtns{position:fixed;z-index:10002;right:calc(12px + env(safe-area-inset-right,0px));top:calc(16px + env(safe-area-inset-top,0px));display:flex;gap:14px}
+#cuBtns button{position:relative;width:56px;height:56px;padding:0;display:grid;place-items:center;background:#fff;border:4px solid #22202e;border-radius:18px;box-shadow:0 4px 0 #22202e;font-size:26px;line-height:1}
+#cuBtns svg{width:28px;height:28px;fill:none;stroke:#22202e;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#cuBtns em{position:absolute;top:-10px;right:-8px;background:#c81b5c;color:#fff;font-style:normal;font-size:13px;line-height:1;padding:4px 6px;border-radius:10px;white-space:nowrap}
+#cuBtns em:empty{display:none}
+#cuBtns .cu-on,#cuBtns .cu-off{display:none}
+#cuBtns [aria-pressed=true] .cu-on,#cuBtns [aria-pressed=false] .cu-off{display:inline}
+#cuMob{position:fixed;z-index:10001;top:calc(82px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));min-height:42px;padding:6px 12px;border:3px solid #22202e;border-radius:14px;background:#ffc928;color:#22202e;box-shadow:0 4px 0 #22202e;font:900 15px/1 Arial,sans-serif}
+#cuTalen[hidden],#cuBtns [hidden],#cuMob[hidden]{display:none!important}
+@media (max-width:420px){#cuBtns{gap:8px}#cuBtns button{width:50px;height:50px}}
+</style>
+<script id="chicken-ui-script">
+(() => {
+  const C = window.CHICKEN_UI || {};
+  const $ = s => typeof s === 'string' ? document.querySelector(s) : s;
+  const NS = 'http://www.w3.org/2000/svg';
+  // Line icons in the same hand as Chicken in Ohio's own buttons.
+  const ICON = {
+    sound: '<path d="M3 9v6h4l5 4V5L7 9z"/><path class="cu-on" d="M16 9q2 3 0 6M19 6q4 6 0 12"/><path class="cu-off" d="M16 9.5l5 5M21 9.5l-5 5"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="cu-off" d="M3 3l18 18"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    gear: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+    camera: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/>',
+    stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>'
+  };
+  const LABEL = { sound: ['Sound', 'Geluid'], music: ['Music', 'Muziek'], pause: ['Pause', 'Pauze'], gear: ['Menu', 'Menu'], target: ['Practice mode', 'Oefenmodus'] };
+  const visible = el => !!el && el.isConnected && el.getClientRects().length > 0;
+  const isNl = () => (document.documentElement.lang || '').toLowerCase().startsWith('nl');
+  // Default on/off guess from the game's own button: class, emoji or ON/OFF text.
+  const guessOn = el => {
+    if (el.classList.contains('off') || el.classList.contains('muted')) return false;
+    if (el.getAttribute('aria-pressed') === 'false') return false;
+    const t = el.textContent || '';
+    if (/🔇|🔈|♩/.test(t) || /\b(OFF|UIT)\b/i.test(t)) return false;
+    return true;
+  };
+  const press = el => { if (el) el.click(); };
+  let syncSoon = () => {};
+
+  const hideOrig = el => { if (!el) return; el.setAttribute("data-cu-gone", ""); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; };
+  (C.hide || []).forEach(s => document.querySelectorAll(s).forEach(hideOrig));
+
+  // Language: EN | NL, top left, like Chicken in Ohio.
+  let talen = null;
+  const langOrig = $(C.lang);
+  if (langOrig) {
+    hideOrig(langOrig);
+    talen = document.createElement('div');
+    talen.id = 'cuTalen';
+    talen.setAttribute('role', 'group');
+    talen.setAttribute('aria-label', 'Taal / Language');
+    talen.innerHTML = '<button type="button" lang="en" aria-label="English (EN)">EN</button><button type="button" lang="nl" aria-label="Nederlands (NL)">NL</button>';
+    const [en, nl] = talen.children;
+    en.onclick = () => { if (isNl()) press(langOrig); syncSoon(); };
+    nl.onclick = () => { if (!isNl()) press(langOrig); syncSoon(); };
+    document.body.appendChild(talen);
+  }
+
+  // Icon buttons: white squares, top right, like Chicken in Ohio.
+  const rail = document.createElement('div');
+  rail.id = 'cuBtns';
+  const icons = (C.icons || []).map(cfg => {
+    const orig = $(cfg.el);
+    if (!orig) return null;
+    hideOrig(orig);
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (ICON[cfg.icon]) {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = ICON[cfg.icon];
+      b.appendChild(svg);
+    } else {
+      const s = document.createElement('span');
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = cfg.icon || orig.textContent.trim();
+      b.appendChild(s);
+    }
+    const em = document.createElement('em');
+    b.appendChild(em);
+    b.onclick = () => { press(orig); b.blur(); syncSoon(); };
+    rail.appendChild(b);
+    return { cfg, orig, b, em };
+  }).filter(Boolean);
+  if (icons.length) document.body.appendChild(rail);
+
+  // Mobile controls: the yellow pill under the icons, like Chicken in Ohio.
+  let mob = null;
+  const mobOrig = $(C.mobile);
+  if (mobOrig) {
+    hideOrig(mobOrig);
+    mob = document.createElement('button');
+    mob.type = 'button';
+    mob.id = 'cuMob';
+    mob.onclick = () => { press(mobOrig); mob.blur(); syncSoon(); };
+    document.body.appendChild(mob);
+  }
+
+  const set = (el, attr, val) => { if (el.getAttribute(attr) !== val) el.setAttribute(attr, val); };
+  const sync = () => {
+    const nl = isNl();
+    const playing = C.playing ? !!C.playing() : false;
+    if (talen) {
+      talen.hidden = playing || !(C.langAlways || visible(langOrig));
+      set(talen.children[0], 'aria-pressed', String(!nl));
+      set(talen.children[1], 'aria-pressed', String(nl));
+    }
+    let any = false;
+    for (const it of icons) {
+      const show = visible(it.orig);
+      it.b.hidden = !show;
+      any = any || show;
+      const std = LABEL[it.cfg.icon];
+      const label = (nl ? it.cfg.nl : it.cfg.en) || (std && std[nl ? 1 : 0]) || it.orig.getAttribute('title') || it.orig.getAttribute('aria-label') || it.orig.textContent.trim();
+      set(it.b, 'aria-label', label);
+      set(it.b, 'title', label);
+      if (it.cfg.toggle !== false && it.cfg.icon !== 'pause') {
+        const on = it.cfg.on ? !!it.cfg.on(it.orig) : guessOn(it.orig);
+        set(it.b, 'aria-pressed', String(on));
+        const badge = it.cfg.badge ? it.cfg.badge(on, nl) : '';
+        if (it.em.textContent !== badge) it.em.textContent = badge;
+      }
+    }
+    rail.hidden = !any;
+    if (mob) {
+      const txt = nl ? '🎮 Mobiel' : '🎮 Mobile';
+      if (mob.textContent !== txt) mob.textContent = txt;
+      const on = C.mobileOn ? !!C.mobileOn(mobOrig) : guessOn(mobOrig);
+      set(mob, 'aria-pressed', String(on));
+      set(mob, 'aria-label', nl ? 'Mobiele besturing' : 'Mobile controls');
+      // Chicken in Ohio shows the pill on its menu and during play; it moves down when the icons are gone.
+      mob.style.top = any ? '' : 'calc(16px + env(safe-area-inset-top,0px))';
+    }
+  };
+  syncSoon = () => setTimeout(sync, 0);
+  sync();
+  setInterval(sync, 250);
+})();
+</script>
+<!-- chicken-ui:end -->
+</body>
+</html>
