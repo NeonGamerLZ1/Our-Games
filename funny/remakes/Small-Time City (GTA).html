@@ -247,6 +247,11 @@
 </script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+// Een model dat niet bewogen, gedraaid of geschaald is, hoeft zijn stand niet elk beeld opnieuw uit te rekenen.
+function stillSpeedup(T){const P=T.Object3D.prototype;if(P.__still)return;P.__still=1;const up=P.updateMatrix,add=P.add;
+ P.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,k=this.__mk;if(k&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[3]===q._x&&k[4]===q._y&&k[5]===q._z&&k[6]===q._w&&k[7]===s.x&&k[8]===s.y&&k[9]===s.z&&k[10]===this.matrix)return;up.call(this);const c=this.__mk||(this.__mk=[]);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;c[10]=this.matrix};
+ P.add=function(...o){for(const c of o)if(c&&c.isObject3D){c.__mk=null;c.matrixWorldNeedsUpdate=true}return add.apply(this,o)}}
+stillSpeedup(THREE);
 window.__stcLoaded = true;
 document.getElementById('err').style.display = 'none';
 
@@ -674,10 +679,31 @@ class Batch {
     return this;
   }
   geometry() {
+    // Corners that are exactly the same (place, direction and colour) are stored once and shared: same picture, much less work for the graphics card.
+    const p = new Float32Array(this.p), n = new Float32Array(this.n), c = new Float32Array(this.c), N = p.length / 3;
+    const P = new Int32Array(p.buffer), Q = new Int32Array(n.buffer), C = new Int32Array(c.buffer);
+    let size = 1; while (size < N * 2) size <<= 1;
+    const mask = size - 1, table = new Int32Array(size).fill(-1), idx = new Uint32Array(N), first = new Int32Array(N);
+    let u = 0;
+    for (let i = 0, o = 0; i < N; i++, o += 3) {
+      const p0 = P[o], p1 = P[o + 1], p2 = P[o + 2], n0 = Q[o], n1 = Q[o + 1], n2 = Q[o + 2], c0 = C[o], c1 = C[o + 1], c2 = C[o + 2];
+      let h = Math.imul(p0, 73856093) ^ Math.imul(p1, 19349663) ^ Math.imul(p2, 83492791) ^ Math.imul(n0 ^ c0, 2654435761) ^ Math.imul(n1 ^ c1, 40503) ^ Math.imul(n2 ^ c2, 97);
+      h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+      let s = (h ^ (h >>> 15)) & mask;
+      for (;;) {
+        const j = table[s];
+        if (j < 0) { table[s] = u; first[u] = o; idx[i] = u++; break; }
+        const q = first[j];
+        if (P[q] === p0 && P[q + 1] === p1 && P[q + 2] === p2 && Q[q] === n0 && Q[q + 1] === n1 && Q[q + 2] === n2 && C[q] === c0 && C[q + 1] === c1 && C[q + 2] === c2) { idx[i] = j; break; }
+        s = (s + 1) & mask;
+      }
+    }
+    const pick = a => { const r = new Float32Array(u * 3); for (let j = 0, k = 0; j < u; j++, k += 3) { const f = first[j]; r[k] = a[f]; r[k + 1] = a[f + 1]; r[k + 2] = a[f + 2]; } return r; };
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
+    g.setAttribute('position', new THREE.BufferAttribute(pick(p), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(pick(n), 3));
+    g.setAttribute('color', new THREE.BufferAttribute(pick(c), 3));
+    g.setIndex(new THREE.BufferAttribute(u < 65536 ? new Uint16Array(idx) : idx, 1));
     g.computeBoundingSphere();
     return g;
   }
