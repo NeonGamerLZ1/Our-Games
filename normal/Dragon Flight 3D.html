@@ -168,6 +168,11 @@ const sfx=(n,a)=>Snd.play(n,a);
 let THREE;
 for(const u of['https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js','https://unpkg.com/three@0.160.0/build/three.module.js']){try{THREE=await import(u);break}catch(e){}}
 if(!THREE){$('#scr').innerHTML=`<div class="box card"><h2>${t('err')}</h2><p>${t('errT')}</p></div>`;throw new Error('three.js niet geladen')}
+// Een model dat niet bewogen, gedraaid of geschaald is, hoeft zijn stand niet elk beeld opnieuw uit te rekenen.
+function stillSpeedup(T){const P=T.Object3D.prototype;if(P.__still)return;P.__still=1;const up=P.updateMatrix,add=P.add;
+ P.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,k=this.__mk;if(k&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[3]===q._x&&k[4]===q._y&&k[5]===q._z&&k[6]===q._w&&k[7]===s.x&&k[8]===s.y&&k[9]===s.z&&k[10]===this.matrix)return;up.call(this);const c=this.__mk||(this.__mk=[]);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;c[10]=this.matrix};
+ P.add=function(...o){for(const c of o)if(c&&c.isObject3D){c.__mk=null;c.matrixWorldNeedsUpdate=true}return add.apply(this,o)}}
+stillSpeedup(THREE);
 const canvas=$('#c');let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){$('#scr').innerHTML=`<div class="box card"><h2>😵</h2><p>${t('glT')}</p></div>`;throw e}
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;

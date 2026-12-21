@@ -241,6 +241,11 @@ function music() {
 
 // ================== THREE: RENDERER AND CURVED WORLD ==================
 if (!window.THREE) { $("loadErr").style.display = "grid"; $("loadErr").textContent = save.lang === "nl" ? "De 3D-motor kon niet laden. Controleer je internet en herlaad de pagina." : "The 3D engine could not load. Check your connection and reload."; }
+// Een model dat niet bewogen, gedraaid of geschaald is, hoeft zijn stand niet elk beeld opnieuw uit te rekenen.
+function stillSpeedup(T){const P=T.Object3D.prototype;if(P.__still)return;P.__still=1;const up=P.updateMatrix,add=P.add;
+ P.updateMatrix=function(){const p=this.position,q=this.quaternion,s=this.scale,k=this.__mk;if(k&&k[0]===p.x&&k[1]===p.y&&k[2]===p.z&&k[3]===q._x&&k[4]===q._y&&k[5]===q._z&&k[6]===q._w&&k[7]===s.x&&k[8]===s.y&&k[9]===s.z&&k[10]===this.matrix)return;up.call(this);const c=this.__mk||(this.__mk=[]);c[0]=p.x;c[1]=p.y;c[2]=p.z;c[3]=q._x;c[4]=q._y;c[5]=q._z;c[6]=q._w;c[7]=s.x;c[8]=s.y;c[9]=s.z;c[10]=this.matrix};
+ P.add=function(...o){for(const c of o)if(c&&c.isObject3D){c.__mk=null;c.matrixWorldNeedsUpdate=true}return add.apply(this,o)}}
+stillSpeedup(THREE);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(66, 1, 0.1, 600);
 const renderer = new THREE.WebGLRenderer({ canvas: $("game"), antialias: true });
 // ---- Glow, colour and vignette pass. Turns itself off on devices that cannot keep up. ----
