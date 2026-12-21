@@ -337,6 +337,13 @@
       opacity: 0.85;
     }
 
+    .card .story {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      line-height: 1.35;
+      opacity: 0.75;
+    }
+
     .empty, .message {
       grid-column: 1 / -1;
       background: rgba(255,255,255,0.9);
@@ -486,7 +493,8 @@
       '🍪 cookie cookies koekje koekjes biscuit',
       '🐱 cat cats kat katten poes kitten kitty',
       '📅 monday maandag tuesday dinsdag calendar kalender agenda',
-      '💼 office kantoor work werk job baan boss baas',
+      '💼 office kantoor work werk job baan',
+      '⏰ late laat sorry excuse excuses smoes smoesje',
       '🕊️ pigeon pigeons duif duiven dove',
       '🍮 pudding pudding flan',
       '🏰 castle kasteel fort fortress burcht',
@@ -500,6 +508,15 @@
       '🟥 square vierkant block blok blocky',
       '🏙️ city stad town dorp street straat',
       '🌐 ohio',
+
+      // --- Games die nog komen ---
+      '💡 invention inventions inventor uitvinding uitvinder uitvinden',
+      '🎱 marble knikker knikkers knikkerdoolhof',
+      '🌀 maze doolhof labyrinth',
+      '🎳 bowling',
+      '⛳ minigolf golf putt',
+      '🧱 blokkentoren blokken blok block',
+      '🎰 pinball flipper flipperkast',
 
       // --- Dieren ---
       '🐶 dog dogs hond honden puppy doggo',
@@ -892,6 +909,195 @@
       return best ? best.icon : '';
     }
 
+    // ---------- Verhaaltjes onder de games ----------
+    // Sleutel = de naam van het bestand zonder .html (zoals in games.json).
+    const STORIES = {
+      // Remakes
+      'Boba Jump (Doodle Jump)': {
+        en: 'A bubble tea pearl wants to go up. Very far up. Jump from platform to platform and do not look down.',
+        nl: 'Een bubbelthee-parel wil omhoog. Heel ver omhoog. Spring van plankje naar plankje en kijk niet naar beneden.'
+      },
+      'Cheese Drop (Helix Jump)': {
+        en: 'Spin the tower and let the ball drop through the gaps, all the way down. Avoid the bad pieces. Cheese is involved.',
+        nl: 'Draai de toren en laat de bal door de gaten naar beneden vallen. Ontwijk de foute stukken. Er is kaas bij betrokken.'
+      },
+      'Chicken Surfers (Subway Surfers)': {
+        en: 'A chicken runs along the tracks. Dodge trains, jump over fences, grab coins. The chicken did not choose this life.',
+        nl: 'Een kip rent over het spoor. Ontwijk treinen, spring over hekjes, pak munten. De kip heeft hier niet voor gekozen.'
+      },
+      'Chicken in Ohio (Crossy Road)': {
+        en: 'Why did the chicken cross the road? Nobody knows. Cross roads, rivers and train tracks in Ohio and stay alive.',
+        nl: 'Waarom stak de kip de weg over? Niemand weet het. Steek wegen, rivieren en spoorbanen over in Ohio en blijf heel.'
+      },
+      'Feed the Principal (Cut the Rope)': {
+        en: 'The principal is hungry. Cut the ropes at the right moment so the snack lands in his mouth. Detention otherwise.',
+        nl: 'De directeur heeft honger. Knip de touwtjes op het goede moment door, zodat de snack in zijn mond valt. Anders nablijven.'
+      },
+      'Flappy Toilet (Flappy Bird)': {
+        en: 'A toilet with a rocket engine. Tap to fly between the pipes. Yes, pipes. It is a toilet.',
+        nl: 'Een wc met een raketmotor. Tik om tussen de buizen door te vliegen. Ja, buizen. Het is een wc.'
+      },
+      'Gnome Run (Temple Run)': {
+        en: 'You stole something from the gnomes. Now the whole village is chasing you. Run, jump, slide and turn in time.',
+        nl: 'Je hebt iets van de kabouters gepikt. Nu zit het hele dorp achter je aan. Ren, spring, glij en sla op tijd af.'
+      },
+      'Granny X3M (Moto X3M)': {
+        en: 'Grandma on a motorbike. Ramps, loops and flips. Her knee is fine, she says.',
+        nl: 'Oma op een crossmotor. Schansen, loopings en salto\'s. Haar knie is prima, zegt ze.'
+      },
+      'Merge Ohio (2048)': {
+        en: 'Slide the tiles and merge the same ones into something bigger and weirder. How far into Ohio can you get?',
+        nl: 'Schuif de tegels en voeg dezelfde samen tot iets groters en vreemders. Hoe ver kom jij in Ohio?'
+      },
+      'Sausage Snake (Snake)': {
+        en: 'You are a sausage. You eat and get longer. Do not bite your own tail, that is just sad.',
+        nl: 'Jij bent een worst. Je eet en wordt langer. Bijt niet in je eigen staart, dat is gewoon zielig.'
+      },
+      'Small-Time City (GTA)': {
+        en: 'An almost-criminal open world. No violence, just very bad choices and three odd jobs at once.',
+        nl: 'Een bijna criminele open wereld. Geen geweld, alleen heel slechte keuzes en drie klusjes tegelijk.'
+      },
+      'Snack Ninja (Fruit Ninja)': {
+        en: 'Snacks fly through the air. Slice them with one swipe. Do not slice the bombs. Or your phone.',
+        nl: 'Snacks vliegen door de lucht. Snijd ze met één veeg doormidden. Niet de bommen. En niet je telefoon.'
+      },
+      'Sus Switch (Color Switch)': {
+        en: 'Tap to bounce up through spinning shapes, but only through your own colour. Something here is sus.',
+        nl: 'Tik om omhoog te stuiteren door draaiende vormen, maar alleen door je eigen kleur. Er is hier iets sus.'
+      },
+      'Toastie Tower (Stack)': {
+        en: 'Stack toasties as high as you can. Whatever sticks out falls off. The tower gets thinner. You get hungrier.',
+        nl: 'Stapel tosti\'s zo hoog als je kunt. Wat uitsteekt, valt eraf. De toren wordt dunner. Jij krijgt meer honger.'
+      },
+
+      // Grappige games
+      'Cookie Capitalist Cat 3D': {
+        en: 'A cat discovers money. Click cookies, buy upgrades and build a cookie empire. The cat sleeps on your savings.',
+        nl: 'Een kat ontdekt geld. Klik koekjes, koop upgrades en bouw een koekjesimperium. De kat slaapt op je spaargeld.'
+      },
+      'Dodge the Monday': {
+        en: 'Walk to work. Monday is trying to stop you, and Monday has had a lot of practice.',
+        nl: 'Loop naar je werk. De maandag probeert je tegen te houden, en de maandag heeft veel geoefend.'
+      },
+      'Office Chaos': {
+        en: 'You are the only employee left. The office is breaking. Both facts are related.',
+        nl: 'Jij bent de enige medewerker die er nog is. Het kantoor gaat stuk. Dat heeft met elkaar te maken.'
+      },
+      'Pigeon Boss': {
+        en: 'A small pigeon. A very big city. Steal fries, dodge skaters and become the boss of the square.',
+        nl: 'Een kleine duif. Een heel grote stad. Pik patat, ontwijk skaters en word de baas van het plein.'
+      },
+      'Sorry I\'m Late': {
+        en: 'You are late. Again. Everywhere. Pick an excuse, from believable to completely absurd, and watch their faces.',
+        nl: 'Je bent te laat. Weer. Overal. Kies een smoes, van geloofwaardig tot compleet absurd, en kijk naar hun gezichten.'
+      },
+      'Survive the Birthday': {
+        en: 'Grandma turns 80. The whole family is here. Uncle Henk has a story. Survive the party without losing your mind.',
+        nl: 'Oma wordt 80. De hele familie is er. Oom Henk heeft een verhaal. Overleef het feest zonder gek te worden.'
+      },
+      'The Endless Sandwich': {
+        en: 'Spread a sandwich. When it is fully spread, it grows. Then it grows again. Nobody can stop it. Least of all you.',
+        nl: 'Smeer een boterham. Als hij helemaal gesmeerd is, groeit hij. En dan weer. Niemand kan hem stoppen. Jij al helemaal niet.'
+      },
+      'What Would My Dog Say': {
+        en: 'Every situation, four thoughts. Only one is truly dog. (Hint: it is usually about food. Or the mailman.)',
+        nl: 'Elke situatie, vier gedachten. Maar één is echt hond. (Tip: het gaat meestal over eten. Of de postbode.)'
+      },
+      'Wobble the Pudding': {
+        en: 'Make the pudding wobble as hard as you can. The audience paid for this. Nobody knows how much.',
+        nl: 'Laat de pudding zo hard mogelijk trillen. Het publiek heeft hiervoor betaald. Niemand weet hoeveel.'
+      },
+
+      // Normale games
+      'Castle King 3D': {
+        en: 'You are the king. Build towers, give orders and defend your castle. Pretend this was the plan.',
+        nl: 'Jij bent de koning. Bouw torens, geef bevelen en verdedig je kasteel. Doe alsof dit het plan was.'
+      },
+      'Dragon Flight 3D': {
+        en: 'You are a dragon. Old, vain and still very good at setting things on fire. Fly over the land and show it.',
+        nl: 'Jij bent een draak. Oud, ijdel en nog steeds erg goed in dingen in brand steken. Vlieg over het land en laat het zien.'
+      },
+      'Forest Adventure 3D': {
+        en: 'You are a small fox with a big nose and no plans for today. There is a tower in the forest. Nobody has the key.',
+        nl: 'Jij bent een klein vosje met een grote neus en geen plannen vandaag. Er staat een toren in het bos. Niemand heeft de sleutel.'
+      },
+      'Neon Racer 3D': {
+        en: 'Race through a neon city at night against the clock, five rivals and people who are just driving home.',
+        nl: 'Race door een neonstad in de nacht, tegen de klok, vijf rivalen en mensen die gewoon naar huis rijden.'
+      },
+      'Snowball Run': {
+        en: 'Roll down ten mountains as a snowball. Collect stars, grow bigger and flatten everything in your way.',
+        nl: 'Rol als sneeuwbal tien bergen af. Verzamel sterren, word steeds groter en plet alles wat in de weg staat.'
+      },
+      'Space Station Alpha 3D': {
+        en: 'Defend the space station, shoot rocks for crystals and build something nice with them.',
+        nl: 'Verdedig het ruimtestation, schiet kristallen uit stenen en bouw er iets moois mee.'
+      },
+      'Square Sprint': {
+        en: 'A little square that jumps, flies and flips to the beat. Collect coins and find all 3 stars in every level.',
+        nl: 'Een vierkantje dat springt, vliegt en draait op de beat. Verzamel munten en vind alle 3 de sterren in elk level.'
+      }
+    };
+
+    // Verhaaltjes voor games die nog gemaakt worden. De precieze bestandsnaam weten we nog niet,
+    // dus die worden gevonden via woorden die in de naam staan (Engels of Nederlands).
+    const FUTURE_STORIES = [
+      {
+        words: ['invention', 'inventor', 'invent', 'uitvinding', 'uitvinder', 'uitvinden'],
+        en: 'A party game for 2 to 8 players. Get two random words, invent the most useless gadget ever, watch the machine build it in 3D and vote for the winner.',
+        nl: 'Een partygame voor 2 tot 8 spelers. Je krijgt twee willekeurige woorden, verzint de nutteloosste uitvinding ooit, een machine bouwt hem in 3D en daarna wordt er gestemd.'
+      },
+      {
+        words: ['marble', 'marbles', 'knikker', 'knikkers', 'knikkerdoolhof', 'maze', 'doolhof', 'labyrinth'],
+        en: 'Tilt the board and roll the marble to the finish without falling into a hole. Over 40 levels, from a wooden workshop to an ice palace and a space station.',
+        nl: 'Kantel het bord en rol de knikker naar de finish zonder in een gat te vallen. Meer dan 40 levels, van een houten werkplaats tot een ijspaleis en een ruimtestation.'
+      },
+      {
+        words: ['bowling', 'bowl', 'kegel', 'kegels', 'pins'],
+        en: 'Bowl in a cosy bowling alley. Pick your spot, aim, power and spin, knock down the pins and go for strikes. Alone, with friends or against the computer.',
+        nl: 'Bowl in een gezellige bowlingzaal. Kies je plek, richting, kracht en effect, gooi de kegels om en ga voor strikes. Alleen, met vrienden of tegen de computer.'
+      },
+      {
+        words: ['minigolf', 'golf', 'putt', 'putting'],
+        en: 'Colourful minigolf with 36 holes in a garden, on a pirate beach, in a haunted house and in space. Windmills, loops and trampolines included.',
+        nl: 'Kleurrijk minigolf met 36 holes in een tuin, op een piratenstrand, in een spookhuis en in de ruimte. Met molens, loopings en trampolines.'
+      },
+      {
+        words: ['blokkentoren', 'blocks', 'block', 'blok', 'blokken', 'stacker', 'stacking'],
+        en: 'A block slides over the tower. Tap at the right moment. Whatever sticks out falls off, so the blocks get smaller. How high can you build?',
+        nl: 'Een blok schuift over de toren. Tik op het goede moment. Wat uitsteekt valt eraf, dus de blokken worden steeds kleiner. Hoe hoog kun jij bouwen?'
+      },
+      {
+        words: ['pinball', 'flipper', 'flipperkast', 'flippers'],
+        en: 'A 3D pinball machine. Keep the steel ball in play with the flippers, hit bumpers and ramps, finish missions and score as many points as you can.',
+        nl: 'Een flipperkast in 3D. Houd de stalen bal in het spel met de flippers, raak bumpers en hellingen, voltooi missies en scoor zo veel mogelijk punten.'
+      },
+      {
+        words: ['koekjesgekte', 'koekjes', 'koekje', 'cookie', 'cookies'],
+        en: 'A giant 3D cookie that you click to bake cookies. Buy ever more absurd buildings, from grandma\'s kitchen to a cookie universe. The cookie talks back.',
+        nl: 'Een enorm 3D-koekje dat je aanklikt om koekjes te bakken. Koop steeds absurdere gebouwen, van oma\'s keuken tot een koekjesuniversum. Het koekje praat terug.'
+      }
+    ];
+
+    function normalizeName(name) {
+      return name.toLowerCase().replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
+    }
+
+    const STORIES_NORMALIZED = new Map(
+      Object.entries(STORIES).map(([name, story]) => [normalizeName(name), story])
+    );
+
+    // Eerst de precieze naam, dan de woordjes van de toekomstige games. Niks? Dan geen verhaaltje.
+    function storyFor(name) {
+      const norm = normalizeName(name);
+      if (STORIES_NORMALIZED.has(norm)) return STORIES_NORMALIZED.get(norm);
+      const words = norm.split(' ');
+      for (const future of FUTURE_STORIES) {
+        if (future.words.some(w => words.includes(w))) return future;
+      }
+      return null;
+    }
+
     // ---------- Laatst gespeeld ----------
     function getRecent() {
       try { return JSON.parse(localStorage.getItem('recentGames')) || []; }
@@ -950,6 +1156,13 @@
         tag.textContent = TEXT[lang].remakeOf(original);
         info.appendChild(tag);
       }
+      const story = storyFor(game.name);
+      if (story) {
+        const storyEl = document.createElement('p');
+        storyEl.className = 'story';
+        storyEl.textContent = story[lang];
+        info.appendChild(storyEl);
+      }
 
       a.append(art, info);
 
@@ -964,7 +1177,10 @@
     }
 
     function matches(game, q) {
-      return !q || game.name.toLowerCase().includes(q);
+      if (!q) return true;
+      const story = storyFor(game.name);
+      const text = game.name + ' ' + (story ? story.en + ' ' + story.nl : '');
+      return text.toLowerCase().includes(q);
     }
 
     function renderGames(category, games, q) {
