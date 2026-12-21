@@ -5030,7 +5030,7 @@
         // Ohio-schuiven: bord is een lijst met vakjes. Elk blok weet zijn waarde (w) en waar hij nu getekend wordt (x, z).
         const VAK = 2.1;
         let N = 4, bord2 = [], oudB = [], zetten = 0, reeksN = 0, juich = 0, hoogst = 1, ruilT = 0;
-        const los = (i, w, pop = 0) => ({ w, x: plekX(i % N), z: plekX(i / N | 0), pop, h: 0 }), plekX = i => (i - (N - 1) / 2) * VAK,
+        const los = (i, w, groei = 1) => ({ w, x: plekX(i % N), z: plekX(i / N | 0), pop: 0, groei, h: 0 }), plekX = i => (i - (N - 1) / 2) * VAK,
             leegV = () => bord2.map((q, i) => q ? -1 : i).filter(i => i >= 0), wild = () => MODE[mo] === 'Wilde 67' || chaos();
 
         // Zet een model in het midden en maak het zo groot dat het op een blok past.
@@ -5072,7 +5072,7 @@
           const l = leegV();
           if (!l.length) return;
           const i = pick(l);
-          bord2[i] = los(i, wild() && Math.random() < .045 ? 'w' : Math.random() < .88 ? 1 : 2, .01)
+          bord2[i] = los(i, wild() && Math.random() < .045 ? 'w' : Math.random() < .88 ? 1 : 2, 0)
         };
 
         // Schuif een bord een kant op. Geeft het nieuwe bord, of null als er niks beweegt.
@@ -5193,7 +5193,10 @@
               const k = Math.min(1, d * 18);
               q.x += (plekX(i % N) - q.x) * k;
               q.z += (plekX(i / N | 0) - q.z) * k;
-              if (q.pop > 0) q.pop = q.pop < .02 ? q.pop + d * .1 : q.pop - d
+
+              // Een nieuw blok groeit één keer op, een samengevoegd blok springt één keer op. Daarna staat alles stil.
+              if (q.groei < 1) q.groei = Math.min(1, q.groei + d * 6);
+              if (q.pop > 0) q.pop = Math.max(0, q.pop - d)
             })
           },
           val(d) {
@@ -5266,7 +5269,7 @@
               m.receiveShadow = true;
               if (!q) return;
               if (q.w === 'x') return popV.pak('kluis', q.x, -.1, q.z, 1.35);
-              const s = q.pop > 0 ? q.pop < .02 ? q.pop * 50 : 1 + Math.sin(q.pop / .25 * PI) * .22 : 1, w = q.w === 'w' ? 6 : q.w, g = blokV.pak(vorm('b', q.w === 'w' ? ['#ff6fae', '#7fd4ee', '#ffc928'][Math.floor(clock * 4) % 3] : KLB[(w - 1) % 13]), q.x, .1, q.z);
+              const s = (q.groei < 1 ? 1 - (1 - q.groei) ** 3 : 1) * (q.pop > 0 ? 1 + Math.sin(q.pop / .25 * PI) * .22 : 1), w = q.w === 'w' ? 6 : q.w, g = blokV.pak(vorm('b', q.w === 'w' ? ['#ff6fae', '#7fd4ee', '#ffc928'][Math.floor(clock * 4) % 3] : KLB[(w - 1) % 13]), q.x, .1, q.z);
               g.scale.set(1.84 * s, .5, 1.84 * s);
               const k = q.w === 'w' ? 'tel' : BLOK[Math.min(12, w - 1)][0], p = popV.pak(ev === 'sus' ? PAS.sus || passend('sus') : passend(k), q.x, .35, q.z - .2, s * big);
               p.rotation.set(0, (k === 'kab' || k === 'tas' || k === 'kluis' ? 0 : -1.25) + Math.sin(clock * 1.6 + i) * .18, 0);
