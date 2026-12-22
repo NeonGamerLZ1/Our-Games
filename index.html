@@ -134,6 +134,7 @@
     #acc .main { color: var(--white); background: var(--magenta); }
     #acc .link { display: block; margin: 14px auto 0; padding: 4px; border: none; box-shadow: none; background: none; text-decoration: underline; font-size: 0.92rem; }
     #acc .close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; }
+    #acc .nm { margin-bottom: 18px; }
     #acc .msg { margin: 12px 0 0; font-weight: 900; }
     #acc .msg:empty { display: none; }
     #acc .msg.bad { color: #b3123d; }
@@ -1371,6 +1372,7 @@
         intro: 'With an account your scores, levels and coins are saved online. Log in on another phone or computer and just keep playing.',
         keep: 'Progress that is already on this device is added to your account.',
         again: 'Please log in again to keep saving online.',
+        name: 'Your name', saveName: 'Save name', named: 'Your name is saved.',
         email: 'Email', password: 'Password (at least 6 characters)', pass: 'Password',
         toSignup: 'No account yet? Create one', toLogin: 'Already have an account? Log in',
         forgot: 'Forgot your password?', mailed: 'If this address has an account, you will get an email to choose a new password. Check your spam folder too.',
@@ -1394,6 +1396,7 @@
         intro: 'Met een account worden je scores, levels en munten online bewaard. Log in op een andere telefoon of computer en speel gewoon verder.',
         keep: 'Voortgang die al op dit apparaat staat, komt bij je account.',
         again: 'Log opnieuw in om online te blijven opslaan.',
+        name: 'Jouw naam', saveName: 'Naam opslaan', named: 'Je naam is opgeslagen.',
         email: 'E-mail', password: 'Wachtwoord (minstens 6 tekens)', pass: 'Wachtwoord',
         toSignup: 'Nog geen account? Maak er een', toLogin: 'Heb je al een account? Log in',
         forgot: 'Wachtwoord vergeten?', mailed: 'Als dit adres een account heeft, krijg je een mail om een nieuw wachtwoord te kiezen. Kijk ook bij je spam.',
@@ -1423,7 +1426,8 @@
       const u = ACC.user;
       accBtn.hidden = false;
       accBtn.classList.toggle('on', !!u && !u.expired);
-      accBtn.textContent = '👤 ' + (u && !u.expired ? u.email.split('@')[0] : accT('login'));
+      const icon = !u || u.expired ? '👤' : { busy: '☁️', offline: '📴', error: '⚠️' }[ACC.status] || '✅';
+      accBtn.textContent = icon + ' ' + (u && !u.expired ? u.name || u.email.split('@')[0] : accT('login'));
       const s = accBox.querySelector('.state');
       if (s) s.textContent = accT({ busy: 'saving', offline: 'offline', error: 'error' }[ACC.status] || 'ok');
     }
@@ -1447,7 +1451,7 @@
       const title = accT({ user: 'account', remove: 'remove' }[view] || view);
       accBox.innerHTML = `<button type="button" class="close" aria-label="${accT('close')}">✕</button><h2 id="acc-title">${title}</h2>` + (form
         ? `<p>${u ? accT('again') : accT('intro') + ' ' + accT('keep')}</p>
-           <form><label>${accT('email')}<input name="email" type="email" autocomplete="username" required></label>
+           <form>${view === 'signup' ? `<label>${accT('name')}<input name="nick" maxlength="16" autocomplete="nickname" required></label>` : ''}<label>${accT('email')}<input name="email" type="email" autocomplete="username" required></label>
            <label>${accT(view === 'signup' ? 'password' : 'pass')}<input name="password" type="password" minlength="6" autocomplete="${view === 'signup' ? 'new-password' : 'current-password'}" required></label>
            <button class="big main">${accT(view)}</button></form>
            <p class="msg" role="status"></p>
@@ -1455,6 +1459,7 @@
            <button type="button" class="link swap">${accT(view === 'login' ? 'toSignup' : 'toLogin')}</button>`
         : view === 'user'
         ? `<p>${accT('as')} <b class="who"></b></p><p class="state" role="status"></p>
+           <form class="nm"><label>${accT('name')}<input name="nick" maxlength="16" autocomplete="nickname" required></label><button class="big">${accT('saveName')}</button></form>
            <button type="button" class="big main save">${accT('save')}</button>
            <button type="button" class="big out">${accT('logout')}</button>
            <p class="msg" role="status"></p>
@@ -1466,7 +1471,7 @@
            <p class="msg" role="status"></p>
            <button type="button" class="link back">${accT('back')}</button>`);
       const on = (sel, fn) => { const b = accBox.querySelector(sel); if (b) b.onclick = fn; };
-      const f = accBox.querySelector('form'), who = accBox.querySelector('.who');
+      const f = accBox.querySelector('form:not(.nm)'), nm = accBox.querySelector('.nm'), who = accBox.querySelector('.who');
       if (who) who.textContent = u ? u.email : '';
       if (form) { f.email.value = accMail || (u ? u.email : ''); f.email.oninput = () => { accMail = f.email.value.trim(); }; }
       if (f) f.onsubmit = e => {
@@ -1474,11 +1479,15 @@
         const mail = form ? f.email.value.trim() : '', pass = f.password.value;
         if (form && u && mail.toLowerCase() !== u.email.toLowerCase() && !confirm(accT('other').replace('{0}', u.email))) return;
         accDo(async () => {
-          if (form) { await ACC[view](mail, pass); accMail = ''; showAcc('user'); }
+          if (form) { await ACC[view](mail, pass, f.nick && f.nick.value); accMail = ''; showAcc('user'); }
           else { await ACC.remove(pass); accBox.close(); }
           render();
         });
       };
+      if (nm) {
+        nm.nick.value = u ? u.name : '';
+        nm.onsubmit = e => { e.preventDefault(); accDo(async () => { await ACC.rename(nm.nick.value); nm.nick.value = ACC.user.name; accMsg(accT('named')); }); };
+      }
       on('.close', () => accBox.close());
       on('.swap', () => showAcc(view === 'login' ? 'signup' : 'login'));
       on('.forgot', () => {

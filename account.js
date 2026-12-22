@@ -10,7 +10,7 @@
   const CONFIG = Object.assign({ apiKey: 'AIzaSyAfZbRA8A0-r1Mn8ljQVdj4uONd25W-EwQ', projectId: 'our-games-2c06d' }, window.OG_CONFIG);
 
   // Which saves belong to our games. Everything else on this domain is left alone.
-  const MINE = /^(kip|vb-|kc-|[a-z]{2}-|stc_|cookieCat3D|sneeuwbal|squareSprint|voerdirecteur$|tostitoren$|susschakel$|snackninja$|omax3m$|mergeohio$|kabrun$|kaasval$|frikandelslang$|flappywc$|bobajump$|playedGames$|recentGames$)/;
+  const MINE = /^(kip|vb-|kc-|[a-z]{2}-|stc_|cookieCat3D|sneeuwbal|squareSprint|voerdirecteur$|tostitoren$|susschakel$|snackninja$|omax3m$|mergeohio$|kabrun$|kaasval$|frikandelslang$|flappywc$|bobajump$|playedGames$|recentGames$|ogName$)/;
   // Choices that belong to a device, not to a person (and lap ghosts, which are big).
   const DEVICE = /(-mobile|MobileControls|-lang|-quality|-tilt|_quality|_lang|_mobile)$|-ghost-|^kiptaal$|^sneeuwbalTaal$/;
   const wanted = k => MINE.test(k) && !DEVICE.test(k);
@@ -331,12 +331,14 @@
   }
 
   // ---------- Accounts ----------
+  const NAME = 'ogName';
+  const cleanName = s => [...String(s || '').replace(/\s+/g, ' ').trim()].slice(0, 16).join('');
   function wipe() {
     for (const k of Object.keys(LS)) if (wanted(k)) put(k, null);
     setMeta(null);
     last = null;
   }
-  async function enter(what, email, password) {
+  async function enter(what, email, password, name) {
     const j = await auth(what, { email, password, returnSecureToken: true });
     const old = meta();
     const same = old && old.uid === j.localId;
@@ -345,6 +347,7 @@
     const m = { uid: j.localId, email: j.email || email, rt: j.refreshToken, tok: j.idToken, exp: Date.now() + j.expiresIn * 1000, seen: {}, dirty: {} };
     if (same) { m.seen = old.seen; m.dirty = old.dirty; }
     else for (const k of Object.keys(LS)) if (wanted(k)) m.dirty[k] = 0;
+    if (cleanName(name)) { put(NAME, cleanName(name)); m.dirty[NAME] = Date.now(); }
     setMeta(m);
     tell();
     await quiet();
@@ -352,11 +355,12 @@
 
   window.OGAccount = {
     enabled,
-    get user() { const m = meta(); return m && m.uid ? { email: m.email, expired: !!m.expired } : null; },
+    get user() { const m = meta(); return m && m.uid ? { email: m.email, name: get(NAME) || '', expired: !!m.expired } : null; },
     get status() { return status; },
     sync: quiet,
     login: (email, password) => enter('signInWithPassword', email, password),
-    signup: (email, password) => enter('signUp', email, password),
+    signup: (email, password, name) => enter('signUp', email, password, name),
+    async rename(name) { LS.setItem(NAME, cleanName(name)); tell(); await quiet(); },
     reset: email => auth('sendOobCode', { requestType: 'PASSWORD_RESET', email }),
     // First save everything online, only then clear this device.
     async logout(force) {
@@ -376,6 +380,7 @@
       if (busy) await busy.catch(() => {});
       await call(docUrl(m.uid), { method: 'DELETE', headers: { Authorization: 'Bearer ' + j.idToken } });
       await auth('delete', { idToken: j.idToken });
+      put(NAME, null);
       setMeta(null);   // the progress stays on this device
       last = null;
       tell('idle');
