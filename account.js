@@ -7,7 +7,7 @@
 
   // ---------- The two codes from the Firebase console (Project settings) ----------
   // These are not secret. The Firestore rules decide who may read what.
-  const CONFIG = Object.assign({ apiKey: '', projectId: '' }, window.OG_CONFIG);
+  const CONFIG = Object.assign({ apiKey: 'AIzaSyAfZbRA8A0-r1Mn8ljQVdj4uONd25W-EwQ', projectId: 'our-games-2c06d' }, window.OG_CONFIG);
 
   // Which saves belong to our games. Everything else on this domain is left alone.
   const MINE = /^(kip|vb-|kc-|[a-z]{2}-|stc_|cookieCat3D|sneeuwbal|squareSprint|voerdirecteur$|tostitoren$|susschakel$|snackninja$|omax3m$|mergeohio$|kabrun$|kaasval$|frikandelslang$|flappywc$|bobajump$|playedGames$|recentGames$)/;
