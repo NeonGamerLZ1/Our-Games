@@ -991,6 +991,46 @@
       return best ? best.icon : '';
     }
 
+    // ---------- Nederlandse namen ----------
+    // Sleutel = de naam zonder het stuk tussen haakjes. Precies zoals de naam in de game zelf.
+    // Staat een game er niet in, dan blijft de Engelse naam staan.
+    const NAMES_NL = {
+      // Remakes
+      'Boba Jump': 'Boba-sprong',
+      'Cheese Drop': 'Kaasval',
+      'Chicken Surfers': 'Kip Surfers',
+      'Chicken in Ohio': 'Kip in Ohio',
+      'Feed the Principal': 'Voer de directeur',
+      'Flappy Toilet': 'Flappy Wc',
+      'Gnome Run': 'Kabouter Run',
+      'Granny X3M': 'Oma X3M',
+      'Merge Ohio': 'Ohio-schuiven',
+      'Sausage Snake': 'Frikandelslang',
+      'Small-Time City': 'Kleine Boefjes Stad',
+      'Snack Ninja': 'Snack-ninja',
+      'Sus Switch': 'Sus-schakelaar',
+      'Toastie Tower': 'Tosti-toren',
+      // Grappig
+      'Cookie Capitalist Cat 3D': 'Koekjes-Kapitalist voor Katten',
+      'Dodge the Monday': 'Ontwijk de Maandag',
+      'Office Chaos': 'Kantoorchaos',
+      'Pigeon Boss': 'Vogelbaas',
+      'Sorry I\'m Late': 'Sorry, Ik Ben Te Laat',
+      'Survive the Birthday': 'Overleef de Verjaardag',
+      'The Endless Sandwich': 'De Eindeloze Boterham',
+      'What Would My Dog Say': 'Wat Zou Mijn Hond Zeggen?',
+      'Wobble the Pudding': 'Tril de Pudding',
+      // Normaal
+      'Castle King 3D': 'Kasteelkoning 3D',
+      'Dragon Flight 3D': 'Drakenvlucht 3D',
+      'Forest Adventure 3D': 'Bosavontuur 3D',
+      'Neon Racer 3D': 'Neon Racer 3D',
+      'Snowball Run': 'Sneeuwbal Run',
+      'Space Station Alpha 3D': 'Ruimtestation Alfa 3D',
+      'Square Sprint': 'Square Sprint'
+    };
+    const shownName = title => lang === 'nl' && NAMES_NL[title] || title;
+
     // ---------- Verhaaltjes onder de games ----------
     // Sleutel = de naam van het bestand zonder .html (zoals in games.json).
     const STORIES = {
@@ -1213,7 +1253,7 @@
       const a = document.createElement('a');
       a.className = 'card';
       a.href = encodeURI(game.file);
-      a.title = TEXT[lang].play + ': ' + game.name;
+      a.title = TEXT[lang].play + ': ' + shownName(title);
       a.addEventListener('click', () => addRecent(game.file));
 
       const art = document.createElement('div');
@@ -1230,7 +1270,7 @@
       info.className = 'info';
       const nameEl = document.createElement('div');
       nameEl.className = 'name';
-      nameEl.textContent = title;
+      nameEl.textContent = shownName(title);
       info.appendChild(nameEl);
       if (original) {
         const tag = document.createElement('div');
@@ -1261,7 +1301,7 @@
     function matches(game, q) {
       if (!q) return true;
       const story = storyFor(game.name);
-      const text = game.name + ' ' + (story ? story.en + ' ' + story.nl : '');
+      const text = game.name + ' ' + (NAMES_NL[splitName(game.name).title] || '') + ' ' + (story ? story.en + ' ' + story.nl : '');
       return text.toLowerCase().includes(q);
     }
 
