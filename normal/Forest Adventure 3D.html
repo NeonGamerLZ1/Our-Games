@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>:root{color-scheme:only light}</style><script>(()=>{let w=innerWidth,h=innerHeight,tm=[];const chk=()=>{if(innerWidth!==w||innerHeight!==h){w=innerWidth;h=innerHeight;dispatchEvent(new Event("resize"))}},kick=()=>{tm.forEach(clearTimeout);tm=[60,160,350,700,1200,2000].map(d=>setTimeout(chk,d))};addEventListener("resize",()=>{w=innerWidth;h=innerHeight;kick()});addEventListener("orientationchange",kick);addEventListener("pageshow",kick);document.addEventListener("visibilitychange",kick);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",kick);if(window.visualViewport)visualViewport.addEventListener("resize",kick)})()</script>
+<meta charset="utf-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>:root{color-scheme:only light}</style><script>(()=>{try{const P=Storage.prototype,g=P.getItem,s=P.setItem,LK=k=>/^[A-Za-z0-9_]+-lang$/.test(k)||k==="kiptaal"||k==="sneeuwbalTaal",MK=k=>/^[A-Za-z0-9_]+-mobile$/.test(k)||/MobileControls$/.test(k);P.getItem=function(k){if(this===localStorage){if(LK(k)){const v=g.call(this,"lang");if(v==="nl"||v==="en")return v}else if(MK(k)){const v=g.call(this,"ogMobile");if(v==="1"||v==="0")return v}}return g.call(this,k)};P.setItem=function(k,v){s.call(this,k,v);if(this===localStorage){if(LK(k))s.call(this,"lang",String(v)==="nl"?"nl":"en");else if(MK(k))s.call(this,"ogMobile",String(v)==="1"||String(v)==="true"?"1":"0")}}}catch(e){}})()</script><script>(()=>{let w=innerWidth,h=innerHeight,tm=[];const chk=()=>{if(innerWidth!==w||innerHeight!==h){w=innerWidth;h=innerHeight;dispatchEvent(new Event("resize"))}},kick=()=>{tm.forEach(clearTimeout);tm=[60,160,350,700,1200,2000].map(d=>setTimeout(chk,d))};addEventListener("resize",()=>{w=innerWidth;h=innerHeight;kick()});addEventListener("orientationchange",kick);addEventListener("pageshow",kick);document.addEventListener("visibilitychange",kick);if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener("change",kick);if(window.visualViewport)visualViewport.addEventListener("resize",kick)})()</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Forest Adventure 3D</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦊</text></svg>">
@@ -587,6 +587,10 @@ html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!importa
   };
   const press = el => { if (el) el.click(); };
   let syncSoon = () => {};
+  // Shared with the home page and every other game: language and mobile controls.
+  const OG = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const OGget = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  let ogStop = () => {};
 
   const hideOrig = el => { if (!el) return; el.setAttribute("data-cu-gone", ""); el.setAttribute('aria-hidden', 'true'); el.tabIndex = -1; };
   (C.hide || []).forEach(s => document.querySelectorAll(s).forEach(hideOrig));
@@ -602,8 +606,8 @@ html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!importa
     talen.setAttribute('aria-label', 'Taal / Language');
     talen.innerHTML = '<button type="button" lang="en" aria-label="English (EN)">EN</button><button type="button" lang="nl" aria-label="Nederlands (NL)">NL</button>';
     const [en, nl] = talen.children;
-    en.onclick = () => { if (isNl()) press(langOrig); syncSoon(); };
-    nl.onclick = () => { if (!isNl()) press(langOrig); syncSoon(); };
+    en.onclick = () => { if (isNl()) press(langOrig); ogStop(); OG("lang", "en"); syncSoon(); };
+    nl.onclick = () => { if (!isNl()) press(langOrig); ogStop(); OG("lang", "nl"); syncSoon(); };
     document.body.appendChild(talen);
   }
 
@@ -644,7 +648,7 @@ html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!importa
     mob = document.createElement('button');
     mob.type = 'button';
     mob.id = 'cuMob';
-    mob.onclick = () => { press(mobOrig); mob.blur(); syncSoon(); };
+    mob.onclick = () => { ogStop(); press(mobOrig); mob.blur(); syncSoon(); setTimeout(() => OG("ogMobile", mobState() ? "1" : "0"), 300); };
     document.body.appendChild(mob);
   }
 
@@ -684,6 +688,9 @@ html,body{font-family:"Arial Rounded MT Bold",Arial,Helvetica,sans-serif!importa
       mob.style.top = any ? '' : 'calc(16px + env(safe-area-inset-top,0px))';
     }
   };
+  const mobState = () => C.mobileOn ? !!C.mobileOn(mobOrig) : guessOn(mobOrig);
+  // On load, bring the game in line with the shared choice (at most two tries each, in case the game was not ready yet).
+  { let n = 0, wait = 2, pl = 0, pm = 0; const ap = setInterval(() => { if (++n > 30) { clearInterval(ap); return; } if (wait > 0) { wait--; return; } const l = OGget("lang"), m = OGget("ogMobile"); let did = false; if (langOrig && pl < 2 && (l === "nl" || l === "en") && isNl() !== (l === "nl")) { press(langOrig); pl++; did = true; } if (mobOrig && pm < 2 && (m === "1" || m === "0") && mobState() !== (m === "1")) { press(mobOrig); pm++; did = true; } if (did) { wait = 5; setTimeout(sync, 0); } }, 250); ogStop = () => clearInterval(ap); }
   syncSoon = () => setTimeout(sync, 0);
   sync();
   setInterval(sync, 250);
