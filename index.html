@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>:root{color-scheme:only light}</style>
+  <meta charset="UTF-8"><meta name="color-scheme" content="only light"><meta name="darkreader-lock"><style>:root{color-scheme:only light}</style><script src="account.js" data-home></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Our Games</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
@@ -85,6 +85,58 @@
 
     .mob-switch.on { background: var(--yellow); }
     .mob-switch:active { transform: translateY(4px); box-shadow: none; }
+
+    .acc-switch { max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .acc-switch[hidden] { display: none; }
+
+    /* ---------- Account ---------- */
+    #acc {
+      width: min(400px, calc(100vw - 28px));
+      max-height: calc(100dvh - 28px);
+      margin: auto;
+      padding: 22px;
+      overflow: auto;
+      color: var(--ink);
+      background: var(--white);
+      border: 4px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 0 8px 0 var(--ink);
+      font-family: var(--font);
+    }
+    #acc::backdrop { background: rgba(34, 32, 46, 0.6); }
+    #acc h2 { margin: 0 40px 10px 0; font-size: 1.5rem; color: var(--ink); text-shadow: none; }
+    #acc p { margin: 0 0 14px; line-height: 1.45; }
+    #acc label { display: block; margin-bottom: 12px; font-weight: 900; }
+    #acc input {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 5px;
+      padding: 11px 13px;
+      color: var(--ink);
+      background: var(--white);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      font: 700 16px var(--font);
+    }
+    #acc button {
+      color: var(--ink);
+      background: var(--white);
+      border: 4px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 4px 0 var(--ink);
+      cursor: pointer;
+      font: 900 1rem var(--font);
+    }
+    #acc button:active { transform: translateY(4px); box-shadow: none; }
+    #acc button:disabled { opacity: 0.55; cursor: default; }
+    #acc .big { display: block; width: 100%; margin-top: 10px; padding: 11px; }
+    #acc .main { color: var(--white); background: var(--magenta); }
+    #acc .link { display: block; margin: 14px auto 0; padding: 4px; border: none; box-shadow: none; background: none; text-decoration: underline; font-size: 0.92rem; }
+    #acc .close { position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; }
+    #acc .msg { margin: 12px 0 0; font-weight: 900; }
+    #acc .msg:empty { display: none; }
+    #acc .msg.bad { color: #b3123d; }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -385,6 +437,9 @@
     @media (max-width: 600px) {
       header { padding: 14px 16px; gap: 8px; }
       .logo { font-size: 1.25rem; }
+      header { flex-wrap: wrap; justify-content: center; }
+      .top-switches { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .acc-switch { max-width: 130px; }
       .mob-switch { padding: 8px 10px; font-size: 0.85rem; }
       .lang-switch button { padding: 6px 10px; }
       .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
@@ -401,6 +456,7 @@
   <header>
     <div class="logo">🎮 Our Games</div>
     <div class="top-switches">
+    <button id="btn-acc" class="mob-switch acc-switch" type="button" hidden>👤</button>
     <button id="btn-mob" class="mob-switch" type="button" onclick="toggleMob()" aria-pressed="false">🎮 <span>Mobile</span></button>
     <div class="lang-switch">
       <button id="btn-en" class="active" onclick="setLang('en')">EN</button>
@@ -408,6 +464,8 @@
     </div>
     </div>
   </header>
+  <dialog id="acc" aria-labelledby="acc-title"></dialog>
+
 
   <div class="hero">
     <h1 data-en="Welcome to our games!" data-nl="Welkom bij onze games!">Welcome to our games!</h1>
@@ -1272,6 +1330,8 @@
       document.getElementById('btn-en').classList.toggle('active', lang === 'en');
       document.getElementById('btn-nl').classList.toggle('active', lang === 'nl');
       paintMob();
+      paintAcc();
+      if (accBox.open && !accBusy) showAcc(accView);
       localStorage.setItem('lang', lang);
       render();
       if (loadFailed) {
@@ -1302,6 +1362,151 @@
       const l = localStorage.getItem('lang') || 'en';
       if (l !== lang) setLang(l); else paintMob();
     });
+
+    // ---------- Account (het opslaan zelf staat in account.js) ----------
+    const ACC = window.OGAccount;
+    const ACC_TEXT = {
+      en: {
+        login: 'Log in', signup: 'Create account', account: 'Your account', close: 'Close',
+        intro: 'With an account your scores, levels and coins are saved online. Log in on another phone or computer and just keep playing.',
+        keep: 'Progress that is already on this device is added to your account.',
+        again: 'Please log in again to keep saving online.',
+        email: 'Email', password: 'Password (at least 6 characters)', pass: 'Password',
+        toSignup: 'No account yet? Create one', toLogin: 'Already have an account? Log in',
+        forgot: 'Forgot your password?', mailed: 'If this address has an account, you will get an email to choose a new password. Check your spam folder too.',
+        needMail: 'Fill in your email address first.',
+        busy: 'One moment…', as: 'Logged in as',
+        ok: '✅ Everything is saved online.', saving: '☁️ Saving…', offline: '📴 No internet. Your progress stays on this device and is saved online later.', error: '⚠️ Saving online did not work. Your progress is still on this device.',
+        save: 'Save now', logout: 'Log out', logoutInfo: 'Logging out clears the progress from this device. It stays safe in your account.',
+        force: 'Not everything could be saved online. Log out anyway? What is not saved yet will be lost.',
+        other: 'This device still has the progress of {0}. Continue with another account? What was not saved online yet will be lost.',
+        remove: 'Delete account', removeInfo: 'This deletes your account and everything saved online, forever. The progress on this device stays.', removeGo: 'Delete forever', back: 'Back',
+        EMAIL_EXISTS: 'This email address already has an account. Log in instead.',
+        LOGIN: 'The email address or password is not right.',
+        INVALID_EMAIL: 'That is not a valid email address.',
+        WEAK_PASSWORD: 'Choose a password of at least 6 characters.',
+        TOO_MANY_ATTEMPTS_TRY_LATER: 'Too many tries. Wait a few minutes and try again.',
+        NETWORK: 'No internet connection. Try again later.',
+        OTHER: 'Something went wrong. Try again later.'
+      },
+      nl: {
+        login: 'Inloggen', signup: 'Account maken', account: 'Jouw account', close: 'Sluiten',
+        intro: 'Met een account worden je scores, levels en munten online bewaard. Log in op een andere telefoon of computer en speel gewoon verder.',
+        keep: 'Voortgang die al op dit apparaat staat, komt bij je account.',
+        again: 'Log opnieuw in om online te blijven opslaan.',
+        email: 'E-mail', password: 'Wachtwoord (minstens 6 tekens)', pass: 'Wachtwoord',
+        toSignup: 'Nog geen account? Maak er een', toLogin: 'Heb je al een account? Log in',
+        forgot: 'Wachtwoord vergeten?', mailed: 'Als dit adres een account heeft, krijg je een mail om een nieuw wachtwoord te kiezen. Kijk ook bij je spam.',
+        needMail: 'Vul eerst je e-mailadres in.',
+        busy: 'Even wachten…', as: 'Ingelogd als',
+        ok: '✅ Alles is online opgeslagen.', saving: '☁️ Opslaan…', offline: '📴 Geen internet. Je voortgang blijft op dit apparaat en wordt later online opgeslagen.', error: '⚠️ Online opslaan lukte niet. Je voortgang staat nog wel op dit apparaat.',
+        save: 'Nu opslaan', logout: 'Uitloggen', logoutInfo: 'Als je uitlogt, verdwijnt de voortgang van dit apparaat. In je account blijft alles bewaard.',
+        force: 'Niet alles kon online worden opgeslagen. Toch uitloggen? Wat nog niet is opgeslagen, ben je dan kwijt.',
+        other: 'Op dit apparaat staat nog de voortgang van {0}. Doorgaan met een ander account? Wat nog niet online stond, ben je dan kwijt.',
+        remove: 'Account verwijderen', removeInfo: 'Dit verwijdert je account en alles wat online is opgeslagen, voor altijd. De voortgang op dit apparaat blijft staan.', removeGo: 'Voor altijd verwijderen', back: 'Terug',
+        EMAIL_EXISTS: 'Dit e-mailadres heeft al een account. Log in.',
+        LOGIN: 'Het e-mailadres of wachtwoord klopt niet.',
+        INVALID_EMAIL: 'Dat is geen geldig e-mailadres.',
+        WEAK_PASSWORD: 'Kies een wachtwoord van minstens 6 tekens.',
+        TOO_MANY_ATTEMPTS_TRY_LATER: 'Te vaak geprobeerd. Wacht een paar minuten en probeer het opnieuw.',
+        NETWORK: 'Geen internetverbinding. Probeer het later opnieuw.',
+        OTHER: 'Er ging iets mis. Probeer het later opnieuw.'
+      }
+    };
+    const accBox = document.getElementById('acc'), accBtn = document.getElementById('btn-acc');
+    let accView = 'login', accMail = '', accBusy = false;
+    const accT = k => ACC_TEXT[lang][k];
+    const accError = e => accT(/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(e.code) ? 'LOGIN' : e.code in ACC_TEXT.en && /^[A-Z_]+$/.test(e.code) ? e.code : 'OTHER');
+
+    function paintAcc() {
+      if (!ACC || !ACC.enabled) return;
+      const u = ACC.user;
+      accBtn.hidden = false;
+      accBtn.classList.toggle('on', !!u && !u.expired);
+      accBtn.textContent = '👤 ' + (u && !u.expired ? u.email.split('@')[0] : accT('login'));
+      const s = accBox.querySelector('.state');
+      if (s) s.textContent = accT({ busy: 'saving', offline: 'offline', error: 'error' }[ACC.status] || 'ok');
+    }
+    function accMsg(text, bad) {
+      const m = accBox.querySelector('.msg');
+      if (m) { m.textContent = text; m.classList.toggle('bad', !!bad); }
+    }
+    // Eén ding tegelijk: knoppen uit, wachten, en een fout netjes laten zien.
+    async function accDo(fn) {
+      if (accBusy) return;
+      accBusy = true;
+      accBox.querySelectorAll('button:not(.close)').forEach(b => b.disabled = true);
+      accMsg(accT('busy'));
+      try { await fn(); } catch (e) { accMsg(accError(e), true); }
+      accBusy = false;
+      accBox.querySelectorAll('button').forEach(b => b.disabled = false);
+    }
+    function showAcc(view) {
+      accView = view;
+      const u = ACC.user, form = view === 'login' || view === 'signup';
+      const title = accT({ user: 'account', remove: 'remove' }[view] || view);
+      accBox.innerHTML = `<button type="button" class="close" aria-label="${accT('close')}">✕</button><h2 id="acc-title">${title}</h2>` + (form
+        ? `<p>${u ? accT('again') : accT('intro') + ' ' + accT('keep')}</p>
+           <form><label>${accT('email')}<input name="email" type="email" autocomplete="username" required></label>
+           <label>${accT(view === 'signup' ? 'password' : 'pass')}<input name="password" type="password" minlength="6" autocomplete="${view === 'signup' ? 'new-password' : 'current-password'}" required></label>
+           <button class="big main">${accT(view)}</button></form>
+           <p class="msg" role="status"></p>
+           ${view === 'login' ? `<button type="button" class="link forgot">${accT('forgot')}</button>` : ''}
+           <button type="button" class="link swap">${accT(view === 'login' ? 'toSignup' : 'toLogin')}</button>`
+        : view === 'user'
+        ? `<p>${accT('as')} <b class="who"></b></p><p class="state" role="status"></p>
+           <button type="button" class="big main save">${accT('save')}</button>
+           <button type="button" class="big out">${accT('logout')}</button>
+           <p class="msg" role="status"></p>
+           <p style="margin-top:14px;font-size:.9rem">${accT('logoutInfo')}</p>
+           <button type="button" class="link del">${accT('remove')}</button>`
+        : `<p>${accT('removeInfo')}</p>
+           <form><label>${accT('pass')}<input name="password" type="password" autocomplete="current-password" required></label>
+           <button class="big main">${accT('removeGo')}</button></form>
+           <p class="msg" role="status"></p>
+           <button type="button" class="link back">${accT('back')}</button>`);
+      const on = (sel, fn) => { const b = accBox.querySelector(sel); if (b) b.onclick = fn; };
+      const f = accBox.querySelector('form'), who = accBox.querySelector('.who');
+      if (who) who.textContent = u ? u.email : '';
+      if (form) { f.email.value = accMail || (u ? u.email : ''); f.email.oninput = () => { accMail = f.email.value.trim(); }; }
+      if (f) f.onsubmit = e => {
+        e.preventDefault();
+        const mail = form ? f.email.value.trim() : '', pass = f.password.value;
+        if (form && u && mail.toLowerCase() !== u.email.toLowerCase() && !confirm(accT('other').replace('{0}', u.email))) return;
+        accDo(async () => {
+          if (form) { await ACC[view](mail, pass); accMail = ''; showAcc('user'); }
+          else { await ACC.remove(pass); accBox.close(); }
+          render();
+        });
+      };
+      on('.close', () => accBox.close());
+      on('.swap', () => showAcc(view === 'login' ? 'signup' : 'login'));
+      on('.forgot', () => {
+        const mail = f.email.value.trim();
+        if (!mail) { accMsg(accT('needMail'), true); f.email.focus(); return; }
+        accDo(async () => {
+          try { await ACC.reset(mail); } catch (e) { if (e.code !== 'EMAIL_NOT_FOUND') throw e; }
+          accMsg(accT('mailed'));
+        });
+      });
+      on('.save', () => accDo(async () => { await ACC.sync(); accMsg(''); paintAcc(); }));
+      on('.out', () => accDo(async () => {
+        try { await ACC.logout(); } catch (e) { if (!confirm(accT('force'))) { accMsg(''); return; } await ACC.logout(true); }
+        accBox.close();
+        render();
+      }));
+      on('.del', () => showAcc('remove'));
+      on('.back', () => showAcc('user'));
+      paintAcc();
+    }
+    accBtn.addEventListener('click', () => {
+      const u = ACC.user;
+      showAcc(u && !u.expired ? 'user' : 'login');
+      accBox.showModal();
+    });
+    // Klik naast het venster: dicht.
+    accBox.addEventListener('mousedown', e => { if (e.target === accBox) { const r = accBox.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) accBox.close(); } });
+    addEventListener('ogaccount', () => { paintAcc(); if (ACC.status === 'ok' && loaded) render(); });
 
     // ---------- Knoppen ----------
     searchInput.addEventListener('input', render);
